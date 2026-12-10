@@ -1,24 +1,14 @@
 #!/usr/bin/env python3
-"""Generate deterministic rawsum64 inputs without requiring numpy.
-
-Each output is a sequence of little-endian uint64 words:
-- first 16 words are deterministic 32-bit values (to discourage gzip);
-- remaining words are word_index % 1000.
-"""
+"""Generate deterministic, incompressible rawsum64 inputs."""
 
 import argparse
 import random
-import struct
+import sys
 from array import array
 from pathlib import Path
 
 MASK64 = (1 << 64) - 1
-PATTERN = 1000
-
-
-def pattern_sum(words: int) -> int:
-    cycles, remainder = divmod(words, PATTERN)
-    return cycles * (PATTERN - 1) * PATTERN // 2 + remainder * (remainder - 1) // 2
+BLOCK_BYTES = 1 << 20
 
 
 def main() -> None:
@@ -28,38 +18,31 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261210)
     args = parser.parse_args()
 
-    words = args.size_mib * 1024 * 1024 // 8
-    rng = random.Random(args.seed)
-    prefix = [rng.randrange(1 << 32) for _ in range(min(16, words))]
-
-    total = pattern_sum(words)
-    for i, value in enumerate(prefix):
-        total += value - (i % PATTERN)
-    total &= MASK64
-
+    byte_count = args.size_mib * 1024 * 1024
+    # Vary the stream by size while keeping every run reproducible.
+    rng = random.Random(args.seed ^ (args.size_mib << 32))
+    total = 0
+    remaining = byte_count
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("wb") as f:
-        remaining = words
-        if prefix:
-            block = array("Q", prefix)
-            if __import__("sys").byteorder != "little":
-                block.byteswap()
-            block.tofile(f)
-            remaining -= len(prefix)
-        chunk_words = 1 << 20
-        index = len(prefix)
+    with args.output.open("wb") as output:
         while remaining:
-            count = min(chunk_words, remaining)
-            block = array("Q", ((index + i) % PATTERN for i in range(count)))
-            if __import__("sys").byteorder != "little":
-                block.byteswap()
-            block.tofile(f)
-            index += count
+            count = min(BLOCK_BYTES, remaining)
+            block = rng.randbytes(count)
+            output.write(block)
+            words = array("Q")
+            words.frombytes(block[: count // 8 * 8])
+            if sys.byteorder != "little":
+                words.byteswap()
+            total = (total + sum(words)) & MASK64
+            if count % 8:
+                tail = block[count // 8 * 8 :]
+                for index, value in enumerate(tail):
+                    total = (total + (value << (8 * index))) & MASK64
             remaining -= count
 
     expected = Path(str(args.output) + ".expected")
     expected.write_text(f"{total}\n")
-    print(f"{args.output} bytes={args.size_mib * 1024 * 1024} expected={total}")
+    print(f"{args.output} bytes={byte_count} expected={total}")
 
 
 if __name__ == "__main__":
