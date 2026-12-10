@@ -164,3 +164,22 @@ Skill 已使用实际集群执行 `verify`,验证了其可复用性。
 - 要获得真正的 FPGA top-k 性能结论,仍需合成多参数 `imgtopk` 硬件内核,
   并对冷数据、热数据和并发请求重新计时;
 - 当前集群没有永久化部署配置,适用于实验环境。
+
+## 11. 2026-12-10 硬件复核
+
+后续只读探测发现硬件状态与本节历史部署描述需要区分：
+
+| 节点 | Samsung NVMe | Xilinx FPGA | XRT Ready | 当前挂载 |
+| --- | --- | --- | --- | --- |
+| tan09 | 有 | 有 | Yes | NVMe 未挂载 |
+| tan10 | 有 | 有 | Yes | `/dev/nvme0n1p1 → /mnt/smartssd` |
+| tan11 | 有 | 有 | Yes | `/dev/nvme0n1 → /media/wjwang/...` |
+
+因此，本文档中的“tan10 为普通存储节点”应理解为**逻辑部署角色**，
+而不是“tan10 没有 SmartSSD 硬件”。如果继续使用 `auto` 能力检测，
+tan10 当前会被判定为 CSD-capable；若要保持历史混部拓扑，需要显式设置为
+storage-only。
+
+2026-12-10 复测时，三台机器上的 `weed volume` 与 `csd_agent` 均未运行，
+`8080/compute/status` 均无响应；实验前需要重新部署。详细记录见
+`docs/guides/三节点SmartSSD硬件与运行状态.md`。

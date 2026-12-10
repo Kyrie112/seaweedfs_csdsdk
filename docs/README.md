@@ -33,6 +33,8 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
   - 文件、对象、块三种接口的上传、读取、修改、删除与计算调用
 - [SOP 索引](../sop/README.md)
   - 各接口标准操作流程
+- [三节点 SmartSSD 硬件与运行状态](guides/三节点SmartSSD硬件与运行状态.md)
+  - tan09/tan10/tan11 的 PCIe、NVMe、XRT、挂载和 CSD 服务探测记录
 
 ## 实验设计
 
