@@ -176,7 +176,9 @@ def main():
 
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     with args.summary.open("w", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=summary_rows[0].keys())
+        writer = csv.DictWriter(
+            output, fieldnames=summary_rows[0].keys(), lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(summary_rows)
 

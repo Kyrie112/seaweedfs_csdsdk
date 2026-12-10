@@ -267,7 +267,9 @@ def main():
 
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("w", newline="") as output:
-            writer = csv.DictWriter(output, fieldnames=rows[0].keys())
+            writer = csv.DictWriter(
+                output, fieldnames=rows[0].keys(), lineterminator="\n"
+            )
             writer.writeheader()
             writer.writerows(rows)
     finally:
