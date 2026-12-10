@@ -22,11 +22,21 @@ csd-experiments/
 
 ### 一致性
 
-- [../分布式一致性问题分析与开发计划.md](../分布式一致性问题分析与开发计划.md):分布式一致性问题的挑战分析与开发计划(挑战 C1–C7、方案 5.1–5.7、里程碑 M1–M4)
+- [2026-10-26-真实图片硬件算子一致性实验.md](../distributed-consistency/journal/2026-10-26-真实图片硬件算子一致性实验.md):FPGA 并发覆盖、stale 检测、重试、租约与 GC,12 个场景 0 失败
+- [2026-10-26-多块双计算节点一致性实验.md](../distributed-consistency/journal/2026-10-26-多块双计算节点一致性实验.md):20,000 张真实图片、5 个 chunk、双 FPGA 与单节点退出验证
+- [../distributed-consistency/问题分析与开发计划.md](../distributed-consistency/问题分析与开发计划.md):分布式一致性问题的挑战分析与开发计划(挑战 C1–C7、方案 5.1–5.7、里程碑 M1–M4)
 
 ### 设备侧模块
 
 - [`../smartssd/`](../smartssd/README.md):CSD agent、FPGA 内核、主机侧参考测试(已并入本仓库,`make -C smartssd test`)
+
+### 混合集群部署
+
+- [`deploy/mixed-cluster.nodes`](deploy/mixed-cluster.nodes):SmartSSD 节点与普通存储节点清单
+- [`scripts/deploy_mixed_cluster.sh`](scripts/deploy_mixed_cluster.sh):清理、安装、启动、检查和验证异构集群
+- [SmartSSD混合集群重建与混部验证.md](reports/SmartSSD混合集群重建与混部验证.md):本次真机重建、混部与以图搜图验证结果
+- [`../skills/deploy-mixed-smartssd-cluster/SKILL.md`](../skills/deploy-mixed-smartssd-cluster/SKILL.md):可复用的 Codex Skill
+
 
 ### 规划
 
@@ -50,6 +60,7 @@ csd-experiments/
 
 ### 报告(reports/)
 
+- [真实图片以图搜图硬件算子设计与实验结果.md](reports/真实图片以图搜图硬件算子设计与实验结果.md):真实 CIFAR-10 图片的 FPGA 扫描、片上 top-k、资源时序、8/8 正确性与冷热性能
 - [阶段一验证报告-对齐通路与调度加固.md](reports/阶段一验证报告-对齐通路与调度加固.md):阶段一(P2P 对齐通路 / 短读校验 / 调度加固)实施与验证
 - [主机计算与计算下沉对比实验.md](reports/主机计算与计算下沉对比实验.md):主机计算 vs 计算下沉全网格实验
 - [跨块计算实现与验证.md](reports/跨块计算实现与验证.md):跨 chunk 计算实现与验证
@@ -66,6 +77,8 @@ csd-experiments/
 
 ### 脚本(scripts/)
 
+- `cifar10_image_search_experiment.py`:CIFAR-10 自然图片 top-k 实验
+- `download_cifar10_parquet.sh`:下载并校验 CIFAR-10 测试集分片
 - `run_experiments.sh` / `run_server_experiments.sh`:主实验驱动
 - `run_server_cpu_quota.sh` / `run_server_table2.sh`:CPU/带宽限定实验
 - `run_csd_contention.sh`:CSD 争抢实验

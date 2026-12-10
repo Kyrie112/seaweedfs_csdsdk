@@ -14,7 +14,7 @@
 > | `csd-experiments/reports/` | 论文初稿、阶段验证报告、项目总览 |
 > | `csd-experiments/results/` | 全部实验原始数据 |
 >
-> 一致性设计:[分布式一致性问题分析与开发计划](分布式一致性问题分析与开发计划.md)(开发过程记录见 [distributed-consistency/](distributed-consistency/README.md))
+> 一致性设计:[分布式一致性问题分析与开发计划](distributed-consistency/问题分析与开发计划.md)(开发过程记录见 [distributed-consistency/](distributed-consistency/README.md))
 >
 > 快速入口:[论文初稿](csd-experiments/reports/毕业论文初稿.md)、
 > [项目总览](csd-experiments/reports/项目总览汇报.md)、
