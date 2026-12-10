@@ -1,0 +1,9 @@
+experiment_id=M1
+operator=rawsum64
+result_semantics=sum of little-endian uint64 words modulo 2^64; final partial word zero-padded
+size_mib,dataset_sha256,expected_result
+16,bc383182e7883714d295f397b702c2b16b1fe88d1363126c09950027faa1173b,12765599486135382719
+64,e9a6f48dfef63b492610ebe03c38064bc8803a56d188df4d6247220ecf7eebbf,18175799131067337262
+176,9b2e10f53e18c81860f61be28af87e335bc57369d68bb17275aed628dc42f11d,13537429938140973757
+256,623084deaed2e4d80dfe17d76d34478fae1573672891fd0c3d144b100cb932da,2543450674281112712
+cross_check=generator,host C++ and CPU helper agree for all four sizes

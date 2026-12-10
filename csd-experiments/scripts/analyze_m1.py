@@ -185,13 +185,11 @@ def main():
         sizes = sorted({int(row["size_mib"]) for row in rows})
         labels = [f"{size} MiB" for size in sizes]
         latency_series = {}
-        stage_series = {}
         transfer_series = {}
         for path in ("host", "cpu", "p2p"):
             if not any(row["path"] == path for row in rows):
                 continue
             latency_values = []
-            stage_values = []
             transfer_values = []
             for size in sizes:
                 selected = next(
@@ -200,18 +198,6 @@ def main():
                 )
                 latency = float(selected["median_latency_ms"]) / 1000
                 latency_values.append((labels[sizes.index(size)], [(PATH_LABEL[path], latency)]))
-                if path == "host":
-                    stages = [
-                        ("Download", float(selected["median_download_ms"] or 0) / 1000),
-                        ("Host compute", float(selected["median_host_compute_ms"] or 0) / 1000),
-                    ]
-                else:
-                    stages = [
-                        ("Dispatch (sum)", float(selected["median_dispatch_ms_sum_chunks"] or 0) / 1000),
-                        ("Device read (sum)", float(selected["median_device_read_ms_sum_chunks"] or 0) / 1000),
-                        ("Kernel (sum)", float(selected["median_kernel_ms_sum_chunks"] or 0) / 1000),
-                    ]
-                stage_values.append((labels[sizes.index(size)], stages))
                 returned_mib = float(selected["median_returned_bytes"] or 0) / 1024 / 1024
                 external_mib = size + returned_mib if path == "host" else returned_mib
                 transfer_values.append((
@@ -219,8 +205,39 @@ def main():
                     [("External bytes", external_mib)],
                 ))
             latency_series[PATH_LABEL[path]] = latency_values
-            stage_series[PATH_LABEL[path]] = stage_values
             transfer_series[PATH_LABEL[path]] = transfer_values
+
+        def selected(path, size):
+            return next(
+                row for row in summary_rows
+                if int(row["size_mib"]) == size and row["path"] == path
+            )
+
+        def series_for(path, field):
+            return [
+                (
+                    label,
+                    [(
+                        f"{PATH_LABEL[path]} {field.replace('_', ' ')}",
+                        float(selected(path, size)[field] or 0) / 1000,
+                    )],
+                )
+                for size, label in zip(sizes, labels)
+            ]
+
+        # Host download and compute are additive. Near-storage header values are
+        # sums over concurrently processed chunks; dispatch also encloses the
+        # device call, so these metrics must be shown separately, not stacked.
+        host_stage_series = {
+            "Download": series_for("host", "median_download_ms"),
+            "Host compute": series_for("host", "median_host_compute_ms"),
+        }
+        near_stage_series = {
+            "CPU dispatch": series_for("cpu", "median_dispatch_ms_sum_chunks"),
+            "P2P dispatch": series_for("p2p", "median_dispatch_ms_sum_chunks"),
+            "P2P device read": series_for("p2p", "median_device_read_ms_sum_chunks"),
+            "P2P kernel": series_for("p2p", "median_kernel_ms_sum_chunks"),
+        }
         write_svg(
             args.figures_dir / "m1_end_to_end_latency.svg",
             "M1 end-to-end latency",
@@ -229,11 +246,18 @@ def main():
             "Seconds",
         )
         write_svg(
-            args.figures_dir / "m1_stage_breakdown.svg",
-            "M1 stage work (near-storage stages summed over chunks)",
+            args.figures_dir / "m1_host_stage_breakdown.svg",
+            "M1 host path stage breakdown",
             labels,
-            stage_series,
-            "Seconds of stage work",
+            host_stage_series,
+            "Seconds",
+        )
+        write_svg(
+            args.figures_dir / "m1_near_storage_stage_metrics.svg",
+            "M1 near-storage metrics (per-chunk values summed; not wall-clock)",
+            labels,
+            near_stage_series,
+            "Seconds of summed stage work",
         )
         write_svg(
             args.figures_dir / "m1_transfer_volume.svg",
@@ -243,6 +267,7 @@ def main():
             "MiB (log scale)",
             log_scale=True,
         )
+        (args.figures_dir / "m1_stage_breakdown.svg").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
