@@ -104,6 +104,7 @@ def main():
     parser.add_argument("--code-commit", default="")
     parser.add_argument("--agent-sha256", default="")
     parser.add_argument("--xclbin-sha256", default="")
+    parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--topology", default="tan10-cpu;tan11-smartssd")
     args = parser.parse_args()
 
@@ -116,7 +117,7 @@ def main():
 
     experiment_date = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rows = []
-    work = Path(tempfile.mkdtemp(prefix="seaweed-m1-"))
+    work = Path(tempfile.mkdtemp(prefix="seaweed-m1-", dir=args.work_dir))
     try:
         for size in sizes:
             source = args.data_dir / f"rawsum_{size}MiB.bin"
@@ -259,6 +260,10 @@ def main():
                         "status": "PASS" if ok else "FAIL",
                         "failure_reason": failure_reason,
                     })
+            # Bound peak local storage: keep at most the current size's host
+            # downloads and responses.
+            for temporary in work.glob(f"*_{size}*"):
+                temporary.unlink(missing_ok=True)
 
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("w", newline="") as output:
