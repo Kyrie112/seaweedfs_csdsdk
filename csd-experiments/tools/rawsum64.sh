@@ -1,27 +1,10 @@
-#!/usr/bin/perl
-use strict;
-use warnings;
+#!/usr/bin/env bash
+# CPU-script baseline for M1.
+#
+# SeaweedFS writes the needle payload to a temporary file and invokes this
+# script there. rawsum64_host is built from host_rawsum64.cpp and implements
+# little-endian uint64 wraparound, including values above 2^63.
+set -euo pipefail
 
-my $file = $ARGV[0] // '-';
-open(my $fh, '<', $file) or die "cannot open $file: $!";
-binmode($fh);
-
-my $carry = '';
-my $sum = 0;
-my $mask = unpack('Q<', "\xff" x 8);
-while (read($fh, my $chunk, 1 << 20)) {
-    $carry .= $chunk;
-    while (length($carry) >= 8) {
-        my $word = unpack('Q<', substr($carry, 0, 8, ''));
-        $sum = ($sum + $word) & $mask;
-    }
-}
-
-if (length($carry) > 0) {
-    $carry .= "\0" x (8 - length($carry));
-    my $word = unpack('Q<', $carry);
-    $sum = ($sum + $word) & $mask;
-}
-
-close($fh);
-print "$sum\n";
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+exec "$SCRIPT_DIR/rawsum64_host" "$1"
