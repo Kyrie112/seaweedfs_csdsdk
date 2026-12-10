@@ -52,25 +52,25 @@
 
 ### 2.1 系统模型
 
-设逻辑文件 \(F\) 被划分为有序 chunk 集合:
+设逻辑文件 `F` 被划分为有序 chunk 集合:
 
-\[
-F = \{c_1, c_2, \ldots, c_n\}
-\]
+```text
+F = {c_1, c_2, ..., c_n}
+```
 
-每个 chunk 具有逻辑偏移、长度和若干副本。对于计算算子 \(op\),系统需要满足:
+每个 chunk 具有逻辑偏移、长度和若干副本。对于计算算子 `op`,系统需要满足:
 
-\[
-op(F) = Reduce(op(c_1), op(c_2), \ldots, op(c_n))
-\]
+```text
+op(F) = Reduce(op(c_1), op(c_2), ..., op(c_n))
+```
 
 其中 `Reduce` 必须满足算子对应的语义约束。对于求和等可结合算子,可采用加法归约;对于 Top-K,采用局部 Top-K 的并集归约。
 
 系统中的执行主体可表示为三元组:
 
-\[
+```text
 E = (Filer, Volume, CSD)
-\]
+```
 
 - Filer 掌握全局命名空间和 chunk 清单,承担分解与归约;
 - Volume 掌握 chunk 的物理布局与副本位置,承担区间定位;
@@ -144,9 +144,9 @@ E = (Filer, Volume, CSD)
 
 系统将用户可见的三种寻址形式统一为:
 
-\[
+```text
 ComputeRequest = (Resource, Operation, Context)
-\]
+```
 
 - `Resource` 为文件路径、对象键或逻辑块卷;
 - `Operation` 为算子标识;
@@ -174,41 +174,41 @@ Filer 对文件计算请求执行以下过程:
 
 传统脚本路径需要先将完整 needle 读入主机内存,再写临时文件。本文将其抽象为物理区间描述符:
 
-\[
+```text
 D = (DataFile, Offset, Size, Operation)
-\]
+```
 
-Volume 只读取 needle 元数据即可得到 \(Offset\) 和 \(Size\),无需访问数据主体。该描述符使 Filer 与 Volume 之间传递的是“数据位置”而非“数据本身”。
+Volume 只读取 needle 元数据即可得到 `Offset` 和 `Size`,无需访问数据主体。该描述符使 Filer 与 Volume 之间传递的是“数据位置”而非“数据本身”。
 
 ### 4.4 对齐窗口与语义保持
 
 设备侧 O_DIRECT/P2P 通常要求访问区间满足固定对齐粒度。SeaweedFS 的真实 payload 起点为:
 
-\[
+```text
 Offset = NeedleOffset + HeaderSize + DataSizeFieldSize
-\]
+```
 
-其值通常不满足 512 字节对齐。若直接在主机侧向前裁剪对齐窗口,会改变算子输入序列的起始位置。对于按 8 字节打包的求和算子,偏移 \(\delta\) 会改变每个字节的位权:
+其值通常不满足 512 字节对齐。若直接在主机侧向前裁剪对齐窗口,会改变算子输入序列的起始位置。对于按 8 字节打包的求和算子,偏移 `δ` 会改变每个字节的位权:
 
-\[
-S = \sum_k b_k \cdot 256^{(k \bmod 8)}
-\]
+```text
+S = Σ_k b_k × 256^{(k mod 8)}
+```
 
-当 \(\delta \bmod 8 \neq 0\) 时,简单裁剪将导致结果语义改变。
+当 `δ mod 8 ≠ 0` 时,简单裁剪将导致结果语义改变。
 
 为此,系统引入三元组:
 
-\[
-ReadOffset = \lfloor Offset/512 \rfloor \times 512
-\]
+```text
+ReadOffset = floor(Offset/512) × 512
+```
 
-\[
-ReadSize = \lceil (Offset+Size)/512 \rceil \times 512 - ReadOffset
-\]
+```text
+ReadSize = ceil((Offset+Size)/512) × 512 - ReadOffset
+```
 
-\[
+```text
 PayloadShift = Offset - ReadOffset
-\]
+```
 
 设备读取 `ReadOffset` 开始的对齐窗口,内核根据 `PayloadShift` 和 `PayloadSize` 从逻辑 payload 首字节开始解释数据。该机制将物理访问约束限制在设备侧,同时保持算子语义与原始字节序一致。
 
@@ -230,19 +230,19 @@ PayloadShift = Offset - ReadOffset
 
 ### 4.6 异构副本调度
 
-对于 chunk \(j\),其副本集合记为 \(R_j\)。对副本 \(i\),定义:
+对于 chunk `j`,其副本集合记为 `R_j`。对副本 `i`,定义:
 
-- \(C_i\):是否具备 CSD 能力;
-- \(B_i\):当前在途字节数;
-- \(Q_i\):当前在途请求数;
-- \(L_i\):状态探测延迟;
-- \(H_i\):确定性平局键。
+- `C_i`:是否具备 CSD 能力;
+- `B_i`:当前在途字节数;
+- `Q_i`:当前在途请求数;
+- `L_i`:状态探测延迟;
+- `H_i`:确定性平局键。
 
 调度采用分层目标,而非主观加权:
 
-\[
-\min (-C_i, B_i, Q_i, L_i, H_i)
-\]
+```text
+min (-C_i, B_i, Q_i, L_i, H_i)
+```
 
 其含义为:
 
@@ -289,25 +289,25 @@ PayloadShift = Offset - ReadOffset
 
 ### 4.9 下沉判决成本模型
 
-设数据规模为 \(S\),主机路径与近存路径的端到端时延分别为:
+设数据规模为 `S`,主机路径与近存路径的端到端时延分别为:
 
-\[
+```text
 T_{host}(S)=L_{0,h}+S/B_{link}+S/P_{host}
-\]
+```
 
-\[
+```text
 T_{csd}(S)=L_{0,c}+S/B_{dev}+S/P_{csd}
-\]
+```
 
-当 \(T_{csd}(S)<T_{host}(S)\) 时,近存路径占优。两种路径的边际成本分别为:
+当 `T_{csd}(S)<T_{host}(S)` 时,近存路径占优。两种路径的边际成本分别为:
 
-\[
+```text
 a_{host}=1/B_{link}+1/P_{host}
-\]
+```
 
-\[
+```text
 a_{csd}=1/B_{dev}+1/P_{csd}
-\]
+```
 
 若二者固定开销相近,则交叉点主要由边际成本决定。该模型将“是否应下沉”从经验判断转化为可验证的定量问题。
 
@@ -317,9 +317,9 @@ a_{csd}=1/B_{dev}+1/P_{csd}
 
 归约正确的前提是 chunk 集合恰好在逻辑空间中划分整个文件。系统要求:
 
-\[
-\bigcup_i [offset_i, offset_i+size_i) = [0, |F|)
-\]
+```text
+⋃_i [offset_i, offset_i+size_i) = [0, |F|)
+```
 
 且任意两个 chunk 不重叠。该条件保证结果不存在遗漏和重复。
 
@@ -327,19 +327,19 @@ a_{csd}=1/B_{dev}+1/P_{csd}
 
 当内核收到 `PayloadShift` 与 `PayloadSize` 时,其有效输入等价于直接从原始 payload 起点读取:
 
-\[
+```text
 EffectiveInput = Window[PayloadShift : PayloadShift+PayloadSize]
-\]
+```
 
 因此对齐窗口仅改变物理访问范围,不改变算子输入语义。
 
 ### 5.3 Top-K 合并正确性
 
-由于任意全局前 \(k\) 项在其所属分区中也必属于该分区前 \(k\) 项,故:
+由于任意全局前 `k` 项在其所属分区中也必属于该分区前 `k` 项,故:
 
-\[
-TopK(F) \subseteq \bigcup_i TopK(c_i)
-\]
+```text
+TopK(F) ⊆ ⋃_i TopK(c_i)
+```
 
 因此 Filer 对所有局部 Top-K 做二次选择即可得到全局 Top-K。
 
