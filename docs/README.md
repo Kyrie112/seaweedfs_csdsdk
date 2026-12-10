@@ -10,6 +10,7 @@ docs/
 ├── architecture/                 总体架构与核心机制
 ├── guides/                       使用、运行与测试说明
 ├── experiments/                  科研实验设计与评估方案
+├── experiment-playbooks/         按顺序执行的单项实验手册
 └── README.md
 
 distributed-consistency/          一致性问题分析、里程碑与开发日志
@@ -40,6 +41,8 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
 
 - [毕业设计实验设计与评估方案](experiments/毕业设计实验设计与评估方案.md)
   - 研究问题、内部基线、文献基线、Motivation 实验、核心实验矩阵、统计方法与预期图表
+- [实验执行手册索引](experiment-playbooks/README.md)
+  - 按 00–16 顺序拆分的单项实验执行文档；以后可直接指定某个实验文档进行执行
 
 ## 一致性
 
