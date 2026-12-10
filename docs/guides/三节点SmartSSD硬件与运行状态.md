@@ -55,6 +55,30 @@
 > 当前 SmartSSD 硬件和 XRT 驱动可用，但三节点的 SeaweedFS / CSD 服务没有运行。
 > 正式实验前必须重新执行混合集群部署。
 
+### 4.1 计算任务占用复核（2026-12-10）
+
+本轮进一步检查三台机器是否存在正在执行的 SmartSSD 计算任务：
+
+| 检查项 | tan09 | tan10 | tan11 |
+| --- | --- | --- | --- |
+| `csd_agent` 进程 | 无 | 无 | 无 |
+| `weed`/volume 进程 | 无 | 无 | 无 |
+| `host_file_sum64`/FPGA 任务进程 | 无 | 无 | 无 |
+| 8080/8888/9333 监听端口 | 无 | 无 | 无 |
+| 18090/28090/38090 agent 端口 | 无 | 无 | 无 |
+| `/v1/stats` | 连接拒绝 | 连接拒绝 | 连接拒绝 |
+| `fuser /dev/dri/renderD*` | 无占用进程 | 无占用进程 | 无占用进程 |
+| XRT 设备 | Ready | Ready | Ready |
+
+结论：
+
+> 当前三台 SmartSSD 均处于空闲状态，没有发现正在运行的 CSD agent、
+> SeaweedFS volume 计算任务或占用 render device 的 FPGA 任务。
+> XRT 设备本身仍然 Ready，说明是“服务未启动”，不是硬件掉线。
+
+tan11 历史 agent 日志中的 `direct_hits=50`、`kernel_ms=67` 等记录属于此前实验，
+不代表当前仍有任务在运行。
+
 ## 5. 历史运行证据
 
 tan11 的旧 agent 日志显示，此前曾实际执行过 FPGA Top-K：
