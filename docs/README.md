@@ -9,6 +9,7 @@
 docs/
 ├── architecture/                 总体架构与核心机制
 ├── guides/                       使用、运行与测试说明
+├── experiments/                  科研实验设计与评估方案
 └── README.md
 
 distributed-consistency/          一致性问题分析、里程碑与开发日志
@@ -32,6 +33,11 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
   - 文件、对象、块三种接口的上传、读取、修改、删除与计算调用
 - [SOP 索引](../sop/README.md)
   - 各接口标准操作流程
+
+## 实验设计
+
+- [毕业设计实验设计与评估方案](experiments/毕业设计实验设计与评估方案.md)
+  - 研究问题、内部基线、文献基线、Motivation 实验、核心实验矩阵、统计方法与预期图表
 
 ## 一致性
 
