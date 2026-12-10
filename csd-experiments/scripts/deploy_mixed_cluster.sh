@@ -22,7 +22,9 @@ WEED_BIN=${WEED_BIN:-"$ROOT_DIR/../tmpbuild/weed_phase1"}
 AGENT_KIND=${AGENT_KIND:-hardware}
 AGENT_BIN=${AGENT_BIN:-"$ROOT_DIR/../tmpbuild/csd_agent_hw"}
 XCLBIN_BIN=${XCLBIN_BIN:-"$ROOT_DIR/../tmpbuild/file_sum64.xclbin"}
-TOPK_XCLBIN_BIN=${TOPK_XCLBIN_BIN:-"$ROOT_DIR/../tmpbuild/real_image_topk.xclbin"}
+# An explicitly empty TOPK_XCLBIN_BIN selects the sum-only M1 deployment.
+# Using `${VAR-default}` rather than `${VAR:-default}` preserves that choice.
+TOPK_XCLBIN_BIN=${TOPK_XCLBIN_BIN-"$ROOT_DIR/../tmpbuild/real_image_topk.xclbin"}
 MASTER_PORT=${MASTER_PORT:-9333}
 FILER_PORT=${FILER_PORT:-8888}
 FILER_MAX_MB=${FILER_MAX_MB:-1024}
@@ -32,6 +34,7 @@ VOLUME_MAX=${VOLUME_MAX:-8}
 VOLUME_SIZE_MB=${VOLUME_SIZE_MB:-256}
 DEFAULT_REPLICATION=${DEFAULT_REPLICATION:-001}
 AGENT_CACHE_POLICY=${AGENT_CACHE_POLICY:-auto}
+COMPUTE_SCRIPT_DIR=${COMPUTE_SCRIPT_DIR:-/home/dess/compute_program}
 IMAGES=${IMAGES:-4096}
 TOPK=${TOPK:-5}
 REPS=${REPS:-5}
@@ -220,6 +223,9 @@ install_node() {
         if [[ "$AGENT_KIND" == hardware ]]; then
             [[ -r "$XCLBIN_BIN" ]] || die "xclbin is not readable: $XCLBIN_BIN"
             scp_to "$XCLBIN_BIN" "$ip" "$REMOTE_DIR/bin/file_sum64.xclbin"
+            # Never let an xclbin from a previous top-k deployment switch this
+            # agent into the other kernel mode.
+            ssh_run "$ip" rm -f "$REMOTE_DIR/bin/real_image_topk.xclbin"
             if [[ -r "$TOPK_XCLBIN_BIN" ]]; then
                 scp_to "$TOPK_XCLBIN_BIN" "$ip" "$REMOTE_DIR/bin/real_image_topk.xclbin"
             else
@@ -292,10 +298,10 @@ start_volume() {
     log "starting volume on ${NODE_NAMES[$index]} (${ip}), csd=$csd, data=$data_dir"
     ssh_run "$ip" bash -s -- \
         "$REMOTE_DIR" "$ip" "${NODE_IPS[0]}" "$MASTER_PORT" "$VOLUME_PORT" \
-        "$data_dir" "$VOLUME_MAX" "$csd" "$AGENT_PORT" <<'REMOTE'
+        "$data_dir" "$VOLUME_MAX" "$csd" "$AGENT_PORT" "$COMPUTE_SCRIPT_DIR" <<'REMOTE'
 set -euo pipefail
 root=$1 ip=$2 master_ip=$3 master_port=$4 volume_port=$5
-data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9
+data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9 compute_script_dir=${10}
 cd "$root"
 args=(
     volume
@@ -304,7 +310,10 @@ args=(
     -dir="$data_dir"
     -master="$master_ip:$master_port"
     -max="$max_volumes"
-    -volume.compute.enabled="$csd"
+    -volume.compute.enabled=true
+    -volume.compute.dir="$compute_script_dir"
+    -volume.compute.timeout=300s
+    -volume.compute.maxOutputMB=16
     -volume.compute.csd.enabled="$csd"
 )
 if [ "$csd" = true ]; then
