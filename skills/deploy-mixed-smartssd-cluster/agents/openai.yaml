@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Mixed SmartSSD Cluster"
+  short_description: "Deploy and verify mixed SmartSSD SeaweedFS clusters"
+  default_prompt: "Use $deploy-mixed-smartssd-cluster to rebuild and verify the SeaweedFS cluster with SmartSSD and storage-only nodes."

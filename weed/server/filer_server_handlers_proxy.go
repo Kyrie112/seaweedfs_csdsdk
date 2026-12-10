@@ -435,7 +435,7 @@ func (fs *FilerServer) fetchFromComputeReplica(ctx context.Context, r *http.Requ
 	// need the logical position of this chunk inside the file, so the filer -
 	// the only component that sees the whole chunk list - hands it down per
 	// chunk.
-	if operation == imageSearchOperation {
+	if isTopKOperation(operation) {
 		query.Set("base_off", strconv.FormatInt(baseOffset, 10))
 	}
 	// T1.2: push the snapshot token (stable keys) down to the volume and device.
@@ -574,7 +574,7 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 	}
 	var aggregate string
 	var aggregateErr error
-	if operation == imageSearchOperation {
+	if isTopKOperation(operation) {
 		aggregate, aggregateErr = mergeTopKResults(bodies, imageTopKFromQuery(r.URL.Query().Get("k")))
 	} else {
 		aggregate, aggregateErr = aggregateAdditiveResults(bodies)

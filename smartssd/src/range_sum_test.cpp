@@ -8,6 +8,7 @@
 // to packing a buffer that starts at the payload.
 #include "aligned_range.h"
 #include "image_topk.h"
+#include "real_image_topk.h"
 
 #include <algorithm>
 #include <cstdint>

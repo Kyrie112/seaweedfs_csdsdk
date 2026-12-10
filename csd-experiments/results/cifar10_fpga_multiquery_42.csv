@@ -1,0 +1,4 @@
+phase,rep,k,latency_ms,bytes_returned,chunks,device_read_ms,kernel_ms,exact,same_class,hits
+near-storage,1,5,169.64,48,1,18,81,1,0,"1533:3596,2302:3607,3207:4117,1129:4196,578:4374"
+download+client-search,1,5,269.81,20480000,,209.04,60.77,1,0,"1533:3596,2302:3607,3207:4117,1129:4196,578:4374"
+precision@5-0-queries,1,5,,,,,,,0.000,

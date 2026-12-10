@@ -16,6 +16,7 @@
 
 #include "aligned_range.h"
 #include "image_topk.h"
+#include "real_image_topk.h"
 
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -291,7 +292,8 @@ ComputeRequest parse_request(const std::string& body) {
 
 class OpenClRuntime {
  public:
-  explicit OpenClRuntime(const std::string& xclbin_path) {
+  explicit OpenClRuntime(const std::string& xclbin_path,
+                          const std::string& topk_xclbin_path = "") {
     auto devices = get_xil_devices();
     if (devices.empty()) {
       throw std::runtime_error("no Xilinx accelerator device found");
@@ -304,7 +306,9 @@ class OpenClRuntime {
         *context_, device_, CL_QUEUE_PROFILING_ENABLE, &err);
     if (err != CL_SUCCESS) throw std::runtime_error("create command queue failed");
 
-    const std::string blob = read_binary_file(xclbin_path);
+    const std::string selected_xclbin =
+        topk_xclbin_path.empty() ? xclbin_path : topk_xclbin_path;
+    const std::string blob = read_binary_file(selected_xclbin);
     const cl_device_id dev_id = device_();
     const unsigned char* image = reinterpret_cast<const unsigned char*>(blob.data());
     const size_t image_len = blob.size();
@@ -326,6 +330,24 @@ class OpenClRuntime {
     }
     program_ = std::make_unique<cl::Program>(raw, false);
 
+    if (!topk_xclbin_path.empty()) {
+      cl::Kernel topk_probe(*program_, "real_image_topk", &err);
+      if (err != CL_SUCCESS) {
+        throw std::runtime_error(
+            "kernel real_image_topk not found in " + topk_xclbin_path);
+      }
+      cl_uint topk_args = 0;
+      if (topk_probe.getInfo(CL_KERNEL_NUM_ARGS, &topk_args) != CL_SUCCESS ||
+          topk_args != 8) {
+        throw std::runtime_error(
+            "real_image_topk xclbin has unexpected argument count");
+      }
+      topk_ready_ = true;
+      file_sum_ready_ = false;
+      kernel_arg_count_ = kKernelArgsV2;
+      return;
+    }
+
     cl::Kernel probe(*program_, "file_sum64", &err);
     if (err != CL_SUCCESS) {
       throw std::runtime_error("kernel file_sum64 not found in xclbin");
@@ -340,11 +362,27 @@ class OpenClRuntime {
           " arguments, expected 3 (v1) or 5 (v2); rebuild agent and xclbin together");
     }
     kernel_arg_count_ = static_cast<int>(arg_count);
+    file_sum_ready_ = true;
+
   }
 
   int kernel_arg_count() const { return kernel_arg_count_; }
+  bool topk_ready() const { return topk_ready_; }
+  bool file_sum_ready() const { return file_sum_ready_; }
+  bool self_check_enabled() const { return self_check_; }
+  int fault_remaining() const { return fault_remaining_; }
   const AgentStats& stats() const { return stats_; }
   void set_cache_policy(CachePolicy policy) { cache_policy_ = policy; }
+  void arm_fault(const std::string& mode, int count) {
+    fault_mode_ = mode;
+    fault_remaining_ = count > 0 ? count : 1;
+  }
+
+  std::string next_fault() {
+    if (fault_remaining_ <= 0) return "";
+    --fault_remaining_;
+    return fault_mode_;
+  }
   void set_self_check(bool enabled) { self_check_ = enabled; }
   CachePolicy cache_policy() const { return cache_policy_; }
 
@@ -393,7 +431,8 @@ class OpenClRuntime {
   // Runs one compute request and reports the device-side cost breakdown.
   ComputeOutcome sum_range(const ComputeRequest& req) {
     if (req.operation != "rawsum64" && req.operation != "file_sum64" &&
-        req.operation != "img_topk") {
+        req.operation != "img_topk" &&
+        req.operation != "real_image_topk") {
       throw std::runtime_error("unsupported operation " + req.operation);
     }
     ComputeOutcome outcome;
@@ -463,7 +502,13 @@ class OpenClRuntime {
       void* ptr;
       bool active;
       ~Unmapper() {
-        if (active) queue->enqueueUnmapMemObject(*buffer, ptr);
+        if (!active) return;
+        try {
+          queue->enqueueUnmapMemObject(*buffer, ptr);
+          queue->finish();
+        } catch (...) {
+          // Do not throw from an error-unwind destructor.
+        }
       }
     } unmapper{queue_.get(), &input, p2p, true};
 
@@ -573,11 +618,14 @@ class OpenClRuntime {
     outcome.read_ms = elapsed_ms(read_start);
     outcome.read_bytes = got;
 
+    const std::string injected_fault = next_fault();
+
     if (self_check_) {
       // Re-read the header: a change means the range was moved or reused while
       // the payload was being read, so the bytes just read must be discarded.
       csd::NeedleHeader header_after;
       bool changed = false;
+      if (injected_fault == "mutate-on-read") changed = true;
       try {
         header_after = read_needle_header(fd, req.offset);
       } catch (const StaleRangeError&) {
@@ -608,10 +656,91 @@ class OpenClRuntime {
     OCL_CHECK(err, err = queue_->enqueueUnmapMemObject(input, p2p));
     unmapper.active = false;
 
-    // Near-storage top-k similarity search. Until imgtopk_kernel.cpp is
-    // synthesised and loaded, the operator runs on the agent host - the data
-    // path (aligned O_DIRECT read straight into the mapped device buffer) and
-    // the protocol are identical, only the arithmetic moves.
+    // Real-image top-k now runs as a separate synthesised FPGA kernel. The
+    // payload remains in device global memory; only the query descriptor and
+    // small top-k outputs cross through the second memory bundle.
+    if (req.operation == "real_image_topk") {
+      if (!topk_ready_) {
+        throw std::runtime_error(
+            "real_image_topk requires a loaded FPGA top-k xclbin");
+      }
+      const auto query_it = req.params.find("q");
+      if (query_it == req.params.end()) {
+        ++stats_.short_reads;
+        throw std::runtime_error("real_image_topk requires a query descriptor q");
+      }
+      int32_t query[csd::kRealImageDescriptorDims];
+      csd::decode_real_image_query(query_it->second, query);
+      const int requested_k =
+          static_cast<int>(param_int64(req.params, "k", 5));
+      const int64_t record_size =
+          param_int64(req.params, "rec", csd::kRealImageRecordSize);
+      const int64_t base = param_int64(req.params, "base_off", 0);
+      if (record_size != csd::kRealImageRecordSize ||
+          base % record_size != 0 || window.payload_shift > UINT32_MAX) {
+        throw std::runtime_error("invalid real_image_topk geometry");
+      }
+      const uint32_t record_count =
+          static_cast<uint32_t>(req.size / record_size);
+      const uint32_t limit = std::min<uint32_t>(
+          record_count, static_cast<uint32_t>(requested_k > 0 ? requested_k : 5));
+      if (limit == 0) {
+        outcome.path += "+fpga-real-image-topk-empty";
+        outcome.snapshot = param_string(req.params, "snap");
+        return outcome;
+      }
+
+      std::vector<int32_t, aligned_allocator<int32_t>> query_host(
+          query, query + csd::kRealImageDescriptorDims);
+      std::vector<uint64_t, aligned_allocator<uint64_t>> out_index(16, 0);
+      std::vector<uint64_t, aligned_allocator<uint64_t>> out_distance(
+          16, UINT64_MAX);
+      cl::Buffer query_buffer(
+          *context_, CL_MEM_READ_ONLY | CL_MEM_USE_HOST_PTR,
+          query_host.size() * sizeof(int32_t), query_host.data(), &err);
+      if (err != CL_SUCCESS) throw std::runtime_error("create query buffer failed");
+      cl::Buffer index_buffer(
+          *context_, CL_MEM_WRITE_ONLY | CL_MEM_USE_HOST_PTR,
+          out_index.size() * sizeof(uint64_t), out_index.data(), &err);
+      if (err != CL_SUCCESS) throw std::runtime_error("create index buffer failed");
+      cl::Buffer distance_buffer(
+          *context_, CL_MEM_WRITE_ONLY | CL_MEM_USE_HOST_PTR,
+          out_distance.size() * sizeof(uint64_t), out_distance.data(), &err);
+      if (err != CL_SUCCESS) throw std::runtime_error("create distance buffer failed");
+
+      cl::Kernel kernel(*program_, "real_image_topk", &err);
+      if (err != CL_SUCCESS) throw std::runtime_error("create real-image kernel failed");
+      unsigned arg = 0;
+      OCL_CHECK(err, err = kernel.setArg(arg++, input));
+      OCL_CHECK(err, err = kernel.setArg(
+                          arg++, static_cast<uint32_t>(window.payload_shift)));
+      OCL_CHECK(err, err = kernel.setArg(arg++, record_count));
+      OCL_CHECK(err, err = kernel.setArg(
+                          arg++, static_cast<uint64_t>(base / record_size)));
+      OCL_CHECK(err, err = kernel.setArg(arg++, query_buffer));
+      OCL_CHECK(err, err = kernel.setArg(arg++, limit));
+      OCL_CHECK(err, err = kernel.setArg(arg++, index_buffer));
+      OCL_CHECK(err, err = kernel.setArg(arg++, distance_buffer));
+
+      const auto kernel_start = std::chrono::steady_clock::now();
+      OCL_CHECK(err, err = queue_->enqueueMigrateMemObjects(
+                          {query_buffer}, 0));
+      OCL_CHECK(err, err = queue_->enqueueTask(kernel));
+      OCL_CHECK(err, err = queue_->enqueueMigrateMemObjects(
+                          {index_buffer, distance_buffer},
+                          CL_MIGRATE_MEM_OBJECT_HOST));
+      OCL_CHECK(err, err = queue_->finish());
+      outcome.kernel_ms = elapsed_ms(kernel_start);
+      for (uint32_t i = 0; i < limit; ++i) {
+        if (i != 0) outcome.result += ",";
+        outcome.result += std::to_string(out_index[i]) + ":" +
+                          std::to_string(out_distance[i]);
+      }
+      outcome.path += "+fpga-real-image-topk";
+      outcome.snapshot = param_string(req.params, "snap");
+      return outcome;
+    }
+
     if (req.operation == "img_topk") {
       const auto query_it = req.params.find("q");
       if (query_it == req.params.end()) {
@@ -630,6 +759,10 @@ class OpenClRuntime {
       outcome.kernel_ms = elapsed_ms(kernel_start);
       outcome.path += "+hosttopk";
       return outcome;
+    }
+
+    if (!file_sum_ready_) {
+      throw std::runtime_error("file_sum64 is not loaded in this agent mode");
     }
 
     std::vector<uint64_t, aligned_allocator<uint64_t>> result(1, 0);
@@ -666,6 +799,10 @@ class OpenClRuntime {
   std::unique_ptr<cl::Context> context_;
   std::unique_ptr<cl::CommandQueue> queue_;
   std::unique_ptr<cl::Program> program_;
+  bool topk_ready_ = false;
+  bool file_sum_ready_ = false;
+  std::string fault_mode_;
+  int fault_remaining_ = 0;
   int kernel_arg_count_ = 0;
   CachePolicy cache_policy_ = CachePolicy::Auto;
   bool self_check_ = true;
@@ -722,6 +859,26 @@ int create_listener(const std::string& endpoint) {
   return listen_fd;
 }
 
+std::string request_query_value(const std::string& raw, const std::string& key) {
+  const std::size_t line_end = raw.find("\r\n");
+  const std::string line = raw.substr(0, line_end);
+  const std::size_t q = line.find('?');
+  if (q == std::string::npos) return "";
+  std::size_t cursor = q + 1;
+  while (cursor <= line.size()) {
+    const std::size_t amp = line.find('&', cursor);
+    const std::string item = line.substr(
+        cursor, amp == std::string::npos ? std::string::npos : amp - cursor);
+    const std::size_t eq = item.find('=');
+    if ((eq == std::string::npos ? item : item.substr(0, eq)) == key) {
+      return eq == std::string::npos ? "" : item.substr(eq + 1);
+    }
+    if (amp == std::string::npos) break;
+    cursor = amp + 1;
+  }
+  return "";
+}
+
 void handle_client(int client_fd, OpenClRuntime& runtime) {
   std::string raw;
   char buf[4096];
@@ -745,6 +902,34 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
       raw.append(buf, static_cast<std::size_t>(m));
     }
     const std::string body = raw.substr(body_start, content_length);
+    if (raw.find("/v1/fault") != std::string::npos) {
+      const std::string mode = request_query_value(raw, "mode");
+      const std::string count_text = request_query_value(raw, "count");
+      const int count = count_text.empty()
+                            ? 1
+                            : static_cast<int>(std::strtol(
+                                  count_text.c_str(), nullptr, 10));
+      runtime.arm_fault(mode, count);
+      respond(client_fd, 200,
+              "{\"armed\":true,\"mode\":\"" + mode +
+                  "\",\"count\":" + std::to_string(count) + "}");
+      break;
+    }
+    if (raw.find("/v1/stats") != std::string::npos) {
+      const AgentStats& stats = runtime.stats();
+      std::ostringstream response;
+      response << "{\"self_check\":"
+               << (runtime.self_check_enabled() ? "true" : "false")
+               << ",\"stale_ranges\":" << stats.stale_ranges
+               << ",\"header_checks\":" << stats.header_checks
+               << ",\"direct_hits\":" << stats.direct_hits
+               << ",\"direct_misses\":" << stats.direct_misses
+               << ",\"cache_hits\":" << stats.cache_hits
+               << ",\"fault_remaining\":" << runtime.fault_remaining()
+               << "}";
+      respond(client_fd, 200, response.str());
+      break;
+    }
     if (raw.rfind("POST ", 0) == 0 && raw.find("/v1/compute") != std::string::npos) {
       std::string request_snapshot;
       try {
@@ -802,6 +987,7 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
 
 int main(int argc, char** argv) {
   std::string xclbin;
+  std::string topk_xclbin;
   std::string listen = "127.0.0.1:18090";
   std::string cache_policy = "auto";
   bool self_check = true;
@@ -809,6 +995,8 @@ int main(int argc, char** argv) {
     const std::string arg = argv[i];
     if (arg.rfind("--xclbin=", 0) == 0) {
       xclbin = arg.substr(9);
+    } else if (arg.rfind("--topk-xclbin=", 0) == 0) {
+      topk_xclbin = arg.substr(14);
     } else if (arg.rfind("--listen=", 0) == 0) {
       listen = arg.substr(9);
     } else if (arg.rfind("--self-check=", 0) == 0) {
@@ -816,7 +1004,8 @@ int main(int argc, char** argv) {
     } else if (arg.rfind("--cache-policy=", 0) == 0) {
       cache_policy = arg.substr(15);
     } else {
-      std::cerr << "usage: csd_agent --xclbin=<file> [--listen=ip:port]"
+      std::cerr << "usage: csd_agent --xclbin=<file> "
+                   "[--topk-xclbin=<file>] [--listen=ip:port]"
                    " [--cache-policy=auto|direct|buffered]\n";
       return 2;
     }
@@ -827,7 +1016,7 @@ int main(int argc, char** argv) {
   }
 
   try {
-    OpenClRuntime runtime(xclbin);
+    OpenClRuntime runtime(xclbin, topk_xclbin);
     runtime.set_self_check(self_check);
     std::cerr << "csd_agent: self_check=" << (self_check ? "on" : "off") << "\n";
     if (cache_policy == "direct") {
@@ -842,12 +1031,18 @@ int main(int argc, char** argv) {
       return 2;
     }
     std::cerr << "csd_agent: cache policy=" << cache_policy << "\n";
-    std::cerr << "csd_agent: file_sum64 args=" << runtime.kernel_arg_count()
-              << " ("
-              << (runtime.kernel_arg_count() == kKernelArgsV2
-                      ? "v2: aligned window supported, O_DIRECT used for needle payloads"
-                      : "v1: legacy payload-aligned reads only, no O_DIRECT for needles")
-              << ")\n";
+    std::cerr << "csd_agent: real_image_topk FPGA="
+              << (runtime.topk_ready() ? "ready" : "disabled") << "\n";
+    if (runtime.file_sum_ready()) {
+      std::cerr << "csd_agent: file_sum64 args=" << runtime.kernel_arg_count()
+                << " ("
+                << (runtime.kernel_arg_count() == kKernelArgsV2
+                        ? "v2: aligned window supported, O_DIRECT used for needle payloads"
+                        : "v1: legacy payload-aligned reads only, no O_DIRECT for needles")
+                << ")\n";
+    } else {
+      std::cerr << "csd_agent: file_sum64 disabled; top-k uses aligned window\n";
+    }
     const int listen_fd = create_listener(listen);
     std::cerr << "csd_agent ready on " << listen << "\n";
     for (;;) {

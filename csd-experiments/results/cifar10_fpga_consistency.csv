@@ -1,0 +1,12 @@
+scenario,http,latency_ms,consistency_level,snapshot,stale_chunks,retry_reason,matches,verdict,detail
+A-stable,200,231.80,L1,d9478ba044bd,,,A,PASS,baseline snapshot A
+A-stable,200,203.63,L1,d9478ba044bd,,,A,PASS,baseline snapshot A
+A-stable,200,183.92,L1,d9478ba044bd,,,A,PASS,baseline snapshot A
+B-concurrent-overwrite,200,219.40,L1,d9478ba044bd,,,A,PASS,upload_ms=857.54; answer must match A or B
+B2-stable-after-update,200,407.25,L1,fba34a9fc920,,,B,PASS,baseline snapshot B
+C-restored-A,200,228.42,L1,cdd8682d06c0,,,A,PASS,snapshot A restored
+D1-mid-read-stale-fail,409,133.12,L1,cdd8682d06c0,,,,PASS,"explicit stale_range required; arm={""armed"":true,""mode"":""mutate-on-read"",""count"":1}"
+D2-mid-read-stale-retry,500,30.42,L1,cdd8682d06c0,,,none,FAIL,default policy must retry and return snapshot A
+D3-agent-stats,200,0.00,,,,,,INFO,stale and header-check counters
+E-versions,,0.00,,,,,,SKIPPED,no retained versions found
+F-final-A,500,39.61,L1,cdd8682d06c0,,,none,FAIL,cluster remains usable

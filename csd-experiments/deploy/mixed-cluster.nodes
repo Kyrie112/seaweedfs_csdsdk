@@ -1,0 +1,5 @@
+# name        ip                csd_mode  volume_data_dir
+# auto: enable compute only when a Xilinx/Samsung SmartSSD pair is detected.
+tan09         192.168.0.9       auto      /mnt/smartssd/seaweed-csd/data
+tan10         192.168.0.10      auto      /home/dess/seaweed/data
+tan11         192.168.0.11      auto      /mnt/smartssd/seaweed-csd/data

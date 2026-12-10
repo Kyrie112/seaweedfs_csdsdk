@@ -64,6 +64,21 @@ SeaweedFS volume 侧:
 -volume.compute.csd.timeout=60s
 ```
 
+## 真实自然图片算子(real_image_topk)
+
+当前版本已将描述子、L1 距离和 top-k 下沉到综合后的 FPGA kernel。
+
+FPGA 构建入口:`make -C smartssd hw-real-image-topk`。当前 U.2 shell 只有一个
+可重配置分区,`file_sum64` 与 `real_image_topk` 需按实验切换加载,不能同时以两个
+不同 xclbin 常驻。
+
+CIFAR-10 32x32 RGB 图片按 4096 B 固定记录存储。算子从原始 RGB 像素计算
+4x4 空间颜色均值、边缘强度和 4x4x4 RGB 直方图,共 144 维整数描述子,
+执行 L1 top-k。filer 会合并多 chunk 的局部结果。
+
+实验与正确性说明见
+[`../csd-experiments/reports/真实图片以图搜图硬件算子设计与实验结果.md`](../csd-experiments/reports/真实图片以图搜图硬件算子设计与实验结果.md)。
+
 ## 当前限制
 
 - 数据必须以未压缩 needle 存储(压缩 / chunk manifest 会由 SeaweedFS 自动回退 CPU);

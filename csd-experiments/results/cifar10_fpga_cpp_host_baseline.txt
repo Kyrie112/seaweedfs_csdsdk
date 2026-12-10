@@ -1,0 +1,10 @@
+host=tan09
+implementation=C++ real_image_topk.h on ordinary host memory
+gallery=5000 records
+gallery_bytes=20480000
+k=5
+reps=7
+result=749:3808,3805:3961,2088:3967,2505:4063,1529:4114
+median_compute_ms=53
+python_reference_download_ms=208.48
+estimated_cpp_host_end_to_end_ms=261.48

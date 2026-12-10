@@ -1,0 +1,12 @@
+scenario,http,latency_ms,chunks,consistency_level,snapshot,stale_chunks,retry_reason,matches,verdict,detail
+A-stable-multichunk,200,1100.27,5,L1,89f9f01d59f6,0,,A,PASS,snapshot A and chunks>=4
+A-stable-multichunk,200,1003.66,5,L1,89f9f01d59f6,0,,A,PASS,snapshot A and chunks>=4
+A-stable-multichunk,200,570.62,5,L1,89f9f01d59f6,0,,A,PASS,snapshot A and chunks>=4
+B-concurrent-overwrite,200,612.49,5,L1,89f9f01d59f6,0,,A,PASS,"upload_ms=1498.74; result must be complete A, complete B, or explicit failure"
+B2-stable-B,200,642.94,5,L1,1d30e23a1103,0,,B,PASS,snapshot B
+C-restored-A,200,707.62,5,L1,b35f9985882a,0,,A,PASS,snapshot A
+D1-multichunk-stale-fail,409,662.95,5,L0,b35f9985882a,2,,,PASS,"armed={""http://192.168.0.11:28090"": {""http"": 200, ""body"": ""{\""armed\"":true,\""mode\"":\""mutate-on-read\"",\""count\"":1}""}, ""http://192.168.0.9:28090"": {""http"": 200, ""body"": ""{\""armed\"":true,\""mode\"":\""mutate-on-read\"",\""count\"":1}""}}"
+D2-multichunk-stale-retry,200,1221.00,5,L1,b35f9985882a,0,stale_range,A,PASS,"armed={""http://192.168.0.11:28090"": {""http"": 200, ""body"": ""{\""armed\"":true,\""mode\"":\""mutate-on-read\"",\""count\"":1}""}, ""http://192.168.0.9:28090"": {""http"": 200, ""body"": ""{\""armed\"":true,\""mode\"":\""mutate-on-read\"",\""count\"":1}""}}"
+F-one-fpga-agent-down,200,853.92,5,L1,b35f9985882a,0,,A,PASS,success must be exact A; explicit failure is also safe
+G-agent-stats-before,200,0.00,,,,,,,INFO,counters before stale injection
+G-agent-stats-after,200,0.00,,,,,,,INFO,counters after stale injection

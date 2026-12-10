@@ -1,0 +1,13 @@
+scenario,http,latency_ms,consistency_level,snapshot,stale_chunks,retry_reason,matches,verdict,detail
+A-stable,200,167.99,L1,7e65114db138,,,A,PASS,baseline snapshot A
+A-stable,200,215.72,L1,7e65114db138,,,A,PASS,baseline snapshot A
+A-stable,200,188.22,L1,7e65114db138,,,A,PASS,baseline snapshot A
+B-concurrent-overwrite,200,199.19,L1,7e65114db138,,,A,PASS,upload_ms=814.24; answer must match A or B
+B2-stable-after-update,200,198.26,L1,856a928fd885,,,B,PASS,baseline snapshot B
+C-restored-A,200,204.30,L1,a62e9c68e76f,,,A,PASS,snapshot A restored
+D1-mid-read-stale-fail,409,114.41,L1,a62e9c68e76f,,,,PASS,"explicit stale_range required; arm={""armed"":true,""mode"":""mutate-on-read"",""count"":1}"
+D2-mid-read-stale-retry,200,330.79,L1,a62e9c68e76f,,stale_range,A,PASS,default policy must retry and return snapshot A
+D3-agent-stats,200,0.00,,,,,,INFO,stale and header-check counters
+E1-lease-blocks-gc,200,0.00,,,,,,PASS,volume=1 generation=9 lease=65
+E2-release-and-gc,200,0.00,,,,,,PASS,current generation must survive; old generation 9 must be reclaimed
+F-final-A,200,206.99,L1,b8439211ee5c,,,A,PASS,cluster remains usable

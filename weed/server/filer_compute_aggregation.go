@@ -21,6 +21,10 @@ const (
 	// Each chunk returns its own partial top-k list, and the filer merges them.
 	imageSearchOperation = "img_topk"
 
+	// realImageSearchOperation scans 32x32 RGB records stored in a
+	// multi-chunk file and returns partial top-k lists for filer merging.
+	realImageSearchOperation = "real_image_topk"
+
 	defaultImageTopK = 5
 	maxImageTopK     = 1000
 )
@@ -125,6 +129,10 @@ func parsePartialTopK(body string) ([]searchHit, error) {
 }
 
 // imageTopKFromQuery reads the requested k, clamped to a sane range.
+func isTopKOperation(operation string) bool {
+	return operation == imageSearchOperation || operation == realImageSearchOperation
+}
+
 func imageTopKFromQuery(raw string) int {
 	if raw == "" {
 		return defaultImageTopK
