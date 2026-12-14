@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply a consistent journal-figure style to generated SVG charts."""
+"""Apply a restrained system-conference figure style to SVG output."""
 
 import re
 
@@ -22,33 +22,19 @@ COLOR_MAP = {
 }
 
 FONT_SIZE_MAP = {
-    "25": "20",
-    "17": "15",
-    "16": "14",
-    "15": "12.5",
-    "14": "12",
-    "13": "11.5",
-    "12.5": "11.5",
-    "12": "11",
-    "11.5": "10.5",
-    "11": "10",
-    "10.5": "10",
-    "10": "9.5",
+    "25": "18",
+    "17": "12",
+    "16": "12",
+    "15": "11",
+    "14": "10.5",
+    "13": "10",
+    "12.5": "10",
+    "12": "9.5",
+    "11.5": "9.5",
+    "11": "9",
+    "10.5": "9",
+    "10": "8.5",
 }
-
-PATTERN_DEFS = """
-<defs>
-  <pattern id="hatch-cpu" patternUnits="userSpaceOnUse" width="7" height="7">
-    <rect width="7" height="7" fill="#B57C31"/>
-    <path d="M-1,7 L7,-1 M3,10 L10,3" stroke="#F8F4EC" stroke-width="1.3" stroke-opacity="0.9"/>
-  </pattern>
-  <pattern id="hatch-p2p" patternUnits="userSpaceOnUse" width="7" height="7">
-    <rect width="7" height="7" fill="#4F8067"/>
-    <circle cx="2" cy="2" r="1.05" fill="#F7FAF8"/>
-    <circle cx="5.4" cy="5.4" r="1.05" fill="#F7FAF8"/>
-  </pattern>
-</defs>
-"""
 
 
 def _font_size(match):
@@ -56,60 +42,42 @@ def _font_size(match):
     return f'font-size="{FONT_SIZE_MAP.get(size, size)}"'
 
 
-def _add_bar_stroke(match):
-    tag = match.group(0)
-    if "stroke=" in tag:
-        return tag
-    if tag.endswith("/>"):
-        return tag[:-2] + ' stroke="#333333" stroke-width="0.55"/>'
-    return tag[:-1] + ' stroke="#333333" stroke-width="0.55">'
-
-
 def apply_paper_style(svg):
-    """Return SVG text styled for a journal or thesis figure."""
+    """Return a plain, CCF-A-like figure with solid colors and no decoration."""
     text = svg
     for old, new in COLOR_MAP.items():
         text = text.replace(old, new)
 
     text = re.sub(
         r'font-family="[^"]+"',
-        'font-family="DejaVu Serif, serif"',
+        'font-family="DejaVu Sans, sans-serif"',
         text,
     )
     text = re.sub(r'\s+font-weight="600"', "", text)
     text = re.sub(r'font-size="([0-9.]+)"', _font_size, text)
+
+    # Academic figures rely on the caption instead of a second sentence inside
+    # the plotting area. The y-axis label and values already carry the unit.
+    text = re.sub(
+        r'\n<text x="[0-9.]+" y="6[24]" text-anchor="middle"[^>]*>.*?</text>',
+        "",
+        text,
+        count=1,
+    )
     text = text.replace(
-        'y="64" text-anchor="middle"',
-        'y="62" text-anchor="middle"',
+        'y="38" text-anchor="middle"',
+        'y="31" text-anchor="middle" font-weight="bold"',
+        1,
     )
-    text = re.sub(
-        r'(<text x="[0-9.]+" y="62" text-anchor="middle" font-size="12")',
-        r'\1 font-style="italic"',
-        text,
-    )
+
+    # Solid colors, square corners, and no decorative outlines.
     text = re.sub(r'\s+rx="[^"]+"', "", text)
-    text = text.replace('stroke-width="3.5"', 'stroke-width="2.4"')
-    text = text.replace('stroke-width="3"', 'stroke-width="2.0"')
-
-    # Convert CPU/P2P bar swatches to printable patterns after line marks have
-    # already received their solid colors.
+    text = text.replace('stroke-width="3.5"', 'stroke-width="2.0"')
+    text = text.replace('stroke-width="3"', 'stroke-width="1.8"')
     text = re.sub(
-        r'(<rect\b[^>]*\bfill=")#B57C31(")',
-        r'\1url(#hatch-cpu)\2',
+        r'(<rect\b[^>]*fill="(?:#3F6590|#B57C31|#4F8067)"[^>]*?)\s+stroke="[^"]+"'
+        r'\s+stroke-width="[^"]+"',
+        r"\1",
         text,
     )
-    text = re.sub(
-        r'(<rect\b[^>]*\bfill=")#4F8067(")',
-        r'\1url(#hatch-p2p)\2',
-        text,
-    )
-    text = re.sub(
-        r'<rect\b[^>]*fill="(?:#3F6590|url\(#hatch-cpu\)|url\(#hatch-p2p\))"[^>]*>',
-        _add_bar_stroke,
-        text,
-    )
-
-    marker = '<rect width="100%" height="100%" fill="#FFFFFF"/>'
-    if marker in text and "<defs>" not in text:
-        text = text.replace(marker, marker + PATTERN_DEFS, 1)
     return text
