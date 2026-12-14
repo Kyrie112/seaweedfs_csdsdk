@@ -8,6 +8,28 @@
 > CPU 配置：unlimited、2 Core、1 Core、1 Core+32 Burner
 > 总体结果：60/60 次测量通过，0 次失败
 
+
+## 本阶段实验验证了什么
+
+### 已验证的结论
+
+- 启动时 `taskset` 同时限制 master、filer、volume 和 CPU Script 子进程，亲和性与 Burner 负载均按设计生效。
+- CPU Script 在 2 Core、1 Core、1 Core+32 Burner 下分别退化 2.70×、5.21×、9.42×。
+- P2P 在四种 CPU 配置下保持 2.492–2.730 s；`1 Core+Burn` 下比 CPU Script 快 1.90×。
+- Host C++ 在客户端执行本地计算，不受 tan10 CPU 亲和性限制，未随 Server CPU 压力单调恶化。
+- 所有路径结果逐项正确，P2P 全 chunk direct hit，说明 FPGA 路径规避 Server CPU 瓶颈并非以结果错误为代价。
+
+### 未验证的边界
+
+- 未联合限制网络带宽和 Server CPU；
+- 仍使用一个固定查询；
+- 未验证 20 个真实查询下 Python、优化 C++ 与 FPGA 的应用级差异；
+- 单 FPGA、多 chunk 串行执行的尾延迟边界尚未展开。
+
+### 对后续实验的作用
+
+M3 证明网络瓶颈解决后，Server CPU 会成为新的中心瓶颈。该结果直接支撑“计算继续下沉到 SmartSSD”，并由 M4 用多查询真实图片应用检验。
+
 ## 1. 结论摘要
 
 本实验限制 tan10 上 master、filer、volume 及 CPU Script 子进程的 CPU 可用性，
