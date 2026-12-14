@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize M2 bandwidth sensitivity and generate dependency-free SVG plots."""
+"""Summarize M2 bandwidth sensitivity with diverse, color-consistent figures."""
 
 import argparse
 import csv
@@ -19,7 +19,14 @@ BANDWIDTH_ORDER = {
     "10Mbps": 5,
 }
 PATH_LABEL = {"host": "Host C++", "cpu": "CPU Script", "p2p": "P2P SmartSSD"}
-COLORS = {"host": "#4c78a8", "cpu": "#f58518", "p2p": "#54a24b"}
+SERIES_COLOR = {
+    "Host C++": "#3B6EA8",
+    "CPU Script": "#E28E2B",
+    "P2P SmartSSD": "#3A9B63",
+    "Measured": "#8C6BB1",
+    "Configured": "#94A3B8",
+}
+FONT = "Arial, Helvetica, sans-serif"
 
 
 def number(value):
@@ -47,74 +54,244 @@ def median_metric(rows, field):
     return statistics.median(values) if values else None
 
 
+def nice_max(value):
+    if value <= 0:
+        return 1.0
+    exponent = math.floor(math.log10(value))
+    base = 10 ** exponent
+    for factor in (1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10):
+        candidate = factor * base
+        if candidate >= value:
+            return candidate
+    return 10 * base
+
+
+def svg_start(width, height, title, subtitle):
+    return [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img">',
+        '<rect width="100%" height="100%" fill="#FFFFFF"/>',
+        f'<text x="{width/2}" y="38" text-anchor="middle" font-size="25" '
+        f'font-weight="600" font-family="{FONT}" fill="#1F2937">'
+        f'{escape(title)}</text>',
+        f'<text x="{width/2}" y="64" text-anchor="middle" font-size="14" '
+        f'font-family="{FONT}" fill="#5B6573">{escape(subtitle)}</text>',
+    ]
+
+
+def draw_legend(parts, x, y, entries):
+    for index, (label, color) in enumerate(entries):
+        item_x = x + index * 250
+        parts.append(
+            f'<rect x="{item_x}" y="{y-13}" width="18" height="14" rx="3" '
+            f'fill="{color}"/>'
+        )
+        parts.append(
+            f'<text x="{item_x+26}" y="{y}" font-size="14" font-family="{FONT}" '
+            f'fill="#374151">{escape(label)}</text>'
+        )
+
+
 def write_line_svg(path, title, labels, series, y_label):
     width, height = 1200, 700
-    left, right, top, bottom = 100, 45, 75, 165
+    left, right, top, bottom = 100, 55, 105, 145
     plot_width = width - left - right
     plot_height = height - top - bottom
-    all_values = [value for values in series.values() for value in values]
-    maximum = max(all_values + [1e-9])
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}">',
-        '<rect width="100%" height="100%" fill="white"/>',
-        f'<text x="{width/2}" y="36" text-anchor="middle" font-size="24" '
-        f'font-family="sans-serif">{escape(title)}</text>',
-        f'<text x="24" y="{height/2}" text-anchor="middle" font-size="16" '
-        f'font-family="sans-serif" transform="rotate(-90 24 {height/2})">'
-        f'{escape(y_label)}</text>',
-    ]
+    maximum = nice_max(max(
+        [value for values in series.values() for value in values] + [1e-9]
+    ))
+    parts = svg_start(
+        width, height, title,
+        "Median of five repetitions under a shared client-side downlink limit",
+    )
     for tick in range(6):
         value = maximum * tick / 5
         y = top + plot_height - plot_height * tick / 5
         parts.append(
             f'<line x1="{left}" y1="{y:.1f}" x2="{width-right}" y2="{y:.1f}" '
-            'stroke="#dddddd"/>'
+            'stroke="#E5E7EB" stroke-width="1"/>'
         )
         parts.append(
-            f'<text x="{left-12}" y="{y+5:.1f}" text-anchor="end" font-size="13" '
-            f'font-family="sans-serif">{value:.3g}</text>'
+            f'<text x="{left-13}" y="{y+5:.1f}" text-anchor="end" font-size="13" '
+            f'font-family="{FONT}" fill="#4B5563">{value:.2f}</text>'
         )
     x_step = plot_width / max(len(labels) - 1, 1)
     for index, label in enumerate(labels):
         x = left + index * x_step
         parts.append(
             f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" '
-            f'y2="{top+plot_height}" stroke="#eeeeee"/>'
+            f'y2="{top+plot_height}" stroke="#F1F5F9" stroke-width="1"/>'
         )
         parts.append(
             f'<text x="{x:.1f}" y="{top+plot_height+30}" text-anchor="middle" '
-            f'font-size="14" font-family="sans-serif">{escape(label)}</text>'
+            f'font-size="14" font-family="{FONT}" fill="#374151">{escape(label)}</text>'
         )
-    for series_index, (name, values) in enumerate(series.items()):
-        color = list(COLORS.values())[series_index % len(COLORS)]
+    for name, values in series.items():
+        color = SERIES_COLOR.get(name, "#6B7280")
         points = []
         for index, value in enumerate(values):
             x = left + index * x_step
             y = top + plot_height - plot_height * value / maximum
-            points.append((x, y))
-        if len(points) > 1:
-            parts.append(
-                f'<polyline fill="none" stroke="{color}" stroke-width="3" '
-                f'points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in points)}"/>'
-            )
-        for index, (x, y) in enumerate(points):
-            parts.append(
-                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{color}">'
-                f'<title>{escape(name)} {escape(labels[index])}: {values[index]:.3f}</title>'
-                '</circle>'
-            )
-    legend_y = height - 72
-    for index, name in enumerate(series):
-        x = 130 + index * 300
-        color = list(COLORS.values())[index % len(COLORS)]
+            points.append((x, y, value))
         parts.append(
-            f'<rect x="{x}" y="{legend_y-13}" width="18" height="14" fill="{color}"/>'
+            f'<polyline fill="none" stroke="{color}" stroke-width="3.5" '
+            f'stroke-linejoin="round" points="'
+            f'{" ".join(f"{x:.1f},{y:.1f}" for x, y, _ in points)}"/>'
+        )
+        for index, (x, y, value) in enumerate(points):
+            parts.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.5" fill="{color}" '
+                f'stroke="#FFFFFF" stroke-width="1.5">'
+                f'<title>{escape(name)}, {escape(labels[index])}: '
+                f'{value:.3f} s</title></circle>'
+            )
+    draw_legend(
+        parts,
+        235,
+        height - 52,
+        [(name, SERIES_COLOR.get(name, "#6B7280")) for name in series],
+    )
+    parts.append("</svg>")
+    path.write_text("\n".join(parts) + "\n")
+
+
+def write_grouped_speedup(path, bandwidths, speedups):
+    width, height = 1200, 700
+    left, right, top, bottom = 95, 50, 110, 135
+    plot_width = width - left - right
+    plot_height = height - top - bottom
+    series = [
+        ("CPU Script", speedups["cpu"], SERIES_COLOR["CPU Script"]),
+        ("P2P SmartSSD", speedups["p2p"], SERIES_COLOR["P2P SmartSSD"]),
+    ]
+    maximum = nice_max(max(value for _, values, _ in series for value in values))
+    parts = svg_start(
+        width, height,
+        "Speedup over Host C++ under bandwidth limits",
+        "Larger values indicate greater benefit from avoiding full-gallery transfer",
+    )
+    for tick in range(6):
+        value = maximum * tick / 5
+        y = top + plot_height - plot_height * tick / 5
+        parts.append(
+            f'<line x1="{left}" y1="{y:.1f}" x2="{width-right}" y2="{y:.1f}" '
+            'stroke="#E5E7EB" stroke-width="1"/>'
         )
         parts.append(
-            f'<text x="{x+26}" y="{legend_y}" font-size="15" '
-            f'font-family="sans-serif">{escape(name)}</text>'
+            f'<text x="{left-13}" y="{y+5:.1f}" text-anchor="end" font-size="13" '
+            f'font-family="{FONT}" fill="#4B5563">{value:.0f}</text>'
         )
+    parts.append(
+        f'<line x1="{left}" y1="{top+plot_height}" x2="{width-right}" '
+        f'y2="{top+plot_height}" stroke="#374151" stroke-width="1.2"/>'
+    )
+    group_width = plot_width / len(bandwidths)
+    bar_width = 52
+    gap = 9
+    for group_index, bandwidth in enumerate(bandwidths):
+        center = left + group_width * (group_index + 0.5)
+        total_width = len(series) * bar_width + (len(series) - 1) * gap
+        start_x = center - total_width / 2
+        for series_index, (name, values, color) in enumerate(series):
+            value = values[group_index]
+            bar_height = plot_height * value / maximum
+            x = start_x + series_index * (bar_width + gap)
+            y = top + plot_height - bar_height
+            parts.append(
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_width}" '
+                f'height="{bar_height:.1f}" rx="4" fill="{color}">'
+                f'<title>{name}, {bandwidth}: {value:.2f}x</title></rect>'
+            )
+            parts.append(
+                f'<text x="{x+bar_width/2:.1f}" y="{y-8:.1f}" text-anchor="middle" '
+                f'font-size="11.5" font-family="{FONT}" fill="#374151">'
+                f'{value:.1f}x</text>'
+            )
+        parts.append(
+            f'<text x="{center:.1f}" y="{top+plot_height+31}" text-anchor="middle" '
+            f'font-size="14" font-family="{FONT}" fill="#111827">'
+            f'{escape(bandwidth)}</text>'
+        )
+    draw_legend(
+        parts,
+        330,
+        height - 47,
+        [(name, color) for name, _, color in series],
+    )
+    parts.append("</svg>")
+    path.write_text("\n".join(parts) + "\n")
+
+
+def write_bandwidth_dumbbell(path, bandwidths, measured_by_bw):
+    width, height = 1200, 680
+    left, right, top, bottom = 165, 285, 118, 95
+    plot_width = width - left - right
+    log_min, log_max = 0.0, math.log10(1200)
+    parts = svg_start(
+        width, height,
+        "Configured versus measured Host downlink bandwidth",
+        "Logarithmic scale; 1000 Mbps is bounded by the approximately 1 Gbps physical link",
+    )
+    for tick in (1, 10, 100, 1000):
+        x = left + plot_width * (math.log10(tick) - log_min) / (log_max - log_min)
+        parts.append(
+            f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" '
+            f'y2="{height-bottom}" stroke="#E5E7EB" stroke-width="1"/>'
+        )
+        parts.append(
+            f'<text x="{x:.1f}" y="{top-20}" text-anchor="middle" font-size="13" '
+            f'font-family="{FONT}" fill="#4B5563">{tick} Mbps</text>'
+        )
+    row_gap = 62
+    for index, bandwidth in enumerate(bandwidths):
+        center_y = top + index * row_gap + 25
+        measured = measured_by_bw[bandwidth]
+        configured = number(bandwidth.replace("Mbps", "")) if bandwidth != "unlimited" else None
+        measured_x = left + plot_width * (
+            math.log10(max(measured, 1)) - log_min
+        ) / (log_max - log_min)
+        if configured is not None:
+            configured_x = left + plot_width * (
+                math.log10(configured) - log_min
+            ) / (log_max - log_min)
+            parts.append(
+                f'<line x1="{configured_x:.1f}" y1="{center_y-7}" '
+                f'x2="{measured_x:.1f}" y2="{center_y+7}" '
+                'stroke="#94A3B8" stroke-width="2.5"/>'
+            )
+            parts.append(
+                f'<circle cx="{configured_x:.1f}" cy="{center_y-7}" r="6" '
+                f'fill="{SERIES_COLOR["Configured"]}" stroke="#FFFFFF" stroke-width="1.5">'
+                f'<title>Configured: {configured} Mbps</title></circle>'
+            )
+        parts.append(
+            f'<circle cx="{measured_x:.1f}" cy="{center_y+7}" r="7" '
+            f'fill="{SERIES_COLOR["Measured"]}" stroke="#FFFFFF" stroke-width="1.5">'
+            f'<title>Measured: {measured:.3f} Mbps</title></circle>'
+        )
+        parts.append(
+            f'<text x="{left-18}" y="{center_y+5}" text-anchor="end" font-size="14" '
+            f'font-family="{FONT}" fill="#111827">{escape(bandwidth)}</text>'
+        )
+        target_text = f"{configured} Mbps" if configured is not None else "unbounded"
+        parts.append(
+            f'<text x="{width-right+18}" y="{center_y+5}" font-size="13" '
+            f'font-family="{FONT}" fill="#374151">{measured:.2f} Mbps / '
+            f'{target_text}</text>'
+        )
+    draw_legend(
+        parts,
+        250,
+        height - 43,
+        [
+            ("Configured", SERIES_COLOR["Configured"]),
+            ("Measured", SERIES_COLOR["Measured"]),
+        ],
+    )
+    parts.append(
+        f'<text x="{left+plot_width/2}" y="{height-18}" text-anchor="middle" '
+        f'font-size="13" font-family="{FONT}" fill="#6B7280">Downlink bandwidth (Mbps)</text>'
+    )
     parts.append("</svg>")
     path.write_text("\n".join(parts) + "\n")
 
@@ -138,6 +315,7 @@ def main():
     )
     paths = [path for path in ("host", "cpu", "p2p") if any(r["path"] == path for r in rows)]
     medians = defaultdict(dict)
+    measured_by_bw = {}
     summary_rows = []
     for bandwidth in bandwidths:
         for path in paths:
@@ -150,6 +328,8 @@ def main():
             cv = statistics.pstdev(latencies) / mean * 100 if mean else 0
             configured_bps = number(group[0]["limit_bytes_per_sec"]) or 0
             measured_mbps = median_metric(group, "measured_download_mbps")
+            if path == "host":
+                measured_by_bw[bandwidth] = measured_mbps or 0
             summary_rows.append({
                 "bandwidth_limit": bandwidth,
                 "limit_bytes_per_sec": int(configured_bps),
@@ -172,7 +352,6 @@ def main():
                 "median_cache_hits": median_metric(group, "cache_hits"),
             })
 
-    unlimited = medians["unlimited"]
     for row in summary_rows:
         bandwidth = row["bandwidth_limit"]
         host = medians[bandwidth].get("host")
@@ -199,41 +378,35 @@ def main():
 
     if args.figures_dir:
         args.figures_dir.mkdir(parents=True, exist_ok=True)
-        latency_series = {}
-        speedup_series = {}
-        measured_series = {}
-        for path in paths:
-            latency_series[PATH_LABEL[path]] = [
+        latency_series = {
+            PATH_LABEL[path]: [
                 medians[bandwidth][path] / 1000 for bandwidth in bandwidths
             ]
-            if path != "host":
-                speedup_series[PATH_LABEL[path]] = [
-                    medians[bandwidth]["host"] / medians[bandwidth][path]
-                    for bandwidth in bandwidths
-                ]
-        for bandwidth in bandwidths:
-            measured = median_metric(groups[(bandwidth, "host")], "measured_download_mbps")
-            measured_series.setdefault("Host measured download", []).append(measured or 0)
+            for path in paths
+        }
+        speedups = {
+            path: [
+                medians[bandwidth]["host"] / medians[bandwidth][path]
+                for bandwidth in bandwidths
+            ]
+            for path in ("cpu", "p2p")
+        }
         write_line_svg(
             args.figures_dir / "m2_latency_vs_bandwidth.svg",
-            "M2 image retrieval latency under client downlink limits",
+            "Image-retrieval latency under client downlink limits",
             bandwidths,
             latency_series,
             "Seconds",
         )
-        write_line_svg(
+        write_grouped_speedup(
             args.figures_dir / "m2_speedup_vs_bandwidth.svg",
-            "M2 speedup versus Host C++",
             bandwidths,
-            speedup_series,
-            "Speedup (x)",
+            speedups,
         )
-        write_line_svg(
+        write_bandwidth_dumbbell(
             args.figures_dir / "m2_measured_bandwidth.svg",
-            "M2 measured Host download bandwidth",
             bandwidths,
-            measured_series,
-            "Mbps",
+            measured_by_bw,
         )
 
 

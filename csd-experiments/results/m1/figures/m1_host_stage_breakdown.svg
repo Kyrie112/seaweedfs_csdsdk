@@ -1,33 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
-<rect width="100%" height="100%" fill="white"/>
-<text x="600.0" y="34" text-anchor="middle" font-size="24" font-family="sans-serif">M1 CIFAR-10 host path stage breakdown</text>
-<text x="22" y="340.0" text-anchor="middle" font-size="16" font-family="sans-serif" transform="rotate(-90 22 340.0)">Seconds</text>
-<line x1="95" y1="530.0" x2="1165" y2="530.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="535.0" text-anchor="end" font-size="13" font-family="sans-serif">0</text>
-<line x1="95" y1="438.0" x2="1165" y2="438.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="443.0" text-anchor="end" font-size="13" font-family="sans-serif">0.92</text>
-<line x1="95" y1="346.0" x2="1165" y2="346.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="351.0" text-anchor="end" font-size="13" font-family="sans-serif">1.8</text>
-<line x1="95" y1="254.0" x2="1165" y2="254.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="259.0" text-anchor="end" font-size="13" font-family="sans-serif">2.8</text>
-<line x1="95" y1="162.0" x2="1165" y2="162.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="167.0" text-anchor="end" font-size="13" font-family="sans-serif">3.7</text>
-<line x1="95" y1="70.0" x2="1165" y2="70.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="75.0" text-anchor="end" font-size="13" font-family="sans-serif">4.6</text>
-<rect x="180.8" y="514.7" width="48.0" height="15.3" fill="#4c78a8"><title>Download Host C++ median download ms: 0.15</title></rect>
-<rect x="228.8" y="519.5" width="48.0" height="10.5" fill="#4c78a8"><title>Host compute Host C++ median host compute ms: 0.11</title></rect>
-<text x="228.8" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">16 MiB</text>
-<rect x="448.2" y="471.9" width="48.0" height="58.1" fill="#4c78a8"><title>Download Host C++ median download ms: 0.58</title></rect>
-<rect x="496.2" y="482.2" width="48.0" height="47.8" fill="#4c78a8"><title>Host compute Host C++ median host compute ms: 0.48</title></rect>
-<text x="496.2" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">64 MiB</text>
-<rect x="715.8" y="372.3" width="48.0" height="157.7" fill="#4c78a8"><title>Download Host C++ median download ms: 1.58</title></rect>
-<rect x="763.8" y="386.1" width="48.0" height="143.9" fill="#4c78a8"><title>Host compute Host C++ median host compute ms: 1.45</title></rect>
-<text x="763.8" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">176 MiB</text>
-<rect x="983.2" y="301.1" width="48.0" height="228.9" fill="#4c78a8"><title>Download Host C++ median download ms: 2.30</title></rect>
-<rect x="1031.2" y="353.1" width="48.0" height="176.9" fill="#4c78a8"><title>Host compute Host C++ median host compute ms: 1.78</title></rect>
-<text x="1031.2" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">256 MiB</text>
-<rect x="120" y="613" width="18" height="14" fill="#4c78a8"/>
-<text x="145" y="625" font-size="14" font-family="sans-serif">Host C++ median download ms</text>
-<rect x="420" y="613" width="18" height="14" fill="#f58518"/>
-<text x="445" y="625" font-size="14" font-family="sans-serif">Host C++ median host compute ms</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="590" viewBox="0 0 1160 590" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="580.0" y="38" text-anchor="middle" font-size="25" font-weight="600" font-family="Arial, Helvetica, sans-serif" fill="#1F2937">Host path cost decomposition</text>
+<text x="580.0" y="64" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" fill="#5B6573">Input download and local C++ retrieval are additive stages</text>
+<rect x="640" y="79" width="18" height="14" rx="3" fill="#3B6EA8"/>
+<text x="666" y="92" font-size="14" font-family="Arial, Helvetica, sans-serif" fill="#374151">Download</text>
+<rect x="870" y="79" width="18" height="14" rx="3" fill="#E28E2B"/>
+<text x="896" y="92" font-size="14" font-family="Arial, Helvetica, sans-serif" fill="#374151">Host retrieval</text>
+<line x1="145.0" y1="122" x2="145.0" y2="402" stroke="#E5E7EB" stroke-width="1"/>
+<text x="145.0" y="106" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#4B5563">0.00</text>
+<line x1="311.0" y1="122" x2="311.0" y2="402" stroke="#E5E7EB" stroke-width="1"/>
+<text x="311.0" y="106" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#4B5563">1.00</text>
+<line x1="477.0" y1="122" x2="477.0" y2="402" stroke="#E5E7EB" stroke-width="1"/>
+<text x="477.0" y="106" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#4B5563">2.00</text>
+<line x1="643.0" y1="122" x2="643.0" y2="402" stroke="#E5E7EB" stroke-width="1"/>
+<text x="643.0" y="106" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#4B5563">3.00</text>
+<line x1="809.0" y1="122" x2="809.0" y2="402" stroke="#E5E7EB" stroke-width="1"/>
+<text x="809.0" y="106" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#4B5563">4.00</text>
+<line x1="975.0" y1="122" x2="975.0" y2="402" stroke="#E5E7EB" stroke-width="1"/>
+<text x="975.0" y="106" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#4B5563">5.00</text>
+<text x="131" y="146.0" text-anchor="end" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#111827">16 MiB</text>
+<rect x="145" y="122" width="25.6" height="38" fill="#3B6EA8"><title>Download: 0.154 s</title></rect>
+<rect x="170.6" y="122" width="17.4" height="38" fill="#E28E2B"><title>Host retrieval: 0.105 s</title></rect>
+<text x="198.0" y="146.0" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#374151">0.15 + 0.11 = 0.26 s</text>
+<text x="131" y="216.0" text-anchor="end" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#111827">64 MiB</text>
+<rect x="145" y="192" width="96.9" height="38" fill="#3B6EA8"><title>Download: 0.584 s</title></rect>
+<rect x="241.9" y="192" width="79.8" height="38" fill="#E28E2B"><title>Host retrieval: 0.481 s</title></rect>
+<text x="331.6" y="216.0" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#374151">0.58 + 0.48 = 1.06 s</text>
+<text x="131" y="286.0" text-anchor="end" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#111827">176 MiB</text>
+<rect x="145" y="262" width="263.1" height="38" fill="#3B6EA8"><title>Download: 1.585 s</title></rect>
+<rect x="408.1" y="262" width="240.2" height="38" fill="#E28E2B"><title>Host retrieval: 1.447 s</title></rect>
+<text x="658.2" y="286.0" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#374151">1.58 + 1.45 = 3.03 s</text>
+<text x="131" y="356.0" text-anchor="end" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#111827">256 MiB</text>
+<rect x="145" y="332" width="382.0" height="38" fill="#3B6EA8"><title>Download: 2.301 s</title></rect>
+<rect x="527.0" y="332" width="295.2" height="38" fill="#E28E2B"><title>Host retrieval: 1.778 s</title></rect>
+<text x="832.2" y="356.0" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#374151">2.30 + 1.78 = 4.08 s</text>
+<text x="560.0" y="560" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#374151">Stage duration (s)</text>
 </svg>
