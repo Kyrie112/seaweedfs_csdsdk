@@ -36,6 +36,7 @@ DEFAULT_REPLICATION=${DEFAULT_REPLICATION:-001}
 AGENT_CACHE_POLICY=${AGENT_CACHE_POLICY:-auto}
 COMPUTE_SCRIPT_DIR=${COMPUTE_SCRIPT_DIR:-/home/dess/compute_program}
 VOLUME_IDLE_TIMEOUT=${VOLUME_IDLE_TIMEOUT:-30}
+CPU_AFFINITY=${CPU_AFFINITY:-}
 IMAGES=${IMAGES:-4096}
 TOPK=${TOPK:-5}
 REPS=${REPS:-5}
@@ -248,16 +249,18 @@ start_master_and_filer() {
     local ip=${NODE_IPS[0]}
     log "starting master and filer on ${NODE_NAMES[0]} (${ip})"
     ssh_run "$ip" bash -s -- "$REMOTE_DIR" "$ip" "$MASTER_PORT" "$FILER_PORT" \
-        "$VOLUME_SIZE_MB" "$FILER_MAX_MB" "$DEFAULT_REPLICATION" <<'REMOTE'
+        "$VOLUME_SIZE_MB" "$FILER_MAX_MB" "$DEFAULT_REPLICATION" "$CPU_AFFINITY" <<'REMOTE'
 set -euo pipefail
-root=$1 ip=$2 master_port=$3 filer_port=$4 volume_size_mb=$5 filer_max_mb=$6 replication=$7
+root=$1 ip=$2 master_port=$3 filer_port=$4 volume_size_mb=$5 filer_max_mb=$6 replication=$7 affinity=${8:-}
 cd "$root"
-nohup setsid ./bin/weed master \
+launch=()
+if [ -n "$affinity" ]; then launch=(taskset -c "$affinity"); fi
+nohup setsid "${launch[@]}" ./bin/weed master \
     -ip="$ip" -port="$master_port" -mdir="$root/master" \
     -volumeSizeLimitMB="$volume_size_mb" -defaultReplication="$replication" \
     > logs/master.log 2>&1 < /dev/null &
 echo $! > run/master.pid
-nohup setsid ./bin/weed filer \
+nohup setsid "${launch[@]}" ./bin/weed filer \
     -ip="$ip" -port="$filer_port" -master="$ip:$master_port" \
     -defaultStoreDir="$root/filer" -maxMB="$filer_max_mb" \
     > logs/filer.log 2>&1 < /dev/null &
@@ -300,10 +303,10 @@ start_volume() {
     ssh_run "$ip" bash -s -- \
         "$REMOTE_DIR" "$ip" "${NODE_IPS[0]}" "$MASTER_PORT" "$VOLUME_PORT" \
         "$data_dir" "$VOLUME_MAX" "$csd" "$AGENT_PORT" "$COMPUTE_SCRIPT_DIR" \
-        "$VOLUME_IDLE_TIMEOUT" <<'REMOTE'
+        "$VOLUME_IDLE_TIMEOUT" "$CPU_AFFINITY" <<'REMOTE'
 set -euo pipefail
 root=$1 ip=$2 master_ip=$3 master_port=$4 volume_port=$5
-data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9 compute_script_dir=${10} idle_timeout=${11}
+data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9 compute_script_dir=${10} idle_timeout=${11} affinity=${12:-}
 cd "$root"
 args=(
     volume
@@ -325,7 +328,9 @@ if [ "$csd" = true ]; then
         -volume.compute.csd.timeout=60s
     )
 fi
-nohup setsid ./bin/weed "${args[@]}" > logs/volume.log 2>&1 < /dev/null &
+launch=()
+if [ -n "$affinity" ]; then launch=(taskset -c "$affinity"); fi
+nohup setsid "${launch[@]}" ./bin/weed "${args[@]}" > logs/volume.log 2>&1 < /dev/null &
 echo $! > run/volume.pid
 REMOTE
 }
