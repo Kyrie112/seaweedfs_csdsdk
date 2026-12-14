@@ -21,6 +21,8 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
 
 ## 架构设计
 
+- [架构与设计文档索引](architecture/README.md)
+  - 汇总总体架构、模块设计、数据流与实现边界
 - [SeaweedFS-SmartSSD 可计算存储系统总体架构与详细设计](architecture/SeaweedFS-SmartSSD可计算存储系统总体架构与详细设计.md)
   - 面向毕业论文的完整系统架构、模块设计、数据流、关键算法和当前边界
 - [可计算存储融合设计](architecture/可计算存储融合设计.md)
@@ -28,6 +30,8 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
 
 ## 使用指南
 
+- [环境与使用指南索引](guides/README.md)
+  - 汇总硬件探测、环境事实和早期使用测试
 - [可计算存储使用与测试](guides/可计算存储使用与测试.md)
   - 计算请求格式、三节点验证和早期使用说明
 - [多接口使用指南](../csd-experiments/guides/多接口使用指南.md)
@@ -39,6 +43,8 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
 
 ## 实验设计
 
+- [实验设计与评估索引](experiments/README.md)
+  - 汇总研究问题、实验矩阵、基线与评估方法
 - [毕业设计实验设计与评估方案](experiments/毕业设计实验设计与评估方案.md)
   - 研究问题、内部基线、文献基线、Motivation 实验、核心实验矩阵、统计方法与预期图表
 - [实验执行手册索引](experiment-playbooks/README.md)

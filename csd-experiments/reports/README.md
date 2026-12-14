@@ -22,7 +22,7 @@ reports/
 4. [阶段一验证报告-对齐通路与调度加固](system-validation/阶段一验证报告-对齐通路与调度加固.md)：查看系统实现与真机验证；
 5. [毕业论文初稿](project-summary/毕业论文初稿.md)：获取面向论文写作的完整论述与实验材料。
 
-## Motivation 实验
+## [Motivation 实验](motivation/README.md)
 
 - [Motivation 实验阶段总结（M1–M3）](motivation/Motivation实验阶段总结-M1-M3.md)：数据搬运、网络带宽与 Server CPU 三项动机实验的综合证据链，**本阶段的总结入口**。
 - [主机计算与计算下沉对比实验](motivation/主机计算与计算下沉对比实验.md)：主机计算与计算下沉的全网格对比。
@@ -32,29 +32,29 @@ reports/
 - [CSD 算子部署与 CPU 争抢验证](motivation/CSD算子部署与CPU争抢验证.md)：`file_sum64` 部署及 Server CPU 争抢梯度验证。
 - [CSD 争抢影响分析](motivation/CSD争抢影响分析.md)：Server 端 CPU 与上传带宽受限的影响分析。
 
-## 图像检索算子
+## [图像检索算子](image-search/README.md)
 
 - [真实图片以图搜图硬件算子设计与实验结果](image-search/真实图片以图搜图硬件算子设计与实验结果.md)：CIFAR-10 图片库的 FPGA 扫描、片上 Top-K、资源时序、正确性与冷热性能。
 - [真实图片以图搜图主机原型实验记录](image-search/真实图片以图搜图主机原型实验记录.md)：硬件算子实现前的主机原型、数据格式及历史设计记录。
 
-## 系统与能力验证
+## [系统与能力验证](system-validation/README.md)
 
 - [SmartSSD 混合集群重建与混部验证](system-validation/SmartSSD混合集群重建与混部验证.md)：三节点异构集群重建、混部部署与端到端验证。
 - [阶段一验证报告-对齐通路与调度加固](system-validation/阶段一验证报告-对齐通路与调度加固.md)：P2P 对齐通路、短读校验与调度加固的实施和验证。
 - [跨块计算实现与验证](system-validation/跨块计算实现与验证.md)：多 chunk 计算分派、并行执行与结果聚合验证。
 - [多模态计算接口实验](system-validation/多模态计算接口实验.md)：文件、对象和块接口调用计算能力的验证。
 
-## 研究设计
+## [研究设计](research-design/README.md)
 
 - [第一阶段：一致性证明与消融设计](research-design/第一阶段-一致性证明与消融设计.md)：分布式一致性不变量、安全性/活性证明与消融方案。
 - [第二阶段：下沉判决成本模型](research-design/第二阶段-下沉判决成本模型.md)：主机路径与近存路径的成本模型及 break-even 分析。
 
-## 项目总结与论文材料
+## [项目总结与论文材料](project-summary/README.md)
 
 - [项目总览汇报](project-summary/项目总览汇报.md)：面向汇报与答辩的项目全貌、完成工作、实验结论和讲稿。
 - [毕业论文初稿](project-summary/毕业论文初稿.md)：面向毕业论文写作的系统设计、机制、算子、实验与结论。
 
-## 后续规划
+## [后续规划](planning/README.md)
 
 - [后续工作价值分析](planning/后续工作价值分析.md)：逐项评估后续工作的研究价值、风险和推荐优先级。
 - [后续工作选题清单](planning/后续工作选题清单.md)：可扩展的研究选题、工作量与论文映射。

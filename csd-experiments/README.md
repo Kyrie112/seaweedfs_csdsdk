@@ -28,6 +28,7 @@ csd-experiments/
 
 ### 一致性
 
+- [一致性开发日志目录](../distributed-consistency/journal/README.md):按里程碑和实验阶段组织的日志入口
 - [2026-10-26-真实图片硬件算子一致性实验.md](../distributed-consistency/journal/2026-10-26-真实图片硬件算子一致性实验.md):FPGA 并发覆盖、stale 检测、重试、租约与 GC,12 个场景 0 失败
 - [2026-10-26-多块双计算节点一致性实验.md](../distributed-consistency/journal/2026-10-26-多块双计算节点一致性实验.md):20,000 张真实图片、5 个 chunk、双 FPGA 与单节点退出验证
 - [../distributed-consistency/问题分析与开发计划.md](../distributed-consistency/问题分析与开发计划.md):分布式一致性问题的挑战分析与开发计划(挑战 C1–C7、方案 5.1–5.7、里程碑 M1–M4)
@@ -64,16 +65,16 @@ csd-experiments/
 
 完整主题索引与推荐阅读顺序见 [reports/README.md](reports/README.md)。
 
-- [Motivation 实验阶段总结（M1–M3）](reports/motivation/Motivation实验阶段总结-M1-M3.md):数据搬运、网络带宽与 Server CPU 三类动机实验的综合证据链
-- [图像检索算子](reports/image-search/真实图片以图搜图硬件算子设计与实验结果.md):真实 CIFAR-10 图片的 FPGA 扫描、片上 Top-K 与端到端验证
-- [系统与能力验证](reports/system-validation/阶段一验证报告-对齐通路与调度加固.md):混合集群、P2P 对齐通路、跨块计算与多模态接口验证
-- [研究设计](reports/research-design/第一阶段-一致性证明与消融设计.md):一致性证明、消融设计与下沉判决成本模型
-- [项目总结](reports/project-summary/项目总览汇报.md):项目总览、毕业论文初稿与论文写作材料
-- [后续规划](reports/planning/后续工作价值分析.md):后续工作价值分析与选题清单
+- [Motivation 实验目录](reports/motivation/README.md):数据搬运、网络带宽与 Server CPU 三类动机实验的综合证据链
+- [图像检索算子目录](reports/image-search/README.md):真实 CIFAR-10 图片的 FPGA 扫描、片上 Top-K 与端到端验证
+- [系统与能力验证目录](reports/system-validation/README.md):混合集群、P2P 对齐通路、跨块计算与多模态接口验证
+- [研究设计目录](reports/research-design/README.md):一致性证明、消融设计与下沉判决成本模型
+- [项目总结与论文材料目录](reports/project-summary/README.md):项目总览、毕业论文初稿与论文写作材料
+- [后续研究规划目录](reports/planning/README.md):后续工作价值分析与选题清单
 
 ### 使用指南(guides/)
 
-- [多接口使用指南.md](guides/多接口使用指南.md):文件/对象/块调用方式
+- [多接口使用指南目录](guides/README.md):文件、对象、块接口的调用入口与 SOP 导航
 
 ### 脚本(scripts/)
 
@@ -88,9 +89,10 @@ csd-experiments/
 
 ### 结果(results/)
 
-- [M1 真实 CIFAR-10 图像检索数据搬运实验](results/m1/summary.md):16/64/176/256 MiB、Host/CPU Script/P2P 三路径、真实 Top-5，每配置 5 次，共 60/60 通过
-- [M2 网络带宽敏感性正式实验](results/m2/summary.md):176 MiB 图库、6 档客户端下行带宽、3 路径各 5 次，共 90/90 通过
-- [M3 存储节点 CPU 竞争敏感性正式实验](results/m3/summary.md):176 MiB 图库、4 档 CPU 配置、3 路径各 5 次，共 60/60 通过
+- [实验结果与原始数据索引](results/README.md):正式结果、参数、原始 CSV 与图表导航
+- [M1 真实 CIFAR-10 图像检索数据搬运实验](results/m1/README.md):16/64/176/256 MiB、Host/CPU Script/P2P 三路径、真实 Top-5，每配置 5 次，共 60/60 通过
+- [M2 网络带宽敏感性正式实验](results/m2/README.md):176 MiB 图库、6 档客户端下行带宽、3 路径各 5 次，共 90/90 通过
+- [M3 存储节点 CPU 竞争敏感性正式实验](results/m3/README.md):176 MiB 图库、4 档 CPU 配置、3 路径各 5 次，共 60/60 通过
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢

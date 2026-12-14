@@ -1,0 +1,48 @@
+# 实验结果与原始数据索引
+
+本目录保存可计算存储实验的正式结果、原始测量数据、运行参数和绘图产物。正式实验采用可追溯目录结构；历史探索实验数据保留在根目录，通过文件名和报告交叉定位。
+
+## 正式实验结果
+
+| 阶段 | 研究问题 | 结果入口 |
+| --- | --- | --- |
+| M1 | 完整数据搬运是否是主要成本 | [M1 数据搬运成本分解](m1/README.md) |
+| M2 | 客户端网络带宽受限时，存储侧执行能否消除瓶颈 | [M2 网络带宽敏感性](m2/README.md) |
+| M3 | Server CPU 受限时，CPU Script 与 FPGA 路径的差异 | [M3 CPU 竞争敏感性](m3/README.md) |
+
+三组实验均使用真实 CIFAR-10 图像检索算子 `real_image_topk`，每档、每路径重复 5 次，并通过独立暴力检索结果校验 Top-K 正确性。
+
+## 数据分类
+
+| 文件或模式 | 内容 |
+| --- | --- |
+| `m1/`–`m3/` | 正式 Motivation 实验的参数、原始记录、汇总结果和图表 |
+| `image_search*.csv`、`cifar10_real_image_search*.csv` | 早期图像检索规模、描述子维度和 Top-K 实验 |
+| `cifar10_fpga_*.csv`、`cifar10_fpga_*.log` | FPGA 算子功能、性能、并发与多 chunk 验证 |
+| `results*.csv`、`confirm_*.csv` | 主机计算、计算下沉和 Server 资源限制实验 |
+| `results_csd_contention.csv` | CSD 算子部署与 CPU 争抢实验 |
+| `phase1_*.csv`、`phase1_*summary.txt` | P2P、页缓存策略和调度路径验证 |
+| `consistency_*.csv`、`m4_matrix.csv` | 一致性不变量、故障注入与版本回收验证 |
+| `m2_*.csv`、`m3_multinode.csv`、`mixed_cluster_image_search.csv` | 多节点混部和后续补强实验 |
+
+## 正式实验目录约定
+
+每个 `mN/` 目录包含：
+
+- `summary.md`：实验结论、方法、数据表和讨论；
+- `parameters.env`：实验时间、代码版本、数据集和硬件参数；
+- `raw.csv`：逐次测量原始数据；
+- `summary.csv`：按配置聚合的统计结果；
+- `reference-result.txt`：独立参考实现输出；
+- `dataset-manifest.json`：数据集记录、哈希和查询信息；
+- `run.log`：实验运行日志；
+- `figures/`：由结果数据生成的论文图表。
+
+## 相关索引
+
+- [Motivation 实验阶段总结](../reports/motivation/README.md)
+- [实验报告总索引](../reports/README.md)
+- [实验设计与评估方案](../../docs/experiments/README.md)
+- [论文图表模块](../scripts/paper_figure_style.py)
+
+原始 CSV 和日志由实验脚本生成，不应手工修改；结论性解释应写入对应 `summary.md` 或实验报告。
