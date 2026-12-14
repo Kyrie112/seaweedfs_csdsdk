@@ -81,6 +81,8 @@ printf "fd=%s\n" "$SEAWEED_COMPUTE_INPUT_FD"
 printf "file=%s\n" "$SEAWEED_FILE_NAME"
 printf "path-bytes=%s\n" "$(cat "$SEAWEED_COMPUTE_INPUT_FILE")"
 printf "stdin-bytes=%s\n" "$(cat)"
+printf "query=%s\n" "$SEAWEED_COMPUTE_PARAM_Q"
+printf "k=%s\n" "$SEAWEED_COMPUTE_PARAM_K"
 `
 	if err := os.WriteFile(scriptPath, []byte(script), 0755); err != nil {
 		t.Fatalf("write script: %v", err)
@@ -102,7 +104,8 @@ printf "stdin-bytes=%s\n" "$(cat)"
 		Mime:     []byte("text/plain"),
 	}
 
-	output, err := vs.runComputeScript(context.Background(), "inspect", 7, n, "file.txt")
+	params := map[string]string{"q": "descriptor-data", "k": "5"}
+	output, err := vs.runComputeScript(context.Background(), "inspect", 7, n, "file.txt", params)
 	if err != nil {
 		t.Fatalf("runComputeScript: %v", err)
 	}
@@ -112,6 +115,8 @@ printf "stdin-bytes=%s\n" "$(cat)"
 		"file=file.txt\n",
 		"path-bytes=needle-data\n",
 		"stdin-bytes=needle-data\n",
+		"query=descriptor-data\n",
+		"k=5\n",
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("output missing %q:\n%s", want, got)

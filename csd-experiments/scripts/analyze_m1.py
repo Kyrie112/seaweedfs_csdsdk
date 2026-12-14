@@ -147,6 +147,10 @@ def main():
         returned = median_metric(group_rows, "returned_bytes")
         summary_rows.append({
             "size_mib": size,
+            "benchmark": group_rows[0].get("benchmark", ""),
+            "operator": group_rows[0].get("operator", ""),
+            "record_count": median_metric(group_rows, "record_count"),
+            "topk": median_metric(group_rows, "topk"),
             "path": path,
             "runs": len(group_rows),
             "passes": sum(row["status"] == "PASS" for row in group_rows),
@@ -242,28 +246,28 @@ def main():
         }
         write_svg(
             args.figures_dir / "m1_end_to_end_latency.svg",
-            "M1 end-to-end latency",
+            "M1 CIFAR-10 image retrieval end-to-end latency",
             labels,
             latency_series,
             "Seconds",
         )
         write_svg(
             args.figures_dir / "m1_host_stage_breakdown.svg",
-            "M1 host path stage breakdown",
+            "M1 CIFAR-10 host path stage breakdown",
             labels,
             host_stage_series,
             "Seconds",
         )
         write_svg(
             args.figures_dir / "m1_near_storage_stage_metrics.svg",
-            "M1 near-storage metrics (per-chunk values summed; not wall-clock)",
+            "M1 image retrieval near-storage metrics (chunk sums, not wall-clock)",
             labels,
             near_stage_series,
             "Seconds of summed stage work",
         )
         write_svg(
             args.figures_dir / "m1_transfer_volume.svg",
-            "M1 external transfer volume",
+            "M1 image retrieval external transfer volume",
             labels,
             transfer_series,
             "MiB (log scale)",

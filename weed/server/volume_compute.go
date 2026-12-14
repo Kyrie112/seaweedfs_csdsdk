@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -64,7 +65,7 @@ func (vs *VolumeServer) maybeHandleComputeOperation(w http.ResponseWriter, r *ht
 		n.Data = data
 	}
 
-	output, err := vs.runComputeScript(r.Context(), operation, volumeId, n, filename)
+	output, err := vs.runComputeScript(r.Context(), operation, volumeId, n, filename, csdOperatorParams(r, n))
 	if err != nil {
 		writeJsonError(w, r, http.StatusInternalServerError, err)
 		return true
@@ -93,7 +94,7 @@ func validateComputeOperation(operation string) error {
 	return nil
 }
 
-func (vs *VolumeServer) runComputeScript(ctx context.Context, operation string, volumeId needle.VolumeId, n *needle.Needle, filename string) ([]byte, error) {
+func (vs *VolumeServer) runComputeScript(ctx context.Context, operation string, volumeId needle.VolumeId, n *needle.Needle, filename string, params map[string]string) ([]byte, error) {
 	scriptPath, err := vs.computeScriptPath(operation)
 	if err != nil {
 		return nil, err
@@ -125,6 +126,7 @@ func (vs *VolumeServer) runComputeScript(ctx context.Context, operation string, 
 		"SEAWEED_NEEDLE_MIME="+string(n.Mime),
 		"SEAWEED_NEEDLE_SIZE="+strconv.FormatUint(uint64(n.DataSize), 10),
 	)
+	cmd.Env = append(cmd.Env, computeScriptParamEnv(params)...)
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &limitedBuffer{buf: &stdout, limit: int64(vs.computeMaxOutputBytes())}
@@ -142,6 +144,37 @@ func (vs *VolumeServer) runComputeScript(ctx context.Context, operation string, 
 		return nil, fmt.Errorf("compute operation %q failed: %w", operation, err)
 	}
 	return stdout.Bytes(), nil
+}
+
+// computeScriptParamEnv exposes small operator parameters (for image search:
+// q, k and rec) to legacy CPU scripts without putting them on the command
+// line. The payload itself remains a temporary input file; this compatibility
+// path is intentionally separate from the CSD offset-based request.
+func computeScriptParamEnv(params map[string]string) []string {
+	if len(params) == 0 {
+		return nil
+	}
+	names := make([]string, 0, len(params))
+	for name := range params {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	env := make([]string, 0, len(names))
+	for _, name := range names {
+		var normalized strings.Builder
+		for _, r := range strings.ToUpper(name) {
+			if r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
+				normalized.WriteRune(r)
+			} else {
+				normalized.WriteByte('_')
+			}
+		}
+		if normalized.Len() == 0 {
+			continue
+		}
+		env = append(env, "SEAWEED_COMPUTE_PARAM_"+normalized.String()+"="+params[name])
+	}
+	return env
 }
 
 func createComputeInputFile(data []byte) (*os.File, string, func(), error) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run M1 data-movement cost decomposition experiments."""
+"""Run M1 data-movement decomposition with real CIFAR-10 image retrieval."""
 
 import argparse
 import csv
@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,11 +28,11 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def upload(filer, source, remote_path):
+def upload(filer, source, remote_path, content_type):
     url = filer.rstrip("/") + "/" + remote_path.lstrip("/")
     result = run([
         "curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}",
-        "-F", f"file=@{source}", url,
+        "-F", f"file=@{source};type={content_type}", url,
     ])
     if result.stdout.strip() != "201":
         raise RuntimeError(f"upload {source} returned {result.stdout}")
@@ -46,7 +47,7 @@ def metadata(filer, remote_path):
     )
     with urllib.request.urlopen(url, timeout=10) as response:
         data = json.load(response)
-    return len(data.get("chunks") or [])
+    return data.get("chunks") or []
 
 
 def parse_last_response_headers(path):
@@ -90,15 +91,22 @@ def int_header(headers, name):
         return ""
 
 
+def parse_host_result(stdout):
+    for line in stdout.splitlines():
+        if line.startswith("result="):
+            return line[len("result="):].strip()
+    return ""
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--host-filer", required=True)
     parser.add_argument("--cpu-filer", required=True)
     parser.add_argument("--p2p-filer", default="")
     parser.add_argument("--host-bin", type=Path, required=True)
     parser.add_argument("--reps", type=int, default=5)
-    parser.add_argument("--sizes", default="16,64,176,256")
+    parser.add_argument("--sizes", default="")
     parser.add_argument("--paths", default="host,cpu,p2p")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--code-commit", default="")
@@ -106,33 +114,51 @@ def main():
     parser.add_argument("--xclbin-sha256", default="")
     parser.add_argument("--work-dir", type=Path)
     parser.add_argument("--topology", default="tan10-cpu;tan11-smartssd")
+    parser.add_argument("--content-type", default="image/x-cifar10-rgb32")
     args = parser.parse_args()
 
-    sizes = [int(value) for value in args.sizes.split(",") if value]
+    manifest = json.loads(args.manifest.read_text())
     paths = [value for value in args.paths.split(",") if value]
     if "p2p" in paths and not args.p2p_filer:
         raise SystemExit("--p2p-filer is required when path p2p is enabled")
     if any(path not in {"host", "cpu", "p2p"} for path in paths):
         raise SystemExit("--paths accepts only host,cpu,p2p")
 
+    available_sizes = sorted(int(size) for size in manifest["files"])
+    sizes = (
+        [int(value) for value in args.sizes.split(",") if value]
+        if args.sizes else available_sizes
+    )
+    data_dir = args.manifest.parent
+    query_path = data_dir / "query.int32.bin"
+    query_b64 = manifest["query_base64"]
+    query_encoded = urllib.parse.quote(query_b64, safe="")
+    query_sha256 = sha256_file(query_path)
+    k = int(manifest["topk"])
+    record_size = int(manifest["record_size"])
+
     experiment_date = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rows = []
-    work = Path(tempfile.mkdtemp(prefix="seaweed-m1-", dir=args.work_dir))
+    work = Path(tempfile.mkdtemp(prefix="seaweed-m1-image-", dir=args.work_dir))
     try:
         for size in sizes:
-            source = args.data_dir / f"rawsum_{size}MiB.bin"
-            expected = source.with_name(source.name + ".expected").read_text().strip()
+            file_meta = manifest["files"][str(size)]
+            source = Path(file_meta["path"])
+            expected = str(file_meta["expected_result"]).strip()
             dataset_sha256 = sha256_file(source)
-            remote_path = f"m1/rawsum_{size}MiB.bin"
-            upload(args.cpu_filer, source, remote_path)
+            if dataset_sha256 != file_meta["sha256"]:
+                raise RuntimeError(f"dataset checksum mismatch: {source}")
+            remote_path = f"m1/cifar10_{size}MiB.bin"
+            upload(args.cpu_filer, source, remote_path, args.content_type)
             if "p2p" in paths:
-                upload(args.p2p_filer, source, remote_path)
+                upload(args.p2p_filer, source, remote_path, args.content_type)
             cpu_chunks = metadata(args.cpu_filer, remote_path)
-            p2p_chunks = metadata(args.p2p_filer, remote_path) if "p2p" in paths else ""
+            p2p_chunks = metadata(args.p2p_filer, remote_path) if "p2p" in paths else []
 
-            # Warm each path once. The recorded cache_state is therefore
-            # "warm" for all paths; P2P must still bypass page cache and report
-            # O_DIRECT hits for every chunk.
+            compute_query = (
+                f"?compute=real_image_topk&k={k}&rec={record_size}"
+                f"&q={query_encoded}"
+            )
             for path in paths:
                 filer = {
                     "host": args.host_filer,
@@ -141,7 +167,7 @@ def main():
                 }[path]
                 url = filer.rstrip("/") + "/" + remote_path.lstrip("/")
                 if path != "host":
-                    url += "?compute=rawsum64"
+                    url += compute_query
                 warm_file = work / f"warm_{path}_{size}"
                 status, _, _, warm_headers, warm_error = curl_timed(url, warm_file)
                 if status != 200:
@@ -151,15 +177,15 @@ def main():
                 if path == "p2p":
                     direct_hits = int_header(warm_headers, "x-compute-direct-hits")
                     cache_hits = int_header(warm_headers, "x-compute-cache-hits")
-                    if direct_hits != p2p_chunks or cache_hits != 0:
+                    if direct_hits != len(p2p_chunks) or cache_hits != 0:
                         raise RuntimeError(
                             "P2P warmup did not use O_DIRECT for every chunk: "
                             f"direct_hits={direct_hits}, cache_hits={cache_hits}, "
-                            f"chunks={p2p_chunks}"
+                            f"chunks={len(p2p_chunks)}"
                         )
 
-            rng = random.Random(20261210 + size)
-            rng_seed = 20261210 + size
+            rng = random.Random(20261214 + size)
+            rng_seed = 20261214 + size
             for rep in range(1, args.reps + 1):
                 order = list(paths)
                 rng.shuffle(order)
@@ -182,20 +208,28 @@ def main():
                             url, download
                         )
                         started = time.perf_counter()
-                        host_run = run([str(args.host_bin), str(download)], check=False)
+                        host_run = run([
+                            str(args.host_bin), str(download), str(query_path),
+                            str(k), "1",
+                        ], check=False)
                         compute_ms = (time.perf_counter() - started) * 1000.0
-                        observed = host_run.stdout.strip() if host_run.returncode == 0 else ""
+                        observed = (
+                            parse_host_result(host_run.stdout)
+                            if host_run.returncode == 0 else ""
+                        )
                         latency_ms = download_ms + compute_ms
                         returned = len(observed.encode()) + (1 if observed else 0)
                         if host_run.returncode != 0:
-                            failure_reason = host_run.stderr.strip() or "host sum failed"
+                            failure_reason = (
+                                host_run.stderr.strip() or "host image search failed"
+                            )
                     else:
                         filer = args.cpu_filer if path == "cpu" else args.p2p_filer
                         url = (
                             filer.rstrip()
                             + "/"
                             + remote_path.lstrip("/")
-                            + "?compute=rawsum64"
+                            + compute_query
                         )
                         status, returned, latency_ms, headers, curl_error = curl_timed(
                             url, response
@@ -211,23 +245,31 @@ def main():
                         cache_hits = int_header(headers, "x-compute-cache-hits")
                     ok = int(status == 200 and observed == expected)
                     if path == "p2p" and status == 200:
-                        p2p_direct_ok = direct_hits == p2p_chunks and cache_hits == 0
+                        p2p_direct_ok = (
+                            direct_hits == len(p2p_chunks) and cache_hits == 0
+                        )
                         ok = int(ok and p2p_direct_ok)
                         if not p2p_direct_ok:
                             failure_reason = (
                                 "P2P direct-read acceptance failed: "
                                 f"direct_hits={direct_hits}, cache_hits={cache_hits}, "
-                                f"chunks={p2p_chunks}"
+                                f"chunks={len(p2p_chunks)}"
                             )
                     if not ok and not failure_reason:
                         failure_reason = curl_error or f"result mismatch or HTTP {status}"
                     rows.append({
                         "experiment_id": "M1",
+                        "benchmark": "cifar10_real_image_topk",
+                        "operator": "real_image_topk",
                         "date": experiment_date,
                         "code_commit": args.code_commit,
                         "agent_sha256": args.agent_sha256,
                         "xclbin_sha256": args.xclbin_sha256,
                         "size_mib": size,
+                        "record_count": file_meta["records"],
+                        "record_size": record_size,
+                        "topk": k,
+                        "query_descriptor_sha256": query_sha256,
                         "dataset_sha256": dataset_sha256,
                         "path": path,
                         "rep": rep,
@@ -239,7 +281,7 @@ def main():
                         "bandwidth_limit": "unlimited",
                         "topology": args.topology,
                         "http": status,
-                        "chunk_count": cpu_chunks if path != "p2p" else p2p_chunks,
+                        "chunk_count": len(cpu_chunks) if path != "p2p" else len(p2p_chunks),
                         "download_ms": (
                             f"{download_ms:.3f}" if download_ms != "" else ""
                         ),
@@ -260,9 +302,9 @@ def main():
                         "status": "PASS" if ok else "FAIL",
                         "failure_reason": failure_reason,
                     })
-            # Bound peak local storage: keep at most the current size's host
-            # downloads and responses.
-            for temporary in work.glob(f"*_{size}*"):
+            for temporary in work.glob(f"*_{size}_*"):
+                temporary.unlink(missing_ok=True)
+            for temporary in work.glob(f"warm_*_{size}"):
                 temporary.unlink(missing_ok=True)
 
         args.output.parent.mkdir(parents=True, exist_ok=True)
