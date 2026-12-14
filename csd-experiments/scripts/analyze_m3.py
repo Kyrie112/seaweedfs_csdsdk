@@ -133,9 +133,9 @@ def write_latency(path, levels, medians, ranges, paths):
     for index, path_name in enumerate(paths):
         x = legend_x + index * 175
         parts.append(
-            f'<rect x="{x}" y="37" width="15" height="12" '
+            f'<rect x="{x}" y="607" width="15" height="12" '
             f'fill="{PATH_COLOR[path_name]}"/>'
-            f'<text x="{x+21}" y="48" font-size="10.5" font-family="{FONT}" '
+            f'<text x="{x+21}" y="619" font-size="10.5" font-family="{FONT}" '
             f'fill="#222222">{PATH_LABEL[path_name]}</text>'
         )
     parts.append("</svg>")

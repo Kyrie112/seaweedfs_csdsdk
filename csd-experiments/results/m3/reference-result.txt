@@ -1,0 +1,11 @@
+experiment_id=M3
+benchmark=cifar10_real_image_topk
+operator=real_image_topk
+size_mib=176
+record_count=45056
+record_size=4096
+topk=5
+dataset_sha256=34ddd68fd69a0939914e0a5ecded2a07ba450ee7fe480cac295b4152cc6f2bbe
+query_descriptor_sha256=445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b
+expected_result=22812:2305,22364:2411,23376:2450,33209:2467,2116:2602
+correctness=60/60 measurements match the exact Top-5 reference
