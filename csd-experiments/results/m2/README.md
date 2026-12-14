@@ -21,4 +21,4 @@
 | `dataset-manifest.json` | 图库、查询和分块信息 |
 | `run.log` | 完整运行日志 |
 
-上级索引：[实验结果](../README.md)；动机综合总结：[Motivation 实验阶段总结](../../reports/motivation/Motivation实验阶段总结-M1-M3.md)。
+上级索引：[实验结果](../README.md)；动机综合总结：[Motivation 实验阶段总结](../../reports/motivation/Motivation实验阶段总结-M1-M4.md)。

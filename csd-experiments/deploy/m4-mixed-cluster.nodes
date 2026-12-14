@@ -1,0 +1,7 @@
+# name        ip                csd_mode  volume_data_dir
+# M4 uses one near-storage CSD node and two storage-only nodes. tan09's
+# SmartSSD NVMe is currently unformatted, so it serves as master/filer and an
+# ordinary storage replica for this experiment rather than being reformatted.
+tan09         192.168.0.9       false     /home/dess/seaweed-m4/data
+tan10         192.168.0.10      false     /home/dess/seaweed-m4/data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/m4-data

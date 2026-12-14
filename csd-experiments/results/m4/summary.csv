@@ -1,0 +1,7 @@
+cache_state,path,execution_path,queries,runs,passes,median_latency_ms,mean_latency_ms,p05_latency_ms,p95_latency_ms,median_returned_bytes,mean_precision_at_5,exact_rate,speedup_vs_cpp_host
+cold,cpp_host,cpp-host,1,1,1,344.112,344.112,344.112,344.112,20480000,0.400000,1.000000,
+cold,fpga_near_storage,fpga-real-image-topk,1,1,1,471.147,471.147,471.147,471.147,48,0.400000,1.000000,
+cold,python_host,python-host,1,1,1,6797.874,6797.874,6797.874,6797.874,20480000,0.400000,1.000000,
+warm,cpp_host,cpp-host,20,60,60,329.487,332.893,323.263,345.165,20480000,0.340000,1.000000,1.000
+warm,fpga_near_storage,fpga-real-image-topk,20,60,60,315.099,321.350,277.733,396.797,48,0.340000,1.000000,1.046
+warm,python_host,python-host,20,60,60,6796.622,6796.656,6773.517,6825.943,20480000,0.340000,1.000000,0.048

@@ -1,0 +1,211 @@
+{
+  "dataset": "CIFAR-10 test Parquet",
+  "source": "/home/tan/new_workspace/datasets/cifar10/hf/cifar10-test.parquet",
+  "source_sha256": "841389e6f2d64f28bf17310e430aebac20ec3ba611a3c5e231dc93c645ce84de",
+  "gallery_sha256": "01a277601f2c4c4c8ddce5bb4a2ff58e5fc960883289c63e57a5eadb98964d9a",
+  "file_size": 20480000,
+  "record_size": 4096,
+  "images": 5000,
+  "topk": 5,
+  "queries": [
+    {
+      "index": 5000,
+      "label": 7,
+      "expected_result": "749:3808,3805:3961,2088:3967,2505:4063,1529:4114",
+      "precision_at_5": 0.4
+    },
+    {
+      "index": 5001,
+      "label": 6,
+      "expected_result": "2830:1882,511:2070,1029:2647,4685:2713,2849:2718",
+      "precision_at_5": 0.8
+    },
+    {
+      "index": 5002,
+      "label": 8,
+      "expected_result": "2063:4104,3380:4163,3350:4309,2265:4340,3265:4452",
+      "precision_at_5": 0.8
+    },
+    {
+      "index": 5003,
+      "label": 4,
+      "expected_result": "463:2539,901:2697,603:2709,4031:2738,777:2769",
+      "precision_at_5": 0.4
+    },
+    {
+      "index": 5004,
+      "label": 4,
+      "expected_result": "2015:2338,1151:2354,3559:2372,4627:2446,4053:2603",
+      "precision_at_5": 0.8
+    },
+    {
+      "index": 5005,
+      "label": 5,
+      "expected_result": "53:3406,379:3416,2157:3683,1443:3748,478:3784",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5006,
+      "label": 7,
+      "expected_result": "3232:4642,2703:4686,3366:4715,886:4796,4539:4812",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5007,
+      "label": 3,
+      "expected_result": "1545:2456,4407:2595,2997:2605,3122:2608,2462:2739",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5008,
+      "label": 4,
+      "expected_result": "3545:4338,393:4791,3361:4818,1801:5031,2699:5035",
+      "precision_at_5": 0.8
+    },
+    {
+      "index": 5009,
+      "label": 7,
+      "expected_result": "3881:2855,2863:2874,788:2878,3773:2914,1672:2974",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5010,
+      "label": 7,
+      "expected_result": "1616:2553,4744:2863,603:3163,2110:3366,1782:3430",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5011,
+      "label": 3,
+      "expected_result": "1876:2490,4247:2607,2092:2701,3122:2715,1545:2785",
+      "precision_at_5": 0.0
+    },
+    {
+      "index": 5012,
+      "label": 6,
+      "expected_result": "777:2141,4031:2240,603:2305,463:2585,4797:2863",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5013,
+      "label": 0,
+      "expected_result": "832:2964,3432:2976,3123:3141,4397:3225,522:3254",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5014,
+      "label": 7,
+      "expected_result": "4148:3137,4397:3186,3374:3189,4517:3211,2530:3273",
+      "precision_at_5": 0.0
+    },
+    {
+      "index": 5015,
+      "label": 2,
+      "expected_result": "424:1912,2610:2120,4200:2284,735:2343,356:2557",
+      "precision_at_5": 0.4
+    },
+    {
+      "index": 5016,
+      "label": 6,
+      "expected_result": "3245:2522,788:2772,1672:2816,3657:2834,4611:2884",
+      "precision_at_5": 0.4
+    },
+    {
+      "index": 5017,
+      "label": 7,
+      "expected_result": "1169:3492,4900:3530,4361:3750,752:3752,2357:3752",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5018,
+      "label": 4,
+      "expected_result": "1499:2346,2579:2640,3481:2842,2280:2868,2284:2952",
+      "precision_at_5": 0.2
+    },
+    {
+      "index": 5019,
+      "label": 1,
+      "expected_result": "1430:2415,3768:2462,848:2542,1072:2549,1161:2634",
+      "precision_at_5": 0.2
+    }
+  ],
+  "remote_path": "/m4/cifar10_real_gallery_5000.bin",
+  "data_node": "192.168.0.11:8080",
+  "replication": "000",
+  "chunks": [
+    {
+      "file_id": "2,027cbeebc4",
+      "size": 16777216,
+      "modified_ts_ns": 1797241850399415404,
+      "e_tag": "996vhNSrSvYQ4Hg1l4a5Ug==",
+      "fid": {
+        "volume_id": 2,
+        "file_key": 2,
+        "cookie": 2092886980
+      }
+    },
+    {
+      "file_id": "3,01aed9998f",
+      "offset": 16777216,
+      "size": 3702784,
+      "modified_ts_ns": 1797241849970113624,
+      "e_tag": "G1Jj8xF4L3oLZ/pNoUihjg==",
+      "fid": {
+        "volume_id": 3,
+        "file_key": 1,
+        "cookie": 2933496207
+      }
+    }
+  ],
+  "metadata": {
+    "FullPath": "/m4/cifar10_real_gallery_5000.bin",
+    "Mtime": "2026-12-14T04:50:50.399464801-05:00",
+    "Crtime": "2026-12-14T04:50:50-05:00",
+    "Ctime": "0000-12-31T19:03:58-04:56",
+    "Atime": "2026-12-14T04:50:50.399464801-05:00",
+    "Mode": 432,
+    "Uid": 1003,
+    "Gid": 1003,
+    "Mime": "image/x-cifar10-rgb32",
+    "TtlSec": 0,
+    "UserName": "",
+    "GroupNames": null,
+    "SymlinkTarget": "",
+    "Md5": "NjpnCW7jMovlyv9wI5IOMQ==",
+    "FileSize": 20480000,
+    "Rdev": 0,
+    "Inode": 1279412919133919348,
+    "Extended": null,
+    "chunks": [
+      {
+        "file_id": "2,027cbeebc4",
+        "size": 16777216,
+        "modified_ts_ns": 1797241850399415404,
+        "e_tag": "996vhNSrSvYQ4Hg1l4a5Ug==",
+        "fid": {
+          "volume_id": 2,
+          "file_key": 2,
+          "cookie": 2092886980
+        }
+      },
+      {
+        "file_id": "3,01aed9998f",
+        "offset": 16777216,
+        "size": 3702784,
+        "modified_ts_ns": 1797241849970113624,
+        "e_tag": "G1Jj8xF4L3oLZ/pNoUihjg==",
+        "fid": {
+          "volume_id": 3,
+          "file_key": 1,
+          "cookie": 2933496207
+        }
+      }
+    ],
+    "HardLinkId": null,
+    "HardLinkCounter": 0,
+    "Content": null,
+    "Remote": null,
+    "Quota": 0,
+    "WORMEnforcedAtTsNs": 0
+  }
+}

@@ -9,14 +9,15 @@
 | M1 | 完整数据搬运是否是主要成本 | [M1 数据搬运成本分解](m1/README.md) |
 | M2 | 客户端网络带宽受限时，存储侧执行能否消除瓶颈 | [M2 网络带宽敏感性](m2/README.md) |
 | M3 | Server CPU 受限时，CPU Script 与 FPGA 路径的差异 | [M3 CPU 竞争敏感性](m3/README.md) |
+| M4 | 多查询真实图片应用的正确性、时延与传输量 | [M4 真实图片应用动机](m4/README.md) |
 
-三组实验均使用真实 CIFAR-10 图像检索算子 `real_image_topk`，每档、每路径重复 5 次，并通过独立暴力检索结果校验 Top-K 正确性。
+M1–M3 每档、每路径重复 5 次；M4 使用 20 个查询、每查询、每路径重复 3 次，并单独记录 cold start。四组实验均使用真实 CIFAR-10 图像检索算子 `real_image_topk`，通过独立暴力检索结果校验 Top-K 正确性。
 
 ## 数据分类
 
 | 文件或模式 | 内容 |
 | --- | --- |
-| `m1/`–`m3/` | 正式 Motivation 实验的参数、原始记录、汇总结果和图表 |
+| `m1/`–`m4/` | 正式 Motivation 实验的参数、原始记录、汇总结果和图表 |
 | `image_search*.csv`、`cifar10_real_image_search*.csv` | 早期图像检索规模、描述子维度和 Top-K 实验 |
 | `cifar10_fpga_*.csv`、`cifar10_fpga_*.log` | FPGA 算子功能、性能、并发与多 chunk 验证 |
 | `results*.csv`、`confirm_*.csv` | 主机计算、计算下沉和 Server 资源限制实验 |

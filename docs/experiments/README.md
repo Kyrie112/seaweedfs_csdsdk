@@ -11,8 +11,8 @@
 ## 配套资源
 
 - [实验执行手册索引](../experiment-playbooks/README.md)：按 00–16 编号给出可直接执行的实验步骤；
-- [实验结果索引](../../csd-experiments/results/README.md)：M1–M3 正式结果、原始 CSV、参数与图表；
-- [Motivation 实验总结](../../csd-experiments/reports/motivation/Motivation实验阶段总结-M1-M3.md)：已完成的动机实验证据链；
+- [实验结果索引](../../csd-experiments/results/README.md)：M1–M4 正式结果、原始 CSV、参数与图表；
+- [Motivation 实验总结](../../csd-experiments/reports/motivation/Motivation实验阶段总结-M1-M4.md)：已完成的动机实验证据链；
 - [实验报告索引](../../csd-experiments/reports/README.md)：系统验证、算子实验和论文材料。
 
 ## 使用约定

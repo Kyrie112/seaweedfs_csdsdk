@@ -17,14 +17,14 @@ reports/
 ## 推荐阅读顺序
 
 1. [项目总览汇报](project-summary/项目总览汇报.md)：快速了解系统背景、完成工作与核心结论；
-2. [Motivation 实验阶段总结（M1–M3）](motivation/Motivation实验阶段总结-M1-M3.md)：理解为什么需要面向网络的存储侧计算和面向计算设备的进一步下沉；
+2. [Motivation 实验阶段总结（M1–M4）](motivation/Motivation实验阶段总结-M1-M4.md)：理解为什么需要面向网络的存储侧计算和面向计算设备的进一步下沉；
 3. [真实图片以图搜图硬件算子设计与实验结果](image-search/真实图片以图搜图硬件算子设计与实验结果.md)：查看核心算子的硬件实现与正确性验证；
 4. [阶段一验证报告-对齐通路与调度加固](system-validation/阶段一验证报告-对齐通路与调度加固.md)：查看系统实现与真机验证；
 5. [毕业论文初稿](project-summary/毕业论文初稿.md)：获取面向论文写作的完整论述与实验材料。
 
 ## [Motivation 实验](motivation/README.md)
 
-- [Motivation 实验阶段总结（M1–M3）](motivation/Motivation实验阶段总结-M1-M3.md)：数据搬运、网络带宽与 Server CPU 三项动机实验的综合证据链，**本阶段的总结入口**。
+- [Motivation 实验阶段总结（M1–M4）](motivation/Motivation实验阶段总结-M1-M4.md)：数据搬运、网络带宽、Server CPU 与真实应用四项动机实验的综合证据链，**本阶段的总结入口**。
 - [主机计算与计算下沉对比实验](motivation/主机计算与计算下沉对比实验.md)：主机计算与计算下沉的全网格对比。
 - [服务端资源受限实验](motivation/服务端资源受限实验.md)：Server 端 CPU 与带宽受限实验。
 - [服务端 CPU 与带宽受限实验](motivation/服务端CPU与带宽受限实验.md)：计算仅下沉至 Server 端时的资源瓶颈分析。
