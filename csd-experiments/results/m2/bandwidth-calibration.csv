@@ -1,0 +1,7 @@
+bandwidth_limit,configured_mbps,configured_bytes_per_sec,measured_median_mbps,effectiveness,note
+unlimited,0,0,937.415678,,physical_link_ceiling
+1000Mbps,1000,125000000,937.09676,0.9371,physical_link_ceiling
+100Mbps,100,12500000,100.029093,1.0003,client_limit_effective
+50Mbps,50,6250000,50.009225,1.0002,client_limit_effective
+20Mbps,20,2500000,20.002588,1.0001,client_limit_effective
+10Mbps,10,1250000,10.001267,1.0001,client_limit_effective

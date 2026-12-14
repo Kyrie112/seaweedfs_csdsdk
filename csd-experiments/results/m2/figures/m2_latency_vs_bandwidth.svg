@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+<rect width="100%" height="100%" fill="white"/>
+<text x="600.0" y="36" text-anchor="middle" font-size="24" font-family="sans-serif">M2 image retrieval latency under client downlink limits</text>
+<text x="24" y="350.0" text-anchor="middle" font-size="16" font-family="sans-serif" transform="rotate(-90 24 350.0)">Seconds</text>
+<line x1="100" y1="535.0" x2="1155" y2="535.0" stroke="#dddddd"/>
+<text x="88" y="540.0" text-anchor="end" font-size="13" font-family="sans-serif">0</text>
+<line x1="100" y1="443.0" x2="1155" y2="443.0" stroke="#dddddd"/>
+<text x="88" y="448.0" text-anchor="end" font-size="13" font-family="sans-serif">29.8</text>
+<line x1="100" y1="351.0" x2="1155" y2="351.0" stroke="#dddddd"/>
+<text x="88" y="356.0" text-anchor="end" font-size="13" font-family="sans-serif">59.6</text>
+<line x1="100" y1="259.0" x2="1155" y2="259.0" stroke="#dddddd"/>
+<text x="88" y="264.0" text-anchor="end" font-size="13" font-family="sans-serif">89.3</text>
+<line x1="100" y1="167.0" x2="1155" y2="167.0" stroke="#dddddd"/>
+<text x="88" y="172.0" text-anchor="end" font-size="13" font-family="sans-serif">119</text>
+<line x1="100" y1="75.0" x2="1155" y2="75.0" stroke="#dddddd"/>
+<text x="88" y="80.0" text-anchor="end" font-size="13" font-family="sans-serif">149</text>
+<line x1="100.0" y1="75" x2="100.0" y2="535" stroke="#eeeeee"/>
+<text x="100.0" y="565" text-anchor="middle" font-size="14" font-family="sans-serif">unlimited</text>
+<line x1="311.0" y1="75" x2="311.0" y2="535" stroke="#eeeeee"/>
+<text x="311.0" y="565" text-anchor="middle" font-size="14" font-family="sans-serif">1000Mbps</text>
+<line x1="522.0" y1="75" x2="522.0" y2="535" stroke="#eeeeee"/>
+<text x="522.0" y="565" text-anchor="middle" font-size="14" font-family="sans-serif">100Mbps</text>
+<line x1="733.0" y1="75" x2="733.0" y2="535" stroke="#eeeeee"/>
+<text x="733.0" y="565" text-anchor="middle" font-size="14" font-family="sans-serif">50Mbps</text>
+<line x1="944.0" y1="75" x2="944.0" y2="535" stroke="#eeeeee"/>
+<text x="944.0" y="565" text-anchor="middle" font-size="14" font-family="sans-serif">20Mbps</text>
+<line x1="1155.0" y1="75" x2="1155.0" y2="535" stroke="#eeeeee"/>
+<text x="1155.0" y="565" text-anchor="middle" font-size="14" font-family="sans-serif">10Mbps</text>
+<polyline fill="none" stroke="#4c78a8" stroke-width="3" points="100.0,526.4 311.0,526.5 522.0,485.7 733.0,440.1 944.0,303.1 1155.0,75.0"/>
+<circle cx="100.0" cy="526.4" r="5" fill="#4c78a8"><title>Host C++ unlimited: 2.773</title></circle>
+<circle cx="311.0" cy="526.5" r="5" fill="#4c78a8"><title>Host C++ 1000Mbps: 2.756</title></circle>
+<circle cx="522.0" cy="485.7" r="5" fill="#4c78a8"><title>Host C++ 100Mbps: 15.948</title></circle>
+<circle cx="733.0" cy="440.1" r="5" fill="#4c78a8"><title>Host C++ 50Mbps: 30.719</title></circle>
+<circle cx="944.0" cy="303.1" r="5" fill="#4c78a8"><title>Host C++ 20Mbps: 75.045</title></circle>
+<circle cx="1155.0" cy="75.0" r="5" fill="#4c78a8"><title>Host C++ 10Mbps: 148.876</title></circle>
+<polyline fill="none" stroke="#f58518" stroke-width="3" points="100.0,533.4 311.0,533.4 522.0,533.4 733.0,533.4 944.0,533.4 1155.0,533.4"/>
+<circle cx="100.0" cy="533.4" r="5" fill="#f58518"><title>CPU Script unlimited: 0.517</title></circle>
+<circle cx="311.0" cy="533.4" r="5" fill="#f58518"><title>CPU Script 1000Mbps: 0.515</title></circle>
+<circle cx="522.0" cy="533.4" r="5" fill="#f58518"><title>CPU Script 100Mbps: 0.517</title></circle>
+<circle cx="733.0" cy="533.4" r="5" fill="#f58518"><title>CPU Script 50Mbps: 0.525</title></circle>
+<circle cx="944.0" cy="533.4" r="5" fill="#f58518"><title>CPU Script 20Mbps: 0.524</title></circle>
+<circle cx="1155.0" cy="533.4" r="5" fill="#f58518"><title>CPU Script 10Mbps: 0.524</title></circle>
+<polyline fill="none" stroke="#54a24b" stroke-width="3" points="100.0,527.0 311.0,526.6 522.0,526.9 733.0,526.7 944.0,526.8 1155.0,526.7"/>
+<circle cx="100.0" cy="527.0" r="5" fill="#54a24b"><title>P2P SmartSSD unlimited: 2.599</title></circle>
+<circle cx="311.0" cy="526.6" r="5" fill="#54a24b"><title>P2P SmartSSD 1000Mbps: 2.734</title></circle>
+<circle cx="522.0" cy="526.9" r="5" fill="#54a24b"><title>P2P SmartSSD 100Mbps: 2.628</title></circle>
+<circle cx="733.0" cy="526.7" r="5" fill="#54a24b"><title>P2P SmartSSD 50Mbps: 2.698</title></circle>
+<circle cx="944.0" cy="526.8" r="5" fill="#54a24b"><title>P2P SmartSSD 20Mbps: 2.650</title></circle>
+<circle cx="1155.0" cy="526.7" r="5" fill="#54a24b"><title>P2P SmartSSD 10Mbps: 2.673</title></circle>
+<rect x="130" y="615" width="18" height="14" fill="#4c78a8"/>
+<text x="156" y="628" font-size="15" font-family="sans-serif">Host C++</text>
+<rect x="430" y="615" width="18" height="14" fill="#f58518"/>
+<text x="456" y="628" font-size="15" font-family="sans-serif">CPU Script</text>
+<rect x="730" y="615" width="18" height="14" fill="#54a24b"/>
+<text x="756" y="628" font-size="15" font-family="sans-serif">P2P SmartSSD</text>
+</svg>

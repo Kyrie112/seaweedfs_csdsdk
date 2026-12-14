@@ -1,0 +1,114 @@
+[bandwidth] unlimited limit_bytes_per_sec=0
+[warmup] unlimited host PASS
+[warmup] unlimited cpu PASS
+[warmup] unlimited p2p PASS
+[run] unlimited cpu rep=1 latency_ms=520.978 status=PASS
+[run] unlimited host rep=1 latency_ms=2795.200 status=PASS
+[run] unlimited p2p rep=1 latency_ms=2599.284 status=PASS
+[run] unlimited host rep=2 latency_ms=2772.816 status=PASS
+[run] unlimited cpu rep=2 latency_ms=517.909 status=PASS
+[run] unlimited p2p rep=2 latency_ms=2647.748 status=PASS
+[run] unlimited p2p rep=3 latency_ms=2563.749 status=PASS
+[run] unlimited host rep=3 latency_ms=2754.914 status=PASS
+[run] unlimited cpu rep=3 latency_ms=515.340 status=PASS
+[run] unlimited p2p rep=4 latency_ms=2512.913 status=PASS
+[run] unlimited host rep=4 latency_ms=2792.853 status=PASS
+[run] unlimited cpu rep=4 latency_ms=512.079 status=PASS
+[run] unlimited cpu rep=5 latency_ms=516.956 status=PASS
+[run] unlimited host rep=5 latency_ms=2767.600 status=PASS
+[run] unlimited p2p rep=5 latency_ms=2725.457 status=PASS
+[bandwidth] 1000Mbps limit_bytes_per_sec=125000000
+[warmup] 1000Mbps host PASS
+[warmup] 1000Mbps cpu PASS
+[warmup] 1000Mbps p2p PASS
+[run] 1000Mbps cpu rep=1 latency_ms=513.718 status=PASS
+[run] 1000Mbps host rep=1 latency_ms=2785.494 status=PASS
+[run] 1000Mbps p2p rep=1 latency_ms=3060.223 status=PASS
+[run] 1000Mbps cpu rep=2 latency_ms=514.923 status=PASS
+[run] 1000Mbps p2p rep=2 latency_ms=2935.816 status=PASS
+[run] 1000Mbps host rep=2 latency_ms=2768.461 status=PASS
+[run] 1000Mbps p2p rep=3 latency_ms=2575.601 status=PASS
+[run] 1000Mbps host rep=3 latency_ms=2750.654 status=PASS
+[run] 1000Mbps cpu rep=3 latency_ms=523.957 status=PASS
+[run] 1000Mbps p2p rep=4 latency_ms=2688.933 status=PASS
+[run] 1000Mbps cpu rep=4 latency_ms=520.038 status=PASS
+[run] 1000Mbps host rep=4 latency_ms=2752.787 status=PASS
+[run] 1000Mbps p2p rep=5 latency_ms=2733.517 status=PASS
+[run] 1000Mbps cpu rep=5 latency_ms=513.689 status=PASS
+[run] 1000Mbps host rep=5 latency_ms=2756.275 status=PASS
+[bandwidth] 100Mbps limit_bytes_per_sec=12500000
+[warmup] 100Mbps host PASS
+[warmup] 100Mbps cpu PASS
+[warmup] 100Mbps p2p PASS
+[run] 100Mbps cpu rep=1 latency_ms=511.553 status=PASS
+[run] 100Mbps p2p rep=1 latency_ms=2628.394 status=PASS
+[run] 100Mbps host rep=1 latency_ms=15968.008 status=PASS
+[run] 100Mbps host rep=2 latency_ms=15963.918 status=PASS
+[run] 100Mbps cpu rep=2 latency_ms=520.487 status=PASS
+[run] 100Mbps p2p rep=2 latency_ms=2519.929 status=PASS
+[run] 100Mbps host rep=3 latency_ms=15947.577 status=PASS
+[run] 100Mbps cpu rep=3 latency_ms=516.026 status=PASS
+[run] 100Mbps p2p rep=3 latency_ms=2684.276 status=PASS
+[run] 100Mbps host rep=4 latency_ms=15939.733 status=PASS
+[run] 100Mbps cpu rep=4 latency_ms=519.000 status=PASS
+[run] 100Mbps p2p rep=4 latency_ms=2545.827 status=PASS
+[run] 100Mbps cpu rep=5 latency_ms=516.634 status=PASS
+[run] 100Mbps host rep=5 latency_ms=15941.926 status=PASS
+[run] 100Mbps p2p rep=5 latency_ms=2837.473 status=PASS
+[bandwidth] 50Mbps limit_bytes_per_sec=6250000
+[warmup] 50Mbps host PASS
+[warmup] 50Mbps cpu PASS
+[warmup] 50Mbps p2p PASS
+[run] 50Mbps host rep=1 latency_ms=30728.218 status=PASS
+[run] 50Mbps p2p rep=1 latency_ms=2912.327 status=PASS
+[run] 50Mbps cpu rep=1 latency_ms=538.609 status=PASS
+[run] 50Mbps p2p rep=2 latency_ms=2700.174 status=PASS
+[run] 50Mbps cpu rep=2 latency_ms=524.961 status=PASS
+[run] 50Mbps host rep=2 latency_ms=30717.647 status=PASS
+[run] 50Mbps p2p rep=3 latency_ms=2698.229 status=PASS
+[run] 50Mbps cpu rep=3 latency_ms=529.937 status=PASS
+[run] 50Mbps host rep=3 latency_ms=30723.839 status=PASS
+[run] 50Mbps p2p rep=4 latency_ms=2494.645 status=PASS
+[run] 50Mbps host rep=4 latency_ms=30718.544 status=PASS
+[run] 50Mbps cpu rep=4 latency_ms=524.096 status=PASS
+[run] 50Mbps p2p rep=5 latency_ms=2629.555 status=PASS
+[run] 50Mbps host rep=5 latency_ms=30688.271 status=PASS
+[run] 50Mbps cpu rep=5 latency_ms=520.034 status=PASS
+[bandwidth] 20Mbps limit_bytes_per_sec=2500000
+[warmup] 20Mbps host PASS
+[warmup] 20Mbps cpu PASS
+[warmup] 20Mbps p2p PASS
+[run] 20Mbps host rep=1 latency_ms=75033.513 status=PASS
+[run] 20Mbps cpu rep=1 latency_ms=518.947 status=PASS
+[run] 20Mbps p2p rep=1 latency_ms=2513.465 status=PASS
+[run] 20Mbps host rep=2 latency_ms=75022.643 status=PASS
+[run] 20Mbps cpu rep=2 latency_ms=525.168 status=PASS
+[run] 20Mbps p2p rep=2 latency_ms=2650.163 status=PASS
+[run] 20Mbps cpu rep=3 latency_ms=522.596 status=PASS
+[run] 20Mbps p2p rep=3 latency_ms=2658.858 status=PASS
+[run] 20Mbps host rep=3 latency_ms=75044.809 status=PASS
+[run] 20Mbps cpu rep=4 latency_ms=542.956 status=PASS
+[run] 20Mbps p2p rep=4 latency_ms=2549.478 status=PASS
+[run] 20Mbps host rep=4 latency_ms=75124.711 status=PASS
+[run] 20Mbps p2p rep=5 latency_ms=2972.148 status=PASS
+[run] 20Mbps cpu rep=5 latency_ms=524.249 status=PASS
+[run] 20Mbps host rep=5 latency_ms=75127.099 status=PASS
+[bandwidth] 10Mbps limit_bytes_per_sec=1250000
+[warmup] 10Mbps host PASS
+[warmup] 10Mbps cpu PASS
+[warmup] 10Mbps p2p PASS
+[run] 10Mbps host rep=1 latency_ms=149011.022 status=PASS
+[run] 10Mbps cpu rep=1 latency_ms=522.212 status=PASS
+[run] 10Mbps p2p rep=1 latency_ms=2673.388 status=PASS
+[run] 10Mbps cpu rep=2 latency_ms=573.360 status=PASS
+[run] 10Mbps p2p rep=2 latency_ms=2518.109 status=PASS
+[run] 10Mbps host rep=2 latency_ms=148922.211 status=PASS
+[run] 10Mbps p2p rep=3 latency_ms=2895.303 status=PASS
+[run] 10Mbps cpu rep=3 latency_ms=524.567 status=PASS
+[run] 10Mbps host rep=3 latency_ms=148875.199 status=PASS
+[run] 10Mbps host rep=4 latency_ms=148876.121 status=PASS
+[run] 10Mbps p2p rep=4 latency_ms=2538.360 status=PASS
+[run] 10Mbps cpu rep=4 latency_ms=523.529 status=PASS
+[run] 10Mbps p2p rep=5 latency_ms=2835.396 status=PASS
+[run] 10Mbps host rep=5 latency_ms=148855.090 status=PASS
+[run] 10Mbps cpu rep=5 latency_ms=521.435 status=PASS

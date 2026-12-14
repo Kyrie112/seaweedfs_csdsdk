@@ -89,6 +89,7 @@ csd-experiments/
 ### 结果(results/)
 
 - [M1 真实 CIFAR-10 图像检索数据搬运实验](results/m1/summary.md):16/64/176/256 MiB、Host/CPU Script/P2P 三路径、真实 Top-5，每配置 5 次，共 60/60 通过
+- [M2 网络带宽敏感性正式实验](results/m2/summary.md):176 MiB 图库、6 档客户端下行带宽、3 路径各 5 次，共 90/90 通过
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢
