@@ -9,6 +9,8 @@ from collections import defaultdict
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from paper_figure_style import apply_paper_style
+
 
 BANDWIDTH_ORDER = {
     "unlimited": 0,
@@ -92,6 +94,23 @@ def draw_legend(parts, x, y, entries):
         )
 
 
+def draw_line_legend(parts, x, y, entries):
+    for index, (label, color) in enumerate(entries):
+        item_x = x + index * 250
+        parts.append(
+            f'<line x1="{item_x}" y1="{y-6}" x2="{item_x+22}" y2="{y-6}" '
+            f'stroke="{color}" stroke-width="2.4"/>'
+        )
+        parts.append(
+            f'<circle cx="{item_x+11}" cy="{y-6}" r="4" fill="{color}" '
+            'stroke="#FFFFFF" stroke-width="1"/>'
+        )
+        parts.append(
+            f'<text x="{item_x+30}" y="{y}" font-size="13" '
+            f'font-family="{FONT}" fill="#374151">{escape(label)}</text>'
+        )
+
+
 def write_line_svg(path, title, labels, series, y_label):
     width, height = 1200, 700
     left, right, top, bottom = 100, 55, 105, 145
@@ -145,7 +164,7 @@ def write_line_svg(path, title, labels, series, y_label):
                 f'<title>{escape(name)}, {escape(labels[index])}: '
                 f'{value:.3f} s</title></circle>'
             )
-    draw_legend(
+    draw_line_legend(
         parts,
         235,
         height - 52,
@@ -408,6 +427,8 @@ def main():
             bandwidths,
             measured_by_bw,
         )
+        for figure in args.figures_dir.glob("*.svg"):
+            figure.write_text(apply_paper_style(figure.read_text()))
 
 
 if __name__ == "__main__":

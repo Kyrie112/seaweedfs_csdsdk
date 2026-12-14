@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from paper_figure_style import apply_paper_style
 
 PATH_LABEL = {
     "host": "Host C++",
@@ -527,6 +528,8 @@ def main():
             args.figures_dir / "m1_transfer_volume.svg", sizes, transfer,
         )
         (args.figures_dir / "m1_stage_breakdown.svg").unlink(missing_ok=True)
+        for figure in args.figures_dir.glob("*.svg"):
+            figure.write_text(apply_paper_style(figure.read_text()))
 
 
 if __name__ == "__main__":
