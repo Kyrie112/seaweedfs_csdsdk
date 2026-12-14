@@ -271,21 +271,188 @@ min (-C_i, B_i, Q_i, L_i, H_i)
 
 ### 4.8 真实图片 Top-K 算子
 
-系统以 CIFAR-10 图像检索作为真实应用验证。图片按 4096 字节固定记录存储:
+真实图片 Top-K 是系统中的应用级验证算子,用于证明本文的跨 chunk 编排、P2P
+数据通路、设备内计算和结果归并在真实图像负载上仍然成立。它不是系统唯一的
+核心机制,也不代表面向任意视觉模型的通用推理框架。
+
+#### 4.8.1 算子的定位
+
+该算子实现的是一次精确图像相似性检索:
+
+1. 客户端提交一个查询图像描述子;
+2. 系统扫描存储侧的图库记录;
+3. 每个存储分区独立计算局部 Top-K;
+4. Filer 将多个局部 Top-K 归并为全局 Top-K;
+5. 客户端只接收少量索引和距离,不下载完整图库。
+
+该实现覆盖 Host CPU、SeaweedFS CPU Script 和 SmartSSD P2P 三种执行路径。
+三条路径共享相同的描述子、距离和排序语义,因此可用于公平比较数据搬运和
+计算下沉成本。
+
+#### 4.8.2 图库记录格式
+
+为同时支持真实 CIFAR-10 图像、跨 chunk 边界定位和块对齐读取,每张图片
+固定编码为 4096 B:
 
 ```text
 3072 B RGB + 1 B label + 1023 B padding = 4096 B
 ```
 
-当前实现存储原始图片记录,而非预先构建的向量数据库。FPGA 在扫描过程中在线计算 144 维整数描述子,包括:
+各字段布局为:
 
-- 4×4 RGB 空间均值;
-- 边缘强度;
-- RGB 直方图。
+```text
+[0, 3072)       32×32×3 RGB 像素,按行、通道交错排列
+[3072]          CIFAR-10 类别标签,设备算子不参与距离计算
+[3073, 4096)    零填充,使记录和查询边界具备稳定对齐性质
+```
 
-随后在设备内计算 L1 距离并维护局部 Top-K。
+记录大小整除 16 MiB chunk,因此一条图像记录不会跨越 chunk;Filer 还可以
+由 `global_record_index = base_offset / record_size + local_index` 恢复
+全局图像索引。
 
-该设计以计算换取存储灵活性,避免描述子算法变更导致图库重建;其代价是每次查询重复计算描述子,且当前采用精确暴力扫描而非 ANN 检索。
+#### 4.8.3 144 维整数描述子
+
+FPGA 不读取预计算向量,而是在扫描记录时在线提取描述子。描述子全部使用
+整数运算,避免浮点资源、归一化参数和模型版本绑定。设 RGB 图像为
+`R(x,y),G(x,y),B(x,y)`,描述子由以下三部分组成。
+
+**颜色空间特征。** 将 32×32 图像划分为 4×4 个 8×8 单元。每个单元对
+R、G、B 三个通道分别求均值:
+
+```text
+C(u,v,c) = 1/64 × Σ R/G/B(x,y),  (x,y) ∈ cell(u,v)
+```
+
+4×4×3 共得到 48 维。
+
+**边缘结构特征。** 先在线计算亮度:
+
+```text
+Y(x,y) = floor((77R + 150G + 29B) / 256)
+```
+
+每个空间单元分别累计水平相邻像素和垂直相邻像素的绝对亮度差,再除以 64。
+每个单元得到 2 维,4×4×2 共 32 维。该部分保留粗略的空间结构,但不执行
+完整卷积。
+
+**颜色分布特征。** 每个颜色通道取高 2 bit,组成 6 bit 直方图桶编号:
+
+```text
+bin = ((R >> 6) << 4) | ((G >> 6) << 2) | (B >> 6)
+```
+
+共 4×4×4=64 个桶,每桶计数后乘以 4。该部分得到 64 维。
+
+最终描述子按“48 维颜色均值 + 32 维边缘强度 + 64 维直方图”拼接,共
+**144 维 int32 特征**。
+
+#### 4.8.4 查询编码与距离
+
+查询图像在客户端或测试脚本中执行同一描述子算法,得到 144 个 int32 值。
+查询按小端序打包为 576 B,再做 Base64 编码,通过计算请求参数传递:
+
+```text
+GET /gallery.bin?compute=real_image_topk
+    &k=5&rec=4096&q=<576-byte-descriptor-base64>
+```
+
+图库记录和查询描述子的距离为 L1 距离:
+
+```text
+D(q,d) = Σ_i |q_i - d_i|,  i = 0..143
+```
+
+排序键为 `(D, global_index)`。距离相同时选择较小全局索引,保证多 chunk
+并发计算的归并结果确定且可复现。
+
+#### 4.8.5 FPGA 内核实现
+
+FPGA 入口为:
+
+```text
+real_image_topk(
+    records, payload_shift, record_count, base_index,
+    query_descriptor, k, out_index, out_distance)
+```
+
+内核的数据面和控制面划分如下:
+
+- `records` 使用 `gmem0` AXI 端口读取设备缓冲区中的图库记录;
+- 查询描述子、Top-K 索引和 Top-K 距离使用 `gmem1`;
+- 窗口偏移、记录数、全局基址和 `k` 通过 AXI-Lite 控制面传递;
+- RGB、边缘和直方图累加器完全分区到片上存储;
+- 每行 32 个像素循环使用 `PIPELINE II=1`;
+- 亮度数组采用 cyclic partition,支持流水访问;
+- 内核维护最多 `MAX_K=16` 个有序候选,使用寄存器数组完成插入和移位。
+
+内核按记录顺序扫描,每读入一条记录即在线计算描述子和 L1 距离,避免把整个
+图库物化为描述子矩阵。设备输出为局部 Top-K 的
+`index:distance,index:distance,...` 文本形式。
+
+#### 4.8.6 P2P 执行与跨 chunk 归并
+
+SmartSSD 路径的完整数据流为:
+
+```text
+Client
+  └─ Filer: 读取文件元数据并生成一致性快照
+       └─ 按 chunk 并发选择 CSD 副本
+            └─ Volume: 定位 needle 物理区间
+                 └─ Agent: O_DIRECT 读取到 XRT P2P 映射缓冲区
+                      └─ FPGA: 在线描述子 + L1 + 局部 Top-K
+                           └─ Filer: 合并所有局部 Top-K
+                                └─ Client: 返回全局 Top-K
+```
+
+每个 chunk 使用逻辑基部 offset 生成绝对索引:
+
+```text
+global_index = base_index + local_record_index
+```
+
+因此任意 chunk 的局部结果可以直接参与全图库比较。若图库被划分为
+`c_1..c_m`,Filer 按以下规则归并:
+
+```text
+TopK(F) = SelectK( TopK(c_1) ∪ ... ∪ TopK(c_m) )
+```
+
+由于全局前 `k` 项在自己的 chunk 中也必属于前 `k` 项,所以各 chunk 只需
+返回局部前 `k` 项,Filer 再做一次按 `(distance,index)` 的全局选择即可得到
+精确结果。该过程不要求 chunk 串行读取,也不要求把完整图库重新汇聚到 Filer。
+
+#### 4.8.7 CPU Script 兼容路径与验证
+
+对于非 CSD 的 SeaweedFS volume,系统提供同一算子的 CPU 兼容路径。Filer
+将 `q/k/rec/base_off` 下发到 volume,SeaweedFS 通过
+`SEAWEED_COMPUTE_PARAM_*` 环境变量传给 `real_image_topk.sh`。脚本调用
+优化 C++ helper,并利用 `base_off` 输出全局索引。该路径仍包含
+“needle → 临时文件 → Server CPU 计算”的读取过程,只用于传统存储侧计算基线。
+
+当前实现已通过以下验证:
+
+- 独立 Python 描述子和优化 C++ 实现对四档真实 CIFAR-10 图库结果一致;
+- 16/64/176/256 MiB 图库的 Host、CPU Script、P2P 路径 Top-5 逐项一致;
+- P2P 分别覆盖 1/1、4/4、11/11、16/16 个 chunk 的 O_DIRECT 直读;
+- Agent 日志明确包含 `direct+fpga-real-image-topk`,未使用 `hosttopk` 回退;
+- 最近的 M1 实验中,四档图库 P2P 相对 Host 加速约 1.32×–1.43×。
+
+#### 4.8.8 实现边界
+
+当前算子具有以下明确边界:
+
+- 采用精确线性扫描,不是 HNSW、IVF 等 ANN 索引;
+- 记录格式固定为 32×32 RGB CIFAR-10 风格,不支持任意分辨率图像;
+- FPGA 内核当前最多维护 `k=16`,正式实验使用 `k=5`;
+- 描述子为轻量整数特征,主要用于系统验证,检索精度不等同于学习型嵌入;
+- 压缩 needle 不能直接进入当前 CSD 算子,需要在 volume 侧解压;
+- P2P 表示数据直接进入 XRT 映射设备缓冲区,仍经过主机 PCIe 路径,不是绕过
+  主机控制器的 NVMe 控制器到 FPGA DMA;
+- 单 agent 当前顺序处理多个 chunk,跨节点并发和多 FPGA 扩展仍需进一步优化。
+
+因此,该算子的架构价值不在于提出新的视觉模型,而在于验证:存储系统能否将
+真实应用中的扫描、特征计算、距离计算和 Top-K 归并安全地放到数据侧执行,
+并保持跨 chunk 结果与主机参考实现逐项一致。
 
 ### 4.9 下沉判决成本模型
 
@@ -369,6 +536,8 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 | CSD Agent | `smartssd/src/csd_agent.cpp` | 已完成真机验证 |
 | 求和内核 | `smartssd/src/file_sum64_kernel.cpp` | v1/v2 语义已验证 |
 | 图片 Top-K | `smartssd/src/real_image_topk_kernel.cpp` | FPGA 真机验证 |
+| 图像检索 CPU 兼容路径 | `csd-experiments/tools/real_image_topk.sh`、`real_image_topk_host_bench.cpp` | 已完成并验证 |
+| 图像检索 Top-K 归并 | `weed/server/filer_compute_aggregation.go` | 多 chunk 精确归并已验证 |
 | 副本调度 | `weed/server/filer_csd_scheduler.go` | 已完成单元与集群验证 |
 | 一致性机制 | `weed/server/filer_compute_consistency.go`、`weed/storage/volume_versioning.go` | M1–M4 已完成 |
 
