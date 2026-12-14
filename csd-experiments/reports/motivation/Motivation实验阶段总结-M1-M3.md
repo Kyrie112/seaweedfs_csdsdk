@@ -126,7 +126,7 @@ P2P 路径使用 `O_DIRECT` 读取 needle 对齐窗口并写入 XRT P2P buffer�
 | 176 MiB | 3031.272 ms | 518.965 ms | 2177.260 ms | 5.84× | 1.39× |
 | 256 MiB | 4079.447 ms | 539.886 ms | 2977.849 ms | 7.56× | 1.37× |
 
-![M1 端到端时延](../results/m1/figures/m1_end_to_end_latency.svg)
+![M1 端到端时延](../../results/m1/figures/m1_end_to_end_latency.svg)
 
 Host 下载占端到端时延的 52.28%–59.58%。在 256 MiB 场景中，完整下载为
 2.301 s，本地 C++ 检索为 1.778 s；存储侧仅返回约 53 B Top-K。
@@ -165,7 +165,7 @@ CPU Script 在当前无资源限制环境下已经很快。这个缺口由 M2 �
 | 20 Mbps | 75.045 s | 0.524 s | 2.650 s | 143.15× | 28.32× |
 | 10 Mbps | 148.876 s | 0.524 s | 2.673 s | 284.37× | 55.69× |
 
-![M2 带宽—时延](../results/m2/figures/m2_latency_vs_bandwidth.svg)
+![M2 带宽—时延](../../results/m2/figures/m2_latency_vs_bandwidth.svg)
 
 ### 4.3 解释
 
@@ -210,7 +210,7 @@ M3 对 tan10 的 master、filer、volume 及 CPU Script 子进程施加启动时
 | 1 Core | 2.760 s | 2.668 s | 2.492 s | **5.21×** | 0.91× |
 | 1 Core+Burn | 2.790 s | 4.823 s | 2.535 s | **9.42×** | 0.93× |
 
-![M3 CPU—时延](../results/m3/figures/m3_latency_vs_cpu.svg)
+![M3 CPU—时延](../../results/m3/figures/m3_latency_vs_cpu.svg)
 
 ### 5.4 解释
 
@@ -338,22 +338,22 @@ Motivation 章节可按以下逻辑组织：
 
 ### 正式结果
 
-- [M1 数据搬运成本分解](../results/m1/summary.md)
-- [M2 网络带宽敏感性](../results/m2/summary.md)
-- [M3 存储节点 CPU 竞争敏感性](../results/m3/summary.md)
+- [M1 数据搬运成本分解](../../results/m1/summary.md)
+- [M2 网络带宽敏感性](../../results/m2/summary.md)
+- [M3 存储节点 CPU 竞争敏感性](../../results/m3/summary.md)
 
 ### 原始数据与参数
 
-- [M1 raw.csv](../results/m1/raw.csv)
-- [M2 raw.csv](../results/m2/raw.csv)
-- [M3 raw.csv](../results/m3/raw.csv)
+- [M1 raw.csv](../../results/m1/raw.csv)
+- [M2 raw.csv](../../results/m2/raw.csv)
+- [M3 raw.csv](../../results/m3/raw.csv)
 
 ### 执行文档
 
-- [M1 实验方案](../../docs/experiment-playbooks/01-M1-数据搬运成本分解.md)
-- [M2 实验方案](../../docs/experiment-playbooks/02-M2-网络带宽敏感性.md)
-- [M3 实验方案](../../docs/experiment-playbooks/03-M3-CPU竞争敏感性.md)
+- [M1 实验方案](../../../docs/experiment-playbooks/01-M1-数据搬运成本分解.md)
+- [M2 实验方案](../../../docs/experiment-playbooks/02-M2-网络带宽敏感性.md)
+- [M3 实验方案](../../../docs/experiment-playbooks/03-M3-CPU竞争敏感性.md)
 
 ### 系统设计
 
-- [总体架构与详细设计](../../docs/architecture/SeaweedFS-SmartSSD可计算存储系统总体架构与详细设计.md)
+- [总体架构与详细设计](../../../docs/architecture/SeaweedFS-SmartSSD可计算存储系统总体架构与详细设计.md)

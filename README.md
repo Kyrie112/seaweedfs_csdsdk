@@ -11,13 +11,13 @@
 > | `smartssd/` | 设备侧 CSD agent、FPGA 内核、主机侧参考测试(无需 FPGA 即可测试) |
 > | `csd-experiments/tools/csd-agent-sim/` | 软件 CSD agent(无 FPGA 时的端到端实验用) |
 > | `csd-experiments/scripts/` | 一键部署与实验脚本(读路径、自适应通路、以图搜图) |
-> | `csd-experiments/reports/` | 论文初稿、阶段验证报告、项目总览 |
+> | [`csd-experiments/reports/`](csd-experiments/reports/README.md) | 按主题归档的实验报告、研究设计与论文材料 |
 > | `csd-experiments/results/` | 全部实验原始数据 |
 >
 > 一致性设计:[分布式一致性问题分析与开发计划](distributed-consistency/问题分析与开发计划.md)(开发过程记录见 [distributed-consistency/](distributed-consistency/README.md))
 >
-> 快速入口:[论文初稿](csd-experiments/reports/毕业论文初稿.md)、
-> [项目总览](csd-experiments/reports/项目总览汇报.md)、
+> 快速入口:[论文初稿](csd-experiments/reports/project-summary/毕业论文初稿.md)、
+> [项目总览](csd-experiments/reports/project-summary/项目总览汇报.md)、
 > [路线图](csd-experiments/后续工作路线图.md)、[设备侧模块](smartssd/README.md)。
 
 

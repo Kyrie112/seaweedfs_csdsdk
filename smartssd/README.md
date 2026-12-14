@@ -77,7 +77,7 @@ CIFAR-10 32x32 RGB 图片按 4096 B 固定记录存储。算子从原始 RGB 像
 执行 L1 top-k。filer 会合并多 chunk 的局部结果。
 
 实验与正确性说明见
-[`../csd-experiments/reports/真实图片以图搜图硬件算子设计与实验结果.md`](../csd-experiments/reports/真实图片以图搜图硬件算子设计与实验结果.md)。
+[`../csd-experiments/reports/image-search/真实图片以图搜图硬件算子设计与实验结果.md`](../csd-experiments/reports/image-search/真实图片以图搜图硬件算子设计与实验结果.md)。
 
 ## 当前限制
 

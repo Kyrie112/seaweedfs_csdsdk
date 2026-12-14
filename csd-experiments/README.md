@@ -11,7 +11,13 @@
 ```text
 csd-experiments/
 ├── 相对上游的创新点说明.md            # 相对上游 SeaweedFS 的创新点说明
-├── reports/                  # 性能实验与方案报告
+├── reports/
+│   ├── motivation/           # 研究动机与资源瓶颈实验
+│   ├── image-search/         # 图像检索算子设计与实验
+│   ├── system-validation/    # 部署、接口与系统能力验证
+│   ├── research-design/      # 一致性证明与成本模型
+│   ├── project-summary/      # 项目总览与论文初稿
+│   └── planning/             # 后续工作规划
 ├── guides/                   # 多接口使用指南
 ├── scripts/                  # 实验驱动、分析与数据生成脚本
 ├── results/                  # 实验原始数据 CSV
@@ -34,16 +40,12 @@ csd-experiments/
 
 - [`deploy/mixed-cluster.nodes`](deploy/mixed-cluster.nodes):SmartSSD 节点与普通存储节点清单
 - [`scripts/deploy_mixed_cluster.sh`](scripts/deploy_mixed_cluster.sh):清理、安装、启动、检查和验证异构集群
-- [SmartSSD混合集群重建与混部验证.md](reports/SmartSSD混合集群重建与混部验证.md):本次真机重建、混部与以图搜图验证结果
+- [SmartSSD混合集群重建与混部验证.md](reports/system-validation/SmartSSD混合集群重建与混部验证.md):本次真机重建、混部与以图搜图验证结果
 - [`../skills/deploy-mixed-smartssd-cluster/SKILL.md`](../skills/deploy-mixed-smartssd-cluster/SKILL.md):可复用的 Codex Skill
 
 
 ### 规划
 
-- [reports/后续工作选题清单.md](reports/后续工作选题清单.md):**毕业设计工作量扩展选题清单**
-- [reports/后续工作价值分析.md](reports/后续工作价值分析.md):**后续工作价值分析**(逐项判断、风险、推荐顺序)(P0/P1/P2、时间打包、论文映射)
-- [reports/毕业论文初稿.md](reports/毕业论文初稿.md):**毕业论文初稿**(摘要/绪论/技术基础/总体设计/关键机制/图像检索算子/实验/结论)
-- [reports/项目总览汇报.md](reports/项目总览汇报.md):**项目总览汇报**(面向不了解本工作的读者,含速览/背景/逐条工作/结果/讲稿)
 - [后续工作路线图.md](后续工作路线图.md):后续工作计划(阶段一机制修复 / 阶段二调度模型 / 阶段三算子与实验)
 - [tools/csd-agent-sim](tools/csd-agent-sim):无 FPGA 的软件 CSD agent(同协议、同语义)
 - [scripts/run_phase1_local.sh](scripts/run_phase1_local.sh):本地部署 + 读路径/自适应策略性能实验
@@ -60,17 +62,14 @@ csd-experiments/
 
 ### 报告(reports/)
 
-- [Motivation 实验阶段总结（M1–M3）](reports/Motivation实验阶段总结-M1-M3.md):数据搬运、网络带宽与 Server CPU 三项动机实验的综合证据链
-- [真实图片以图搜图硬件算子设计与实验结果.md](reports/真实图片以图搜图硬件算子设计与实验结果.md):真实 CIFAR-10 图片的 FPGA 扫描、片上 top-k、资源时序、8/8 正确性与冷热性能
-- [阶段一验证报告-对齐通路与调度加固.md](reports/阶段一验证报告-对齐通路与调度加固.md):阶段一(P2P 对齐通路 / 短读校验 / 调度加固)实施与验证
-- [主机计算与计算下沉对比实验.md](reports/主机计算与计算下沉对比实验.md):主机计算 vs 计算下沉全网格实验
-- [跨块计算实现与验证.md](reports/跨块计算实现与验证.md):跨 chunk 计算实现与验证
-- [多模态计算接口实验.md](reports/多模态计算接口实验.md):多模态接口
-- [CSD算子部署与CPU争抢验证.md](reports/CSD算子部署与CPU争抢验证.md):file_sum64 CSD 部署
-- [CSD争抢影响分析.md](reports/CSD争抢影响分析.md):CSD 争抢影响
-- [服务端资源受限实验.md](reports/服务端资源受限实验.md):Server 端资源受限实验
-- [服务端CPU与带宽受限实验.md](reports/服务端CPU与带宽受限实验.md):Server 端 CPU/带宽受限
-- [服务端CPU带宽时延表.md](reports/服务端CPU带宽时延表.md):Server CPU × 带宽时延表
+完整主题索引与推荐阅读顺序见 [reports/README.md](reports/README.md)。
+
+- [Motivation 实验阶段总结（M1–M3）](reports/motivation/Motivation实验阶段总结-M1-M3.md):数据搬运、网络带宽与 Server CPU 三类动机实验的综合证据链
+- [图像检索算子](reports/image-search/真实图片以图搜图硬件算子设计与实验结果.md):真实 CIFAR-10 图片的 FPGA 扫描、片上 Top-K 与端到端验证
+- [系统与能力验证](reports/system-validation/阶段一验证报告-对齐通路与调度加固.md):混合集群、P2P 对齐通路、跨块计算与多模态接口验证
+- [研究设计](reports/research-design/第一阶段-一致性证明与消融设计.md):一致性证明、消融设计与下沉判决成本模型
+- [项目总结](reports/project-summary/项目总览汇报.md):项目总览、毕业论文初稿与论文写作材料
+- [后续规划](reports/planning/后续工作价值分析.md):后续工作价值分析与选题清单
 
 ### 使用指南(guides/)
 

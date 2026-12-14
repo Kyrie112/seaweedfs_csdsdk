@@ -55,7 +55,9 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
 
 - [实验总索引](../csd-experiments/README.md)
   - 报告、脚本、结果以及历史实验
-- [Motivation 实验阶段总结（M1–M3）](../csd-experiments/reports/Motivation实验阶段总结-M1-M3.md)
+- [实验报告主题索引](../csd-experiments/reports/README.md)
+  - 按 Motivation、图像检索、系统验证、研究设计与论文材料分类
+- [Motivation 实验阶段总结（M1–M3）](../csd-experiments/reports/motivation/Motivation实验阶段总结-M1-M3.md)
   - 数据搬运、网络带宽敏感性、Server CPU 竞争敏感性三类实验的综合结论与论文写作建议
 - [版本迭代索引](../csd-experiments/iterations/README.md)
   - V0 脚本基线到当前 CSD 原生路径、P2P、调度演进

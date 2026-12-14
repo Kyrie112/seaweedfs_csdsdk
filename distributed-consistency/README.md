@@ -8,7 +8,7 @@
 | --- | --- |
 | [`问题分析与开发计划.md`](问题分析与开发计划.md) | **分析与方案**:问题是什么、为什么、打算怎么做(不动代码) |
 | **本目录** | **执行过程**:每一步怎么走、做了什么、验证结果、遇到什么问题 |
-| [`../csd-experiments/reports/毕业论文初稿.md`](../csd-experiments/reports/毕业论文初稿.md) | 论文初稿;一致性内容完成后回填到第 4/6 章 |
+| [`../csd-experiments/reports/project-summary/毕业论文初稿.md`](../csd-experiments/reports/project-summary/毕业论文初稿.md) | 论文初稿;一致性内容完成后回填到第 4/6 章 |
 
 一句话:**PLAN 回答"为什么这么做",本目录回答"实际怎么做的、结果如何"。**
 
