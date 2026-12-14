@@ -88,7 +88,7 @@ csd-experiments/
 
 ### 结果(results/)
 
-- [M1 数据搬运成本分解正式实验](results/m1/summary.md):16/64/176/256 MiB、Host/CPU Script/P2P 三路径、每配置 5 次，共 60/60 通过
+- [M1 真实 CIFAR-10 图像检索数据搬运实验](results/m1/summary.md):16/64/176/256 MiB、Host/CPU Script/P2P 三路径、真实 Top-5，每配置 5 次，共 60/60 通过
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢

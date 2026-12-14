@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
 <rect width="100%" height="100%" fill="white"/>
-<text x="600.0" y="34" text-anchor="middle" font-size="24" font-family="sans-serif">M1 external transfer volume</text>
+<text x="600.0" y="34" text-anchor="middle" font-size="24" font-family="sans-serif">M1 image retrieval external transfer volume</text>
 <text x="22" y="340.0" text-anchor="middle" font-size="16" font-family="sans-serif" transform="rotate(-90 22 340.0)">MiB (log scale)</text>
 <line x1="95" y1="530.0" x2="1165" y2="530.0" stroke="#dddddd" stroke-width="1"/>
 <text x="83" y="535.0" text-anchor="end" font-size="13" font-family="sans-serif">0</text>

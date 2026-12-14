@@ -1,255 +1,259 @@
-# M1 数据搬运成本分解：正式实验结果
+# M1 真实图像检索的数据搬运成本分解：正式实验结果
 
 > 实验编号：`M1`
-> 实验日期：2026-12-10（UTC）
-> 测量代码版本：`8760fcad0549b85fadf24cf39f19390c3e74a580`
-> 数据规模：16、64、176、256 MiB
+> 实验日期：2026-12-14（UTC）
+> 测量代码版本：`fb4fc21e8b36e9f9bc409fc839db8b4dc69e53a9`
+> 应用负载：真实 CIFAR-10 图像检索
+> 图库规模：16、64、176、256 MiB
 > 重复次数：每档、每路径 5 次
 > 总体结果：60/60 次测量通过，0 次失败
 
 ## 1. 结论摘要
 
-本实验在真实三节点环境中比较 Host C++、SeaweedFS CPU Script 和 SmartSSD
-v2 近存求和三条路径。核心结论如下。
+本实验已将 M1 的简单求和负载完全替换为 `real_image_topk` 图像检索算子。
+四条规模分别包含 4,096、16,384、45,056 和 65,536 张真实 CIFAR-10
+图像记录；查询图像从 test split 固定留出，三条路径必须返回逐项一致的
+Top-5 索引和 L1 距离。
 
-1. Host 路径的输入下载时间占端到端时延的 **87.29%–91.75%**。随着文件从
-   16 MiB 增至 256 MiB，下载阶段由 155.084 ms 增至 2297.221 ms，而主机
-   C++ 求和仅由 22.585 ms 增至 203.834 ms，说明大文件场景的主要成本是输入
-   数据向客户端搬运。
-2. SeaweedFS CPU Script 将输入留在数据节点侧，只返回约 20 B 的数值结果。
-   中位端到端时延相对 Host 路径降低 55.21%–91.93%，对应
-   **2.23×、6.74×、9.56×、12.39×** 加速。该结果证明“只回传小结果”的
-   下沉接口能够消除客户端输入下载开销。
-3. SmartSSD 路径对每个 chunk 均实施了 `O_DIRECT` 直读，并把数据写入映射到
-   FPGA 的 XRT P2P 缓冲区；16/64/176/256 MiB 分别达到
-   **1/1、4/4、11/11、16/16** direct hits，缓存命中均为 0。
-4. 当前串行 `file_sum64` 内核使 P2P 路径处于计算受限状态，吞吐稳定在约
-   22 MiB/s。其端到端时延是 Host 路径的 4.06–4.57 倍。该结果不能解释为
-   P2P 数据通路无效，而是表明“数据搬运优化”与“设备计算效率”必须同时成立；
-   后续需要流水化或分块并行化 FPGA 求和内核。
-5. 因此，M1 支持研究动机中的核心判断：**输入数据搬运是高时延的主要来源**；
-   但当前 FPGA 算子效率不足，尚不能仅凭近存通路获得端到端加速。
+主要结论如下。
 
-## 2. 研究问题与假设
+1. 所有 60 次测量均与独立暴力检索参考逐项一致；
+2. Host 路径仍需下载整个图库，下载占端到端时延的 52.28%–59.58%，
+   图像描述子和检索计算占 40.42%–47.72%；
+3. CPU Script 在 64 MiB 以上利用数据节点多 chunk 并行，较 Host 加速
+   4.06×–7.56×；
+4. SmartSSD P2P 在四档规模上分别达到 **1.32×、1.43×、1.39×、1.37×**
+   相对 Host 的加速，P2P 比 Host 降低 24.01%–30.19% 的端到端时延；
+5. 所有 P2P 图库 chunk 均未压缩，并分别达到 1/1、4/4、11/11、16/16
+   `O_DIRECT` direct hits；agent 实际路径为
+   `direct+fpga-real-image-topk`，没有 `hosttopk` 回退。
 
-M1 要回答的问题不是“FPGA 求和是否已经快于 CPU”，而是：
+与上一版求和实验相比，真实图像检索的计算成本更高，因此 Host 下载不再是
+唯一主导项；但图像图库搬运仍然是 Host 路径成本的 50% 以上。更重要的是，
+当前 FPGA Top-K 算子已经能在端到端层面稳定胜过 Host，而不再出现求和实验
+中“P2P 通路正确但串行内核过慢”的反向结果。
 
-> 当输出远小于输入时，Host 路径的端到端成本是否主要由输入数据搬运构成？
+## 2. 研究问题
 
-研究假设为：
+M1 回答：
 
-- 若输出只有几十字节，则 Host 路径包含“完整下载 + 本地计算”，下载应主导时延；
-- CPU Script 路径应消除客户端输入流量，只承担数据节点内部读取与计算；
-- P2P 路径应让设备缓冲区直接接收磁盘区间，避免独立用户态 CL 缓冲区和
-  输入 migrate，但最终时延仍可能受设备内核效率限制。
+> 在真实图像检索负载中，完整图库下载和主机检索是否构成主要端到端成本？
+> 将描述子、距离和 Top-K 下沉到 CPU/FPGA 后，是否能减少输入回传并获得收益？
 
-这三条路径分别回答“搬运成本是否存在”“消除客户端回传是否有收益”和
-“设备执行是否已成新瓶颈”。
+研究假设：
 
-## 3. 实验环境
+- Host 路径下载完整图库，在客户端执行 144 维描述子和 Top-K；
+- CPU Script 仅回传少量 Top-K 命中，但仍在 volume 侧读取数据并消耗 CPU；
+- P2P 路径使用 O_DIRECT 将物理区间写入映射到 FPGA 的 XRT P2P buffer，
+  在设备内完成描述子、L1 距离和 Top-K；
+- 多 chunk 的局部 Top-K 由 filer 合并为全局 Top-5。
+
+## 3. 算子与数据格式
+
+`real_image_topk` 使用 4096 B 固定记录：
+
+```text
+[0,3072)     32x32x3 RGB 图像
+[3072]       CIFAR-10 类别标签
+[3073,4096)  零填充
+```
+
+描述子共 144 维：
+
+- 4x4 空间网格内的 48 个 RGB 单元均值；
+- 32 个水平/垂直边缘强度；
+- 64 个 RGB 颜色直方图分箱。
+
+每条记录计算描述子与 576 B 查询描述子的 L1 距离，按
+`(distance, global_image_index)` 升序选择 Top-5。
+
+本次查询来自 CIFAR-10 test split 的最后一个图像：test 索引 `9999`，
+标签为 horse（标签值 7）。查询描述子 SHA-256 为
+`445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b`。
+
+## 4. 数据规模
+
+| 图库大小 | 图像记录数 | 图库 SHA-256 |
+| ---: | ---: | --- |
+| 16 MiB | 4,096 | `da6a28d18fb8f49343578b3a177402955088289911f0bf5faf8e7ecc06470f80` |
+| 64 MiB | 16,384 | `9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39` |
+| 176 MiB | 45,056 | `34ddd68fd69a0939914e0a5ecded2a07ba450ee7fe480cac295b4152cc6f2bbe` |
+| 256 MiB | 65,536 | `0dd17113846fcef3e42416a835d354c279c6a5c9ca53ca8dcf18e49f3242ea57` |
+
+数据来自 CIFAR-10 的 60,000 张真实 train/test 图像。查询图像从图库池中
+排除，因此有 59,999 张可循环使用的不同图像。64 MiB 及以下规模不使用重复；
+176 MiB 也不重复；256 MiB 因记录数超过可用图像池，按固定顺序复用 5,537
+张真实图像。复用的位置仍作为不同图库索引参与精确 Top-K。
+
+## 5. 实验环境
 
 | 项目 | 配置 |
 | --- | --- |
-| 构建节点 | tan09，192.168.0.9 |
-| Host/CPU 数据节点 | tan10，192.168.0.10 |
-| P2P 数据节点 | tan11，192.168.0.11 |
+| CPU Script 节点 | tan10，192.168.0.10 |
+| SmartSSD 节点 | tan11，192.168.0.11 |
 | CPU | 每节点 32 核 |
-| 操作系统内核 | Linux 5.15.0-139-generic |
+| Linux | 5.15.0-139-generic |
 | XRT | 2.14.354 |
 | Vitis | 2022.2 |
 | FPGA 平台 | `xilinx_u2_gen3x4_xdma_gc_2_202110_1` |
-| SmartSSD | Samsung `144d:a825` + Xilinx `10ee:6988` |
-| P2P 数据盘 | tan11 `/dev/nvme0n1` 挂载至 `/mnt/smartssd` |
+| FPGA 算子 | `real_image_topk` |
+| xclbin SHA-256 | `eaa1ab32ff1abda3c4190398b8ad8b0a8ddfb90c8014f63e4fa09a7ef749a541` |
+| Agent | `--cache-policy=direct` |
+| P2P 数据盘 | `/dev/nvme0n1` 挂载到 `/mnt/smartssd` |
 | SeaweedFS 分块 | 16 MiB/chunk |
 | 副本数 | `000` |
-| Agent 读策略 | `--cache-policy=direct` |
+| 并发 | 1 |
 
-测量时 tan10 运行独立 CPU Script filer/volume，tan11 运行独立 SmartSSD
-filer/volume/agent。tan09 仅用于 FPGA 构建和签名检查，不参与本次计时。
-
-## 4. 数据集与算子
-
-`rawsum64` 将输入解释为小端 `uint64` 序列，在模 2^64 意义下求和；
-末尾不足 8 B 时补零。为避免 SeaweedFS 自动压缩导致部分 chunk 回退到 CPU
-脚本，本次数据使用固定种子的不可压缩伪随机字节流。该改动是正式实验开始前
-发现并消除的混杂因素。
-
-| 数据大小 | SHA-256 | 参考结果 |
-| ---: | --- | ---: |
-| 16 MiB | `bc383182e7883714d295f397b702c2b16b1fe88d1363126c09950027faa1173b` | 12765599486135382719 |
-| 64 MiB | `e9a6f48dfef63b492610ebe03c38064bc8803a56d188df4d6247220ecf7eebbf` | 18175799131067337262 |
-| 176 MiB | `9b2e10f53e18c81860f61be28af87e335bc57369d68bb17275aed628dc42f11d` | 13537429938140973757 |
-| 256 MiB | `623084deaed2e4d80dfe17d76d34478fae1573672891fd0c3d144b100cb932da` | 2543450674281112712 |
-
-生成器参考值、Host C++ 和部署在 tan10 的 CPU helper 对四组数据逐一交叉
-校验，结果全部一致。
-
-## 5. 三条数据通路
-
-### 5.1 Host C++
-
-客户端通过 filer 下载完整文件，再在本机执行 C++ `host_rawsum64`。该路径
-显式记录 `download_ms` 和 `compute_ms`，端到端时延为两者之和。
-
-### 5.2 SeaweedFS CPU Script
-
-客户端发送 `?compute=rawsum64`。volume 将 chunk 读取为临时文件，调用
-`/home/dess/compute_program/rawsum64.sh`，由 Server CPU 计算，filer 汇总各
-chunk 的数值结果。该路径仍包含“盘上数据读到临时文件”的一次搬运，但它不从
-数据节点向客户端传输完整输入。
-
-### 5.3 SmartSSD P2P Near-Storage
-
-filer 将每个 chunk 的物理 needle 区间分派到 tan11 volume。agent 按 512 B
-边界构造可读窗口，使用 `O_DIRECT` 读取，并直接写入通过
-`CL_MEM_EXT_PTR_XILINX` 映射的 XRT P2P 输入缓冲区。v2 内核利用
-`payload_shift` / `payload_size` 从对齐窗口中正确提取原始 payload。
-
-这里的“P2P”指数据直接进入映射到设备的 P2P buffer，不创建独立用户态 CL
-缓冲，也不执行输入 payload 的 XRT migrate。数据物理上仍经过 host PCIe
-根复杂路径进入设备；本文不将其表述为绕过主机控制器的 NVMe-to-FPGA DMA。
-
-## 6. 实验方法
-
-1. 生成四档确定性、不可压缩数据，并独立计算参考值；
-2. 将同一数据分别上传至 CPU 集群和 P2P 集群；
-3. 记录 filer 元数据中的 chunk 数；
-4. 每个“路径 × 大小”先预热 1 次；
-5. 每档、每路径计时 5 次；
-6. 每轮将路径顺序按固定随机种子打乱；
-7. 校验 HTTP 状态、返回值和 P2P direct-hit 数；
-8. 记录 Host 下载/计算时间及近存响应头中的分块阶段指标；
-9. 使用中位数、5%/95% 分位数和变异系数汇总。
-
-CPU 配额和带宽在 M1 中均不限制，并发固定为 1。M1 关注常态下的搬运成本分解，
-资源争抢场景由后续 M2/M3 实验承担。
-
-## 7. 正确性结果
-
-最终 `raw.csv` 包含 60 条测量，全部 `PASS`。
-
-| 数据 | CPU chunk | P2P chunk | P2P direct hits | P2P cache hits | 结果 |
-| ---: | ---: | ---: | ---: | ---: | --- |
-| 16 MiB | 1 | 1 | 1/1 | 0 | 与参考值一致 |
-| 64 MiB | 4 | 4 | 4/4 | 0 | 与参考值一致 |
-| 176 MiB | 11 | 11 | 11/11 | 0 | 与参考值一致 |
-| 256 MiB | 16 | 16 | 16/16 | 0 | 与参考值一致 |
-
-v2 xclbin 的签名经 `xclbinutil --info` 验证为：
+Agent 启动日志确认：
 
 ```text
-file_sum64(void* file_data,
-           unsigned int byte_count,
-           unsigned int payload_shift,
-           unsigned int payload_size,
-           void* sum_out)
+csd_agent: real_image_topk FPGA=ready
+csd_agent: file_sum64 disabled; top-k uses aligned window
 ```
 
-## 8. 端到端时延
+## 6. 三条执行路径
 
-下表为 5 次测量的中位数，单位为 ms。
+### 6.1 Host C++
 
-| 输入 | Host C++ | CPU Script | P2P SmartSSD | CPU 相对 Host | P2P 相对 Host |
+客户端下载完整图库，再使用优化 C++ `real_image_topk_host_bench` 执行同一
+144 维描述子和 Top-5。统计中显式记录 `download_ms` 和 `compute_ms`。
+
+### 6.2 SeaweedFS CPU Script
+
+客户端只发送查询描述子及 `k/rec`。volume 将每个 chunk 读取为临时文件，
+调用 `real_image_topk.sh`。SeaweedFS 将查询参数通过
+`SEAWEED_COMPUTE_PARAM_*` 环境变量传入脚本，C++ helper 使用 base offset
+输出全局可比较的局部 Top-5，filer 再完成多 chunk 归并。
+
+### 6.3 P2P Near-Storage
+
+volume 将 needle 物理区间和查询描述子发送给本地 agent。agent 使用 O_DIRECT
+读取对齐窗口，将数据写入 `CL_MEM_EXT_PTR_XILINX` 映射的 XRT P2P buffer，
+由 `real_image_topk` FPGA 内核完成描述子、距离和局部 Top-K。
+
+本路径不创建独立用户态 CL 输入缓冲，也不对输入 payload 执行 XRT migrate；
+但其数据物理上仍通过 host PCIe 根复杂路径进入 FPGA，因此不表述为绕过
+主机控制器的 NVMe-to-FPGA DMA。
+
+## 7. 实验方法
+
+1. 从真实 CIFAR-10 train/test Parquet 生成四档 4096 B 记录图库；
+2. 固定留出 test 索引 9999 的查询图像；
+3. 使用 Python 描述子实现对每个规模独立计算 Top-5；
+4. 使用优化 C++ 参考实现交叉校验四档参考值；
+5. 以 `image/x-cifar10-rgb32` 上传，防止 zero padding 触发自动压缩；
+6. 每路径预热一次；
+7. 每档、每路径执行 5 次；
+8. 每轮按固定随机种子打乱路径顺序；
+9. 校验 Top-K 索引和距离、P2P direct hits、cache hits 和返回字节；
+10. 汇总中位数、P05/P95、变异系数、吞吐和相对 Host 加速比。
+
+CPU 和带宽在 M1 中均不限制。资源敏感性由 M2/M3 承担。
+
+## 8. 正确性结果
+
+| 图库 | CPU chunk | P2P chunk | P2P direct hits | 返回结果 |
+| ---: | ---: | ---: | ---: | --- |
+| 16 MiB | 1 | 1 | 1/1 | 与参考 Top-5 逐项一致 |
+| 64 MiB | 4 | 4 | 4/4 | 与参考 Top-5 逐项一致 |
+| 176 MiB | 11 | 11 | 11/11 | 与参考 Top-5 逐项一致 |
+| 256 MiB | 16 | 16 | 16/16 | 与参考 Top-5 逐项一致 |
+
+所有 60 次测量均为 `PASS`。P2P 的 `cache_hits` 均为 0；agent 统计最终为
+`direct_hits=194`、`direct_misses=0`、`cache_hits=0`，对应正式实验的
+192 个 chunk 请求（预热和计时）以及开始前的 2 个冒烟请求。
+
+## 9. 端到端时延
+
+单位为 ms，数值为 5 次中位数：
+
+| 图库 | Host C++ | CPU Script | P2P SmartSSD | CPU 加速比 | P2P 加速比 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 16 MiB | 177.669 | 79.579 | 721.401 | 2.23× | 0.246× |
-| 64 MiB | 645.972 | 95.888 | 2899.577 | 6.74× | 0.223× |
-| 176 MiB | 1733.336 | 181.370 | 7857.264 | 9.56× | 0.221× |
-| 256 MiB | 2503.722 | 202.138 | 11447.706 | 12.39× | 0.219× |
+| 16 MiB | 258.805 | 248.854 | 196.663 | 1.04× | **1.32×** |
+| 64 MiB | 1062.858 | 261.671 | 741.964 | 4.06× | **1.43×** |
+| 176 MiB | 3031.272 | 518.965 | 2177.260 | 5.84× | **1.39×** |
+| 256 MiB | 4079.447 | 539.886 | 2977.849 | 7.56× | **1.37×** |
 
-“相对 Host”大于 1 表示加速，小于 1 表示减速。P2P 当前相对 Host 慢
-4.06–4.57 倍，原因是其内核时间随输入大小线性增长，而 Host 路径在预热后
-可获得较高网络与缓存吞吐。
+P2P 相对 Host 的时延降低分别为 24.01%、30.19%、28.17% 和 27.00%。
 
-![M1 端到端时延](figures/m1_end_to_end_latency.svg)
+![图像检索端到端时延](figures/m1_end_to_end_latency.svg)
 
-## 9. 阶段成本
+## 10. 阶段成本
 
-Host 阶段可严格相加；近存阶段来自多个并发 chunk 的响应头，是各 chunk 的
-求和值，不对应墙钟时间。尤其 `dispatch` 包含远端调用整体时延，与
-device-read、kernel 不是互斥阶段，不能堆叠成总时延。
+Host 的下载与 C++ 检索阶段可严格相加。近存响应头中的 dispatch/read/kernel
+是多个并发 chunk 的求和值，且 dispatch 包含远端调用整体时延，不能当作互斥
+墙钟阶段相加。
 
-| 输入 | Host 下载 | Host 计算 | CPU dispatch 求和 | P2P dispatch 求和 | P2P 设备读求和 | P2P kernel 求和 |
+| 图库 | Host 下载 | Host 检索 | CPU dispatch 求和 | P2P dispatch 求和 | P2P 设备读求和 | P2P kernel 求和 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 16 MiB | 155.084 | 22.585 | 70 | 711 | 6 | 611 |
-| 64 MiB | 582.409 | 62.575 | 332 | 7204 | 25 | 2444 |
-| 176 MiB | 1589.377 | 143.846 | 989 | 42927 | 73 | 6721 |
-| 256 MiB | 2297.221 | 203.834 | 1469 | 71315 | 102 | 9776 |
+| 16 MiB | 154.205 | 105.109 | 239 | 187 | 6 | 67 |
+| 64 MiB | 583.620 | 480.535 | 994 | 1876 | 25 | 268 |
+| 176 MiB | 1584.642 | 1446.727 | 2845 | 11729 | 70 | 737 |
+| 256 MiB | 2301.103 | 1778.344 | 4150 | 18965 | 110 | 1072 |
 
-单位均为 ms。Host 下载占比分别为 87.29%、90.16%、91.69% 和 91.75%。
+单位均为 ms。Host 下载占比为 59.58%、54.91%、52.28% 和 56.41%。
+与求和负载相比，真实描述子和 Top-K 计算使主机计算占比提升到约 40%–48%。
 
-![Host 阶段分解](figures/m1_host_stage_breakdown.svg)
+![Host 图像检索阶段分解](figures/m1_host_stage_breakdown.svg)
 
-![近存阶段指标](figures/m1_near_storage_stage_metrics.svg)
+![近存图像检索阶段指标](figures/m1_near_storage_stage_metrics.svg)
 
-P2P 设备读取很快，但串行内核计算约 611 ms/16 MiB，成为主导项。单 agent
-顺序处理多个 chunk，同时 volume 的 fan-out 请求会排队，因此当前设备算子是
-端到端性能瓶颈。
+P2P 单 chunk kernel 中位时间约 67 ms。filer 对 chunk 并发扇出，而 agent
+顺序处理请求，因此 dispatch 求和随 chunk 数线性增长；端到端时延仍明显低于
+Host 的完整下载与单进程 C++ 全图库扫描。
 
-## 10. 返回数据量
+## 11. 返回数据量
 
-Host 路径每次向客户端传输完整输入；CPU Script 和 P2P 只返回一个约 20 B 的
-十进制结果。16 MiB 输入的输入/输出比超过 8×10^5，256 MiB 时
-超过 1.3×10^7。
+Host 每次向客户端传输 16–256 MiB 的完整图库。CPU Script 和 P2P 仅返回
+约 49–55 B 的 Top-5 索引/距离文本。
 
-![外部传输量](figures/m1_transfer_volume.svg)
+| 图库 | Host 外部字节 | Top-K 返回字节 | 输入/输出比 |
+| ---: | ---: | ---: | ---: |
+| 16 MiB | 16,777,216 | 约 50 B | 约 3.36×10^5 |
+| 64 MiB | 67,108,864 | 约 50 B | 约 1.34×10^6 |
+| 176 MiB | 184,549,376 | 约 53 B | 约 3.48×10^6 |
+| 256 MiB | 268,435,456 | 约 54 B | 约 4.97×10^6 |
 
-## 11. 讨论
+![图像检索外部传输量](figures/m1_transfer_volume.svg)
 
-### 11.1 对 Motivation 的支持
+## 12. 讨论
 
-Host 路径的数据给出了明确分解证据：计算本身只占 8%–13%，其余主要是输入
-下载。文件越大，固定计算成本占比越低，传输成本越突出。这支持将计算靠近数据
-放置，并以小结果替代完整输入回传。
+### 12.1 Motivation 证据
 
-### 11.2 CPU Script 加速的来源
+Host 路径在 256 MiB 图库上需要 4.08 s，其中 2.30 s 用于下载完整输入，
+1.78 s 用于主机 C++ 图像检索。只回传 Top-K 的 P2P 路径将端到端时延降至
+2.98 s。真实图像检索同时包含较高计算成本，因此下载并非唯一成分，但仍是
+Host 路径最大的单项成本。
 
-CPU Script 路径同时具备两个优势：客户端不再接收完整输入；filer 可把多个
-chunk 并行分派到 32 核节点的本地 CPU helper。它在 256 MiB 达到约
-1266 MiB/s 的有效吞吐。该结果证明体系结构方向有效，但它仍消耗数据节点
-CPU，并且包含临时文件路径，因而不能替代硬件 CSD 的长期目标。
+### 12.2 CPU 与 P2P 的不同扩展性
 
-### 11.3 P2P 的反向结果
+CPU Script 在 64 MiB 后明显快于 P2P。原因是 filer 并发分派多个 chunk，而
+32 核数据节点可并行执行多个 C++ helper；P2P 当前由单 agent 顺序处理所有
+chunk，单次 kernel 又需要扫描整个 16 MiB 窗口。故 CPU 路径在 64 MiB 以上
+获得 4.06×–7.56× 加速。
 
-P2P 路径成功消除了客户端输入流量，真实实现了全 chunk `O_DIRECT` 和直接映射
-设备缓冲区，但串行 FPGA 内核使吞吐稳定在约 22 MiB/s。这个反向结果同样重要：
-近存系统不能只优化“数据到哪里”，还必须优化“设备如何并行计算”。后续版本
-应从以下方向改进：
+P2P 仍然稳定胜过 Host：它消除了客户端完整图库下载，并将计算放入 FPGA。
+这说明真实图像 Top-K 算子已具备应用价值。但要进一步接近 Server CPU 的
+多核并行吞吐，后续应实现多 agent/多请求并发、内核流水化和更大片上并行度。
 
-- 将单一串行累加器改为多通道、分块并行归约；
-- 流水化 AXI 读取与累加；
-- 让 agent 并发处理多个 chunk，或使单请求直接消费完整多 chunk 任务；
-- 在不增加主机拷贝的前提下提升 FPGA 有效工作集与吞吐。
+### 12.3 与旧版求和 M1 的区别
 
-因此 M1 不应被总结为“当前 P2P 已全面胜过 Host/CPU”，而应总结为：
-**输入搬运成本已得到定量证明，CPU 下沉验证了消除回传的架构收益，P2P 暴露了
-下一阶段必须解决的内核效率瓶颈。**
+旧版求和算子计算极轻，P2P 的串行内核成为主导瓶颈；新版真实图像 Top-K
+在设备内完成描述子、距离和 Top-K，计算密度更高且与硬件结构更匹配，因此
+P2P 在所有四档规模上均优于 Host。M1 的最终 Motivation 证据应以本图像检索
+结果为准，不再引用求和结果。
 
-## 12. 有效性与限制
+## 13. 有效性与限制
 
-1. 数据集为确定性伪随机二进制流，代表不可压缩负载；文本或高度可压缩数据的
-   绝对时延会不同。
-2. 所有路径预热一次，测量反映热接口、热元数据和稳定网络下的服务时延。
-3. CPU 和带宽未限制，因此本文不将 M1 数据解释为资源争抢结论。
-4. Host 与 CPU Script 共用 tan10 数据集群；P2P 使用 tan11 单节点集群。两套
-   环境硬件同级，但不是同一套多副本分布式集群。
-5. v2 xclbin 完成布局布线并成功运行，但静态时序报告显示
-   `WNS=-0.061 ns`、`TNS=-3.418 ns`、129 个失败端点；保持时间满足
-   `WHS=+0.006 ns`。正式实验 60/60 正确，但时序违例仍需在论文中如实列为
-   当前硬件原型的限制。
-6. `dispatch`、设备读和 kernel 响应头是并发 chunk 的求和值，不是互斥墙钟
-   阶段，不能直接相加得到端到端时延。
-
-## 13. 实验过程中的排除项
-
-正式结果生成前排除了三组无效配置，均未写入最终 `raw.csv`：
-
-- 可压缩模式数据使部分 chunk 被 SeaweedFS 压缩，64 MiB P2P 仅 1/4 chunk
-  进入 CSD；
-- 原 Perl uint64 脚本在超过有符号 64 位范围时饱和，替换为精确 C++ helper；
-- 客户端 `/tmp` 峰值空间不足造成 256 MiB 写入失败，改为 workspace 临时目录
-  并逐档清理。
-
-这些修正保证最终数据反映同一算子、同一输入且 P2P 没有隐式脚本回退。
+1. 本实验使用一个固定留出查询，重复 5 次；多查询精度和 Top-K 参数敏感性
+   属于 E8 的扩展实验。
+2. 256 MiB 图库记录数超过 59,999 张不同图像池，固定循环复用真实图像；
+   其余三档不含重复。
+3. 所有路径预热一次，结果代表热接口和稳定服务状态，不包含冷启动。
+4. tan10 与 tan11 使用同级硬件，但分别运行独立单节点 SeaweedFS 集群；
+   本实验比较执行路径，不比较分布式副本调度。
+5. 近存阶段响应头包含并发 chunk 的求和值，不能直接相加得到端到端时延。
+6. P2P 的“P2P”表示 XRT 映射设备缓冲区直读；数据仍物理经过主机 PCIe。
 
 ## 14. 可复现产物
 
@@ -258,14 +262,14 @@ P2P 路径成功消除了客户端输入流量，真实实现了全 chunk `O_DIR
 | 原始测量 | [raw.csv](raw.csv) |
 | 汇总统计 | [summary.csv](summary.csv) |
 | 冻结参数 | [parameters.env](parameters.env) |
-| 参考结果 | [reference-result.txt](reference-result.txt) |
+| 参考 Top-K | [reference-result.txt](reference-result.txt) |
+| 数据清单 | [dataset-manifest.json](dataset-manifest.json) |
 | 运行归档 | [run.log](run.log) |
 | 端到端图 | [m1_end_to_end_latency.svg](figures/m1_end_to_end_latency.svg) |
 | Host 阶段图 | [m1_host_stage_breakdown.svg](figures/m1_host_stage_breakdown.svg) |
 | 近存阶段图 | [m1_near_storage_stage_metrics.svg](figures/m1_near_storage_stage_metrics.svg) |
 | 传输量图 | [m1_transfer_volume.svg](figures/m1_transfer_volume.svg) |
 
-生成与分析命令分别由
+实验驱动和参考生成器分别为
 `csd-experiments/scripts/run_m1.py` 和
-`csd-experiments/scripts/analyze_m1.py` 提供。所有数据、参考值和 P2P 直读
-验收均可在同一 commit 下重建。
+`csd-experiments/tools/gen_cifar_m1.py`。

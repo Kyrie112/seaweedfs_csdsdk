@@ -1,34 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
 <rect width="100%" height="100%" fill="white"/>
-<text x="600.0" y="34" text-anchor="middle" font-size="24" font-family="sans-serif">M1 end-to-end latency</text>
+<text x="600.0" y="34" text-anchor="middle" font-size="24" font-family="sans-serif">M1 CIFAR-10 image retrieval end-to-end latency</text>
 <text x="22" y="340.0" text-anchor="middle" font-size="16" font-family="sans-serif" transform="rotate(-90 22 340.0)">Seconds</text>
 <line x1="95" y1="530.0" x2="1165" y2="530.0" stroke="#dddddd" stroke-width="1"/>
 <text x="83" y="535.0" text-anchor="end" font-size="13" font-family="sans-serif">0</text>
 <line x1="95" y1="438.0" x2="1165" y2="438.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="443.0" text-anchor="end" font-size="13" font-family="sans-serif">4.6</text>
+<text x="83" y="443.0" text-anchor="end" font-size="13" font-family="sans-serif">1.7</text>
 <line x1="95" y1="346.0" x2="1165" y2="346.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="351.0" text-anchor="end" font-size="13" font-family="sans-serif">9.2</text>
+<text x="83" y="351.0" text-anchor="end" font-size="13" font-family="sans-serif">3.4</text>
 <line x1="95" y1="254.0" x2="1165" y2="254.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="259.0" text-anchor="end" font-size="13" font-family="sans-serif">14</text>
+<text x="83" y="259.0" text-anchor="end" font-size="13" font-family="sans-serif">5.1</text>
 <line x1="95" y1="162.0" x2="1165" y2="162.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="167.0" text-anchor="end" font-size="13" font-family="sans-serif">18</text>
+<text x="83" y="167.0" text-anchor="end" font-size="13" font-family="sans-serif">6.7</text>
 <line x1="95" y1="70.0" x2="1165" y2="70.0" stroke="#dddddd" stroke-width="1"/>
-<text x="83" y="75.0" text-anchor="end" font-size="13" font-family="sans-serif">23</text>
-<rect x="156.8" y="526.4" width="48.0" height="3.6" fill="#4c78a8"><title>Host C++ Host C++: 0.18</title></rect>
-<rect x="204.8" y="528.4" width="48.0" height="1.6" fill="#4c78a8"><title>CPU Script CPU Script: 0.08</title></rect>
-<rect x="252.8" y="515.5" width="48.0" height="14.5" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 0.72</title></rect>
+<text x="83" y="75.0" text-anchor="end" font-size="13" font-family="sans-serif">8.4</text>
+<rect x="156.8" y="515.9" width="48.0" height="14.1" fill="#4c78a8"><title>Host C++ Host C++: 0.26</title></rect>
+<rect x="204.8" y="516.4" width="48.0" height="13.6" fill="#4c78a8"><title>CPU Script CPU Script: 0.25</title></rect>
+<rect x="252.8" y="519.3" width="48.0" height="10.7" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 0.20</title></rect>
 <text x="228.8" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">16 MiB</text>
-<rect x="424.2" y="517.0" width="48.0" height="13.0" fill="#4c78a8"><title>Host C++ Host C++: 0.65</title></rect>
-<rect x="472.2" y="528.1" width="48.0" height="1.9" fill="#4c78a8"><title>CPU Script CPU Script: 0.10</title></rect>
-<rect x="520.2" y="471.8" width="48.0" height="58.2" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 2.90</title></rect>
+<rect x="424.2" y="472.0" width="48.0" height="58.0" fill="#4c78a8"><title>Host C++ Host C++: 1.06</title></rect>
+<rect x="472.2" y="515.7" width="48.0" height="14.3" fill="#4c78a8"><title>CPU Script CPU Script: 0.26</title></rect>
+<rect x="520.2" y="489.5" width="48.0" height="40.5" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 0.74</title></rect>
 <text x="496.2" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">64 MiB</text>
-<rect x="691.8" y="495.2" width="48.0" height="34.8" fill="#4c78a8"><title>Host C++ Host C++: 1.73</title></rect>
-<rect x="739.8" y="526.4" width="48.0" height="3.6" fill="#4c78a8"><title>CPU Script CPU Script: 0.18</title></rect>
-<rect x="787.8" y="372.3" width="48.0" height="157.7" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 7.86</title></rect>
+<rect x="691.8" y="364.6" width="48.0" height="165.4" fill="#4c78a8"><title>Host C++ Host C++: 3.03</title></rect>
+<rect x="739.8" y="501.7" width="48.0" height="28.3" fill="#4c78a8"><title>CPU Script CPU Script: 0.52</title></rect>
+<rect x="787.8" y="411.2" width="48.0" height="118.8" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 2.18</title></rect>
 <text x="763.8" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">176 MiB</text>
-<rect x="959.2" y="479.8" width="48.0" height="50.2" fill="#4c78a8"><title>Host C++ Host C++: 2.50</title></rect>
-<rect x="1007.2" y="525.9" width="48.0" height="4.1" fill="#4c78a8"><title>CPU Script CPU Script: 0.20</title></rect>
-<rect x="1055.2" y="300.3" width="48.0" height="229.7" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 11.45</title></rect>
+<rect x="959.2" y="307.5" width="48.0" height="222.5" fill="#4c78a8"><title>Host C++ Host C++: 4.08</title></rect>
+<rect x="1007.2" y="500.5" width="48.0" height="29.5" fill="#4c78a8"><title>CPU Script CPU Script: 0.54</title></rect>
+<rect x="1055.2" y="367.6" width="48.0" height="162.4" fill="#4c78a8"><title>P2P Near-Storage P2P Near-Storage: 2.98</title></rect>
 <text x="1031.2" y="558" text-anchor="middle" font-size="15" font-family="sans-serif">256 MiB</text>
 <rect x="120" y="613" width="18" height="14" fill="#4c78a8"/>
 <text x="145" y="625" font-size="14" font-family="sans-serif">Host C++</text>

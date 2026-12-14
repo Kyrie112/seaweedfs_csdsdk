@@ -1,0 +1,16 @@
+experiment_id=M1
+benchmark=cifar10_real_image_topk
+date_utc=2026-12-14T07:28:10+00:00
+driver=csd-experiments/scripts/run_m1.py
+analysis=csd-experiments/scripts/analyze_m1.py
+code_commit=fb4fc21e8b36e9f9bc409fc839db8b4dc69e53a9
+status=completed
+measurements=60
+passes=60
+failures=0
+p2p_direct_hits=1/1,4/4,11/11,16/16 for 16,64,176,256 MiB
+p2p_cache_hits=0 for every P2P request
+p2p_path=direct+fpga-real-image-topk
+result=csd-experiments/results/m1/raw.csv
+summary=csd-experiments/results/m1/summary.csv
+note=The driver writes no per-request stdout lines; raw measurements are in raw.csv.
