@@ -35,6 +35,7 @@ VOLUME_SIZE_MB=${VOLUME_SIZE_MB:-256}
 DEFAULT_REPLICATION=${DEFAULT_REPLICATION:-001}
 AGENT_CACHE_POLICY=${AGENT_CACHE_POLICY:-auto}
 COMPUTE_SCRIPT_DIR=${COMPUTE_SCRIPT_DIR:-/home/dess/compute_program}
+VOLUME_IDLE_TIMEOUT=${VOLUME_IDLE_TIMEOUT:-30}
 IMAGES=${IMAGES:-4096}
 TOPK=${TOPK:-5}
 REPS=${REPS:-5}
@@ -298,10 +299,11 @@ start_volume() {
     log "starting volume on ${NODE_NAMES[$index]} (${ip}), csd=$csd, data=$data_dir"
     ssh_run "$ip" bash -s -- \
         "$REMOTE_DIR" "$ip" "${NODE_IPS[0]}" "$MASTER_PORT" "$VOLUME_PORT" \
-        "$data_dir" "$VOLUME_MAX" "$csd" "$AGENT_PORT" "$COMPUTE_SCRIPT_DIR" <<'REMOTE'
+        "$data_dir" "$VOLUME_MAX" "$csd" "$AGENT_PORT" "$COMPUTE_SCRIPT_DIR" \
+        "$VOLUME_IDLE_TIMEOUT" <<'REMOTE'
 set -euo pipefail
 root=$1 ip=$2 master_ip=$3 master_port=$4 volume_port=$5
-data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9 compute_script_dir=${10}
+data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9 compute_script_dir=${10} idle_timeout=${11}
 cd "$root"
 args=(
     volume
@@ -312,6 +314,7 @@ args=(
     -max="$max_volumes"
     -volume.compute.enabled=true
     -volume.compute.dir="$compute_script_dir"
+    -idleTimeout="$idle_timeout"
     -volume.compute.timeout=300s
     -volume.compute.maxOutputMB=16
     -volume.compute.csd.enabled="$csd"
