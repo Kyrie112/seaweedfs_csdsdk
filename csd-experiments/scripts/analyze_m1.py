@@ -97,7 +97,7 @@ def legend(parts, x, y, entries):
         )
 
 
-def write_grouped_latency(path, sizes, labels, medians):
+def write_grouped_latency(path, sizes, labels, medians, ranges):
     width, height = 1180, 720
     left, right, top, bottom = 92, 45, 105, 130
     plot_width = width - left - right
@@ -108,7 +108,7 @@ def write_grouped_latency(path, sizes, labels, medians):
         width,
         height,
         "End-to-end latency of CIFAR-10 image retrieval",
-        "Median of five warm requests; 4096-byte records; exact Top-5",
+        "Median bars with 5th-95th percentile whiskers; five warm requests; exact Top-5",
     )
     for tick in range(1, 6):
         value = maximum * tick / 5
@@ -142,6 +142,23 @@ def write_grouped_latency(path, sizes, labels, medians):
             bar_height = plot_height * value / maximum
             x = start_x + path_index * (bar_width + gap)
             y = top + plot_height - bar_height
+            low, high = ranges[size][path_name]
+            y_low = top + plot_height - plot_height * low / maximum
+            y_high = top + plot_height - plot_height * high / maximum
+            whisker_x = x + bar_width / 2
+            parts.append(
+                f'<line x1="{whisker_x:.1f}" y1="{y_low:.1f}" '
+                f'x2="{whisker_x:.1f}" y2="{y_high:.1f}" '
+                'stroke="#222222" stroke-width="1.1"/>'
+            )
+            parts.append(
+                f'<line x1="{whisker_x-6:.1f}" y1="{y_low:.1f}" '
+                f'x2="{whisker_x+6:.1f}" y2="{y_low:.1f}" '
+                'stroke="#222222" stroke-width="1.1"/>'
+                f'<line x1="{whisker_x-6:.1f}" y1="{y_high:.1f}" '
+                f'x2="{whisker_x+6:.1f}" y2="{y_high:.1f}" '
+                'stroke="#222222" stroke-width="1.1"/>'
+            )
             parts.append(
                 f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_width:.1f}" '
                 f'height="{bar_height:.1f}" rx="4" fill="{PATH_COLOR[path_name]}">'
@@ -149,7 +166,7 @@ def write_grouped_latency(path, sizes, labels, medians):
                 f'{value:.3f} s</title></rect>'
             )
             parts.append(
-                f'<text x="{x+bar_width/2:.1f}" y="{y-8:.1f}" text-anchor="middle" '
+                f'<text x="{x+bar_width/2:.1f}" y="{y_high-8:.1f}" text-anchor="middle" '
                 f'font-size="11.5" font-family="{FONT}" fill="#374151">{value:.2f}</text>'
             )
         parts.append(
@@ -513,9 +530,19 @@ def main():
             ],
         }
 
+        latency_ranges = {
+            size: {
+                path_name: (
+                    float(selected(path_name, size)["p05_latency_ms"]) / 1000,
+                    float(selected(path_name, size)["p95_latency_ms"]) / 1000,
+                )
+                for path_name in ("host", "cpu", "p2p")
+            }
+            for size in sizes
+        }
         write_grouped_latency(
             args.figures_dir / "m1_end_to_end_latency.svg",
-            sizes, labels, medians,
+            sizes, labels, medians, latency_ranges,
         )
         write_host_stacked(
             args.figures_dir / "m1_host_stage_breakdown.svg", sizes, host,

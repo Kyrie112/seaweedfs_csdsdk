@@ -111,7 +111,7 @@ def draw_line_legend(parts, x, y, entries):
         )
 
 
-def write_line_svg(path, title, labels, series, y_label):
+def write_line_svg(path, title, labels, series, y_label, ranges):
     width, height = 1200, 700
     left, right, top, bottom = 100, 55, 105, 145
     plot_width = width - left - right
@@ -121,7 +121,7 @@ def write_line_svg(path, title, labels, series, y_label):
     ))
     parts = svg_start(
         width, height, title,
-        "Median of five repetitions under a shared client-side downlink limit",
+        "Median lines with 5th-95th percentile whiskers; five repetitions under a shared limit",
     )
     for tick in range(6):
         value = maximum * tick / 5
@@ -152,6 +152,20 @@ def write_line_svg(path, title, labels, series, y_label):
             x = left + index * x_step
             y = top + plot_height - plot_height * value / maximum
             points.append((x, y, value))
+        for index, (x, _, _) in enumerate(points):
+            low, high = ranges[name][index]
+            y_low = top + plot_height - plot_height * low / maximum
+            y_high = top + plot_height - plot_height * high / maximum
+            parts.append(
+                f'<line x1="{x:.1f}" y1="{y_low:.1f}" x2="{x:.1f}" '
+                f'y2="{y_high:.1f}" stroke="#222222" stroke-width="1.0"/>'
+            )
+            parts.append(
+                f'<line x1="{x-5:.1f}" y1="{y_low:.1f}" x2="{x+5:.1f}" '
+                f'y2="{y_low:.1f}" stroke="#222222" stroke-width="1.0"/>'
+                f'<line x1="{x-5:.1f}" y1="{y_high:.1f}" x2="{x+5:.1f}" '
+                f'y2="{y_high:.1f}" stroke="#222222" stroke-width="1.0"/>'
+            )
         parts.append(
             f'<polyline fill="none" stroke="{color}" stroke-width="3.5" '
             f'stroke-linejoin="round" points="'
@@ -410,12 +424,26 @@ def main():
             ]
             for path in ("cpu", "p2p")
         }
+        summary_by = {
+            (row["bandwidth_limit"], row["path"]): row for row in summary_rows
+        }
+        latency_ranges = {
+            PATH_LABEL[path]: [
+                (
+                    float(summary_by[(bandwidth, path)]["p05_latency_ms"]) / 1000,
+                    float(summary_by[(bandwidth, path)]["p95_latency_ms"]) / 1000,
+                )
+                for bandwidth in bandwidths
+            ]
+            for path in paths
+        }
         write_line_svg(
             args.figures_dir / "m2_latency_vs_bandwidth.svg",
             "Image-retrieval latency under client downlink limits",
             bandwidths,
             latency_series,
             "Seconds",
+            latency_ranges,
         )
         write_grouped_speedup(
             args.figures_dir / "m2_speedup_vs_bandwidth.svg",

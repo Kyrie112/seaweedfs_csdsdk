@@ -13,7 +13,7 @@
 </defs>
 
 <text x="600.0" y="38" text-anchor="middle" font-size="20" font-family="DejaVu Serif, serif" fill="#111111">Image-retrieval latency under client downlink limits</text>
-<text x="600.0" y="62" text-anchor="middle" font-size="12" font-style="italic" font-family="DejaVu Serif, serif" fill="#444444">Median of five repetitions under a shared client-side downlink limit</text>
+<text x="600.0" y="62" text-anchor="middle" font-size="12" font-style="italic" font-family="DejaVu Serif, serif" fill="#444444">Median lines with 5th-95th percentile whiskers; five repetitions under a shared limit</text>
 <line x1="100" y1="555.0" x2="1145" y2="555.0" stroke="#D8D8D8" stroke-width="1"/>
 <text x="87" y="560.0" text-anchor="end" font-size="11.5" font-family="DejaVu Serif, serif" fill="#333333">0.00</text>
 <line x1="100" y1="465.0" x2="1145" y2="465.0" stroke="#D8D8D8" stroke-width="1"/>
@@ -38,6 +38,18 @@
 <text x="936.0" y="585" text-anchor="middle" font-size="12" font-family="DejaVu Serif, serif" fill="#222222">20Mbps</text>
 <line x1="1145.0" y1="105" x2="1145.0" y2="555" stroke="#ECECEC" stroke-width="1"/>
 <text x="1145.0" y="585" text-anchor="middle" font-size="12" font-family="DejaVu Serif, serif" fill="#222222">10Mbps</text>
+<line x1="100.0" y1="546.7" x2="100.0" y2="546.6" stroke="#222222" stroke-width="1.0"/>
+<line x1="95.0" y1="546.7" x2="105.0" y2="546.7" stroke="#222222" stroke-width="1.0"/><line x1="95.0" y1="546.6" x2="105.0" y2="546.6" stroke="#222222" stroke-width="1.0"/>
+<line x1="309.0" y1="546.7" x2="309.0" y2="546.7" stroke="#222222" stroke-width="1.0"/>
+<line x1="304.0" y1="546.7" x2="314.0" y2="546.7" stroke="#222222" stroke-width="1.0"/><line x1="304.0" y1="546.7" x2="314.0" y2="546.7" stroke="#222222" stroke-width="1.0"/>
+<line x1="518.0" y1="507.2" x2="518.0" y2="507.1" stroke="#222222" stroke-width="1.0"/>
+<line x1="513.0" y1="507.2" x2="523.0" y2="507.2" stroke="#222222" stroke-width="1.0"/><line x1="513.0" y1="507.1" x2="523.0" y2="507.1" stroke="#222222" stroke-width="1.0"/>
+<line x1="727.0" y1="462.9" x2="727.0" y2="462.8" stroke="#222222" stroke-width="1.0"/>
+<line x1="722.0" y1="462.9" x2="732.0" y2="462.9" stroke="#222222" stroke-width="1.0"/><line x1="722.0" y1="462.8" x2="732.0" y2="462.8" stroke="#222222" stroke-width="1.0"/>
+<line x1="936.0" y1="329.9" x2="936.0" y2="329.6" stroke="#222222" stroke-width="1.0"/>
+<line x1="931.0" y1="329.9" x2="941.0" y2="329.9" stroke="#222222" stroke-width="1.0"/><line x1="931.0" y1="329.6" x2="941.0" y2="329.6" stroke="#222222" stroke-width="1.0"/>
+<line x1="1145.0" y1="108.4" x2="1145.0" y2="108.0" stroke="#222222" stroke-width="1.0"/>
+<line x1="1140.0" y1="108.4" x2="1150.0" y2="108.4" stroke="#222222" stroke-width="1.0"/><line x1="1140.0" y1="108.0" x2="1150.0" y2="108.0" stroke="#222222" stroke-width="1.0"/>
 <polyline fill="none" stroke="#3F6590" stroke-width="2.4" stroke-linejoin="round" points="100.0,546.7 309.0,546.7 518.0,507.2 727.0,462.8 936.0,329.9 1145.0,108.4"/>
 <circle cx="100.0" cy="546.7" r="5.5" fill="#3F6590" stroke="#FFFFFF" stroke-width="1.5"><title>Host C++, unlimited: 2.773 s</title></circle>
 <circle cx="309.0" cy="546.7" r="5.5" fill="#3F6590" stroke="#FFFFFF" stroke-width="1.5"><title>Host C++, 1000Mbps: 2.756 s</title></circle>
@@ -45,6 +57,18 @@
 <circle cx="727.0" cy="462.8" r="5.5" fill="#3F6590" stroke="#FFFFFF" stroke-width="1.5"><title>Host C++, 50Mbps: 30.719 s</title></circle>
 <circle cx="936.0" cy="329.9" r="5.5" fill="#3F6590" stroke="#FFFFFF" stroke-width="1.5"><title>Host C++, 20Mbps: 75.045 s</title></circle>
 <circle cx="1145.0" cy="108.4" r="5.5" fill="#3F6590" stroke="#FFFFFF" stroke-width="1.5"><title>Host C++, 10Mbps: 148.876 s</title></circle>
+<line x1="100.0" y1="553.5" x2="100.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="95.0" y1="553.5" x2="105.0" y2="553.5" stroke="#222222" stroke-width="1.0"/><line x1="95.0" y1="553.4" x2="105.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="309.0" y1="553.5" x2="309.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="304.0" y1="553.5" x2="314.0" y2="553.5" stroke="#222222" stroke-width="1.0"/><line x1="304.0" y1="553.4" x2="314.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="518.0" y1="553.5" x2="518.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="513.0" y1="553.5" x2="523.0" y2="553.5" stroke="#222222" stroke-width="1.0"/><line x1="513.0" y1="553.4" x2="523.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="727.0" y1="553.4" x2="727.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="722.0" y1="553.4" x2="732.0" y2="553.4" stroke="#222222" stroke-width="1.0"/><line x1="722.0" y1="553.4" x2="732.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="936.0" y1="553.4" x2="936.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="931.0" y1="553.4" x2="941.0" y2="553.4" stroke="#222222" stroke-width="1.0"/><line x1="931.0" y1="553.4" x2="941.0" y2="553.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="1145.0" y1="553.4" x2="1145.0" y2="553.3" stroke="#222222" stroke-width="1.0"/>
+<line x1="1140.0" y1="553.4" x2="1150.0" y2="553.4" stroke="#222222" stroke-width="1.0"/><line x1="1140.0" y1="553.3" x2="1150.0" y2="553.3" stroke="#222222" stroke-width="1.0"/>
 <polyline fill="none" stroke="#B57C31" stroke-width="2.4" stroke-linejoin="round" points="100.0,553.4 309.0,553.5 518.0,553.5 727.0,553.4 936.0,553.4 1145.0,553.4"/>
 <circle cx="100.0" cy="553.4" r="5.5" fill="#B57C31" stroke="#FFFFFF" stroke-width="1.5"><title>CPU Script, unlimited: 0.517 s</title></circle>
 <circle cx="309.0" cy="553.5" r="5.5" fill="#B57C31" stroke="#FFFFFF" stroke-width="1.5"><title>CPU Script, 1000Mbps: 0.515 s</title></circle>
@@ -52,6 +76,18 @@
 <circle cx="727.0" cy="553.4" r="5.5" fill="#B57C31" stroke="#FFFFFF" stroke-width="1.5"><title>CPU Script, 50Mbps: 0.525 s</title></circle>
 <circle cx="936.0" cy="553.4" r="5.5" fill="#B57C31" stroke="#FFFFFF" stroke-width="1.5"><title>CPU Script, 20Mbps: 0.524 s</title></circle>
 <circle cx="1145.0" cy="553.4" r="5.5" fill="#B57C31" stroke="#FFFFFF" stroke-width="1.5"><title>CPU Script, 10Mbps: 0.524 s</title></circle>
+<line x1="100.0" y1="547.4" x2="100.0" y2="546.9" stroke="#222222" stroke-width="1.0"/>
+<line x1="95.0" y1="547.4" x2="105.0" y2="547.4" stroke="#222222" stroke-width="1.0"/><line x1="95.0" y1="546.9" x2="105.0" y2="546.9" stroke="#222222" stroke-width="1.0"/>
+<line x1="309.0" y1="547.2" x2="309.0" y2="545.9" stroke="#222222" stroke-width="1.0"/>
+<line x1="304.0" y1="547.2" x2="314.0" y2="547.2" stroke="#222222" stroke-width="1.0"/><line x1="304.0" y1="545.9" x2="314.0" y2="545.9" stroke="#222222" stroke-width="1.0"/>
+<line x1="518.0" y1="547.4" x2="518.0" y2="546.6" stroke="#222222" stroke-width="1.0"/>
+<line x1="513.0" y1="547.4" x2="523.0" y2="547.4" stroke="#222222" stroke-width="1.0"/><line x1="513.0" y1="546.6" x2="523.0" y2="546.6" stroke="#222222" stroke-width="1.0"/>
+<line x1="727.0" y1="547.4" x2="727.0" y2="546.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="722.0" y1="547.4" x2="732.0" y2="547.4" stroke="#222222" stroke-width="1.0"/><line x1="722.0" y1="546.4" x2="732.0" y2="546.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="936.0" y1="547.4" x2="936.0" y2="546.3" stroke="#222222" stroke-width="1.0"/>
+<line x1="931.0" y1="547.4" x2="941.0" y2="547.4" stroke="#222222" stroke-width="1.0"/><line x1="931.0" y1="546.3" x2="941.0" y2="546.3" stroke="#222222" stroke-width="1.0"/>
+<line x1="1145.0" y1="547.4" x2="1145.0" y2="546.4" stroke="#222222" stroke-width="1.0"/>
+<line x1="1140.0" y1="547.4" x2="1150.0" y2="547.4" stroke="#222222" stroke-width="1.0"/><line x1="1140.0" y1="546.4" x2="1150.0" y2="546.4" stroke="#222222" stroke-width="1.0"/>
 <polyline fill="none" stroke="#4F8067" stroke-width="2.4" stroke-linejoin="round" points="100.0,547.2 309.0,546.8 518.0,547.1 727.0,546.9 936.0,547.0 1145.0,547.0"/>
 <circle cx="100.0" cy="547.2" r="5.5" fill="#4F8067" stroke="#FFFFFF" stroke-width="1.5"><title>P2P SmartSSD, unlimited: 2.599 s</title></circle>
 <circle cx="309.0" cy="546.8" r="5.5" fill="#4F8067" stroke="#FFFFFF" stroke-width="1.5"><title>P2P SmartSSD, 1000Mbps: 2.734 s</title></circle>
