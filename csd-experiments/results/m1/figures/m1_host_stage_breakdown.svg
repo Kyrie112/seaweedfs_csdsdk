@@ -1,37 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="590" viewBox="0 0 1160 590" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="620" viewBox="0 0 1040 620" role="img">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
-<text x="580.0" y="31" text-anchor="middle" font-weight="bold" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">Host path cost decomposition</text>
-<rect x="640" y="79" width="18" height="14" fill="#3F6590"/>
-<text x="666" y="92" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Download</text>
-<rect x="870" y="79" width="18" height="14" fill="#B57C31"/>
-<text x="896" y="92" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Host retrieval</text>
-<line x1="145.0" y1="122" x2="145.0" y2="402" stroke="#D8D8D8" stroke-width="1"/>
-<text x="145.0" y="106" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">0.00</text>
-<line x1="311.0" y1="122" x2="311.0" y2="402" stroke="#D8D8D8" stroke-width="1"/>
-<text x="311.0" y="106" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">1.00</text>
-<line x1="477.0" y1="122" x2="477.0" y2="402" stroke="#D8D8D8" stroke-width="1"/>
-<text x="477.0" y="106" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">2.00</text>
-<line x1="643.0" y1="122" x2="643.0" y2="402" stroke="#D8D8D8" stroke-width="1"/>
-<text x="643.0" y="106" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">3.00</text>
-<line x1="809.0" y1="122" x2="809.0" y2="402" stroke="#D8D8D8" stroke-width="1"/>
-<text x="809.0" y="106" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">4.00</text>
-<line x1="975.0" y1="122" x2="975.0" y2="402" stroke="#D8D8D8" stroke-width="1"/>
-<text x="975.0" y="106" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">5.00</text>
-<text x="131" y="146.0" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111827">16 MiB</text>
-<rect x="145" y="122" width="25.6" height="38" fill="#3F6590"><title>Download: 0.154 s</title></rect>
-<rect x="170.6" y="122" width="17.4" height="38" fill="#B57C31"><title>Host retrieval: 0.105 s</title></rect>
-<text x="198.0" y="146.0" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">0.15 + 0.11 = 0.26 s</text>
-<text x="131" y="216.0" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111827">64 MiB</text>
-<rect x="145" y="192" width="96.9" height="38" fill="#3F6590"><title>Download: 0.584 s</title></rect>
-<rect x="241.9" y="192" width="79.8" height="38" fill="#B57C31"><title>Host retrieval: 0.481 s</title></rect>
-<text x="331.6" y="216.0" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">0.58 + 0.48 = 1.06 s</text>
-<text x="131" y="286.0" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111827">176 MiB</text>
-<rect x="145" y="262" width="263.1" height="38" fill="#3F6590"><title>Download: 1.585 s</title></rect>
-<rect x="408.1" y="262" width="240.2" height="38" fill="#B57C31"><title>Host retrieval: 1.447 s</title></rect>
-<text x="658.2" y="286.0" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">1.58 + 1.45 = 3.03 s</text>
-<text x="131" y="356.0" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111827">256 MiB</text>
-<rect x="145" y="332" width="382.0" height="38" fill="#3F6590"><title>Download: 2.301 s</title></rect>
-<rect x="527.0" y="332" width="295.2" height="38" fill="#B57C31"><title>Host retrieval: 1.778 s</title></rect>
-<text x="832.2" y="356.0" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">2.30 + 1.78 = 4.08 s</text>
-<text x="560.0" y="560" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">Stage duration (s)</text>
+<text x="520.0" y="31" text-anchor="middle" font-weight="bold" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">Host image-retrieval cost breakdown</text>
+<line x1="82" y1="538.0" x2="1010" y2="538.0" stroke="#D8D8D8" stroke-width="0.9"/>
+<text x="72" y="542.0" text-anchor="end" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">0.0</text>
+<line x1="82" y1="445.4" x2="1010" y2="445.4" stroke="#D8D8D8" stroke-width="0.9"/>
+<text x="72" y="449.4" text-anchor="end" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">1.0</text>
+<line x1="82" y1="352.8" x2="1010" y2="352.8" stroke="#D8D8D8" stroke-width="0.9"/>
+<text x="72" y="356.8" text-anchor="end" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">2.0</text>
+<line x1="82" y1="260.2" x2="1010" y2="260.2" stroke="#D8D8D8" stroke-width="0.9"/>
+<text x="72" y="264.2" text-anchor="end" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">3.0</text>
+<line x1="82" y1="167.6" x2="1010" y2="167.6" stroke="#D8D8D8" stroke-width="0.9"/>
+<text x="72" y="171.6" text-anchor="end" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">4.0</text>
+<line x1="82" y1="75.0" x2="1010" y2="75.0" stroke="#D8D8D8" stroke-width="0.9"/>
+<text x="72" y="79.0" text-anchor="end" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#333333">5.0</text>
+<line x1="82" y1="538" x2="1010" y2="538" stroke="#222222" stroke-width="1.1"/>
+<text x="23" y="310.0" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 23 310.0)">Time (s)</text>
+<rect x="160.0" y="523.7" width="76" height="14.3" fill="#4477AA"><title>Download: 0.154 s</title></rect>
+<rect x="160.0" y="514.0" width="76" height="9.7" fill="#EE7733"><title>Host retrieval: 0.105 s</title></rect>
+<text x="198.0" y="507.0" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">0.26 s</text>
+<text x="198.0" y="566" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111111">16 MiB</text>
+<rect x="392.0" y="484.0" width="76" height="54.0" fill="#4477AA"><title>Download: 0.584 s</title></rect>
+<rect x="392.0" y="439.5" width="76" height="44.5" fill="#EE7733"><title>Host retrieval: 0.481 s</title></rect>
+<text x="430.0" y="432.5" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">1.06 s</text>
+<text x="430.0" y="566" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111111">64 MiB</text>
+<rect x="624.0" y="391.3" width="76" height="146.7" fill="#4477AA"><title>Download: 1.585 s</title></rect>
+<rect x="624.0" y="257.3" width="76" height="134.0" fill="#EE7733"><title>Host retrieval: 1.447 s</title></rect>
+<text x="662.0" y="250.3" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">3.03 s</text>
+<text x="662.0" y="566" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111111">176 MiB</text>
+<rect x="856.0" y="324.9" width="76" height="213.1" fill="#4477AA"><title>Download: 2.301 s</title></rect>
+<rect x="856.0" y="160.2" width="76" height="164.7" fill="#EE7733"><title>Host retrieval: 1.778 s</title></rect>
+<text x="894.0" y="153.2" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">4.08 s</text>
+<text x="894.0" y="566" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#111111">256 MiB</text>
+<rect x="690" y="37" width="15" height="12" fill="#4477AA"/>
+<text x="711" y="48" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Download</text>
+<rect x="875" y="37" width="15" height="12" fill="#EE7733"/>
+<text x="896" y="48" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Host retrieval</text>
 </svg>

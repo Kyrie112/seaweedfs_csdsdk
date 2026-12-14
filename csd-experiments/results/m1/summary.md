@@ -196,7 +196,6 @@ Host 的下载与 C++ 检索阶段可严格相加。近存响应头中的 dispat
 
 ![Host 图像检索阶段分解](figures/m1_host_stage_breakdown.svg)
 
-![近存图像检索阶段指标](figures/m1_near_storage_stage_metrics.svg)
 
 P2P 单 chunk kernel 中位时间约 67 ms。filer 对 chunk 并发扇出，而 agent
 顺序处理请求，因此 dispatch 求和随 chunk 数线性增长；端到端时延仍明显低于
@@ -267,7 +266,6 @@ P2P 在所有四档规模上均优于 Host。M1 的最终 Motivation 证据应�
 | 运行归档 | [run.log](run.log) |
 | 端到端图 | [m1_end_to_end_latency.svg](figures/m1_end_to_end_latency.svg) |
 | Host 阶段图 | [m1_host_stage_breakdown.svg](figures/m1_host_stage_breakdown.svg) |
-| 近存阶段图 | [m1_near_storage_stage_metrics.svg](figures/m1_near_storage_stage_metrics.svg) |
 | 传输量图 | [m1_transfer_volume.svg](figures/m1_transfer_volume.svg) |
 
 实验驱动和参考生成器分别为

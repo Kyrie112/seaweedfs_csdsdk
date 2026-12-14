@@ -113,8 +113,6 @@ unlimited 档不添加限速参数。Host 实测带宽由完整下载字节数�
 
 ## 7. 实测带宽
 
-![实测下行带宽](figures/m2_measured_bandwidth.svg)
-
 Host 实测带宽与 100/50/20/10 Mbps 配置几乎完全一致，说明客户端限速准确。
 unlimited 与 1000 Mbps 档均约 937 Mbps，说明实验环境的物理链路上限约为
 1 Gbps。
@@ -225,4 +223,3 @@ volume -idleTimeout=0
 | 运行日志 | [run.log](run.log) |
 | 带宽—时延 | [m2_latency_vs_bandwidth.svg](figures/m2_latency_vs_bandwidth.svg) |
 | 带宽—加速比 | [m2_speedup_vs_bandwidth.svg](figures/m2_speedup_vs_bandwidth.svg) |
-| 实测带宽 | [m2_measured_bandwidth.svg](figures/m2_measured_bandwidth.svg) |
