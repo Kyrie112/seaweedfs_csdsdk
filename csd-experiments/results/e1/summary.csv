@@ -1,0 +1,12 @@
+scope,operator,interface,tests,passes,failures,pass_rate_percent,csd_direct_cases,cpu_fallback_cases,error_path_cases
+error,rawsum64,file,7,7,0,100.000,0,0,7
+error,rawsum64,unified,3,3,0,100.000,0,0,3
+error,real_image_topk,file,1,1,0,100.000,0,0,1
+valid,rawsum64,block,16,16,0,100.000,8,8,0
+valid,rawsum64,file,16,16,0,100.000,8,8,0
+valid,rawsum64,object,32,32,0,100.000,16,16,0
+valid,rawsum64,unified,32,32,0,100.000,16,16,0
+valid,real_image_topk,block,16,16,0,100.000,8,8,0
+valid,real_image_topk,file,16,16,0,100.000,8,8,0
+valid,real_image_topk,object,32,32,0,100.000,16,16,0
+valid,real_image_topk,unified,32,32,0,100.000,16,16,0

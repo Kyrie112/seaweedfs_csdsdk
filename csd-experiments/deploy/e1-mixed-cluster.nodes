@@ -1,0 +1,7 @@
+# name        ip                csd_mode  volume_data_dir
+# E1 requires strict chunk boundaries and isolated cluster state. tan11 is the
+# only CSD-capable volume for this matrix; tan09 and tan10 remain storage-only
+# so every compute request must exercise the configured CSD or CPU fallback.
+tan09         192.168.0.9       false     /home/dess/seaweed-e1/data
+tan10         192.168.0.10      false     /home/dess/seaweed-e1/data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e1-data

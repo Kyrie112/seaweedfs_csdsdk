@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/seaweedfs/seaweedfs/weed/glog"
 	"github.com/seaweedfs/seaweedfs/weed/s3api/s3_constants"
@@ -48,6 +49,22 @@ func (s3a *S3ApiServer) handleObjectCompute(w http.ResponseWriter, r *http.Reque
 	return true
 }
 
+// computeForwardQuery preserves operator parameters when the S3 adapter
+// translates ?x-compute=<op> or X-SeaweedFS-Compute into a filer request.
+// S3 signing controls are intentionally not forwarded to the storage engine.
+func computeForwardQuery(input url.Values, operation string) url.Values {
+	query := make(url.Values, len(input)+1)
+	for name, values := range input {
+		lower := strings.ToLower(name)
+		if lower == s3ComputeQuery || strings.HasPrefix(lower, "x-amz-") {
+			continue
+		}
+		query[name] = append([]string(nil), values...)
+	}
+	query.Set("compute", operation)
+	return query
+}
+
 // forwardComputeToFiler issues the actual compute request against the filer.
 // Keeping this as an HTTP forward makes the S3 gateway independent of filer
 // process internals and reuses the same filer->volume engine for every storage
@@ -70,9 +87,7 @@ func (s3a *S3ApiServer) forwardComputeToFiler(w http.ResponseWriter, r *http.Req
 		Host:   filerAddr,
 		Path:   filerPath,
 	}
-	q := u.Query()
-	q.Set("compute", operation)
-	u.RawQuery = q.Encode()
+	u.RawQuery = computeForwardQuery(r.URL.Query(), operation).Encode()
 
 	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, u.String(), nil)
 	if err != nil {

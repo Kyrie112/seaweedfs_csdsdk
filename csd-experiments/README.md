@@ -80,6 +80,7 @@ csd-experiments/
 
 - `cifar10_image_search_experiment.py`:CIFAR-10 自然图片 top-k 实验
 - `run_m4.py` / `analyze_m4.py`:M4 多查询应用实验与绘图
+- `run_e1.py` / `run_e1.sh` / `analyze_e1.py`:E1 功能正确性矩阵与报告
 - `download_cifar10_parquet.sh`:下载并校验 CIFAR-10 测试集分片
 - `run_experiments.sh` / `run_server_experiments.sh`:主实验驱动
 - `run_server_cpu_quota.sh` / `run_server_table2.sh`:CPU/带宽限定实验
@@ -95,6 +96,7 @@ csd-experiments/
 - [M2 网络带宽敏感性正式实验](results/m2/README.md):176 MiB 图库、6 档客户端下行带宽、3 路径各 5 次，共 90/90 通过
 - [M3 存储节点 CPU 竞争敏感性正式实验](results/m3/README.md):176 MiB 图库、4 档 CPU 配置、3 路径各 5 次，共 60/60 通过
 - [M4 真实图片应用动机](results/m4/README.md):5,000 张图库、20 个查询、3 条路径各 3 次，共 183/183 通过
+- [E1 功能正确性与语义等价性](results/e1/README.md):4 类接口、2 类算子、1/4/16/22 chunk、压缩/对齐与异常路径，共 203/203 通过
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢
