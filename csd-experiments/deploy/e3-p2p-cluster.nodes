@@ -1,0 +1,2 @@
+# E3 SmartSSD cluster: single CSD-capable node on tan11.
+tan11 192.168.0.11 true /mnt/smartssd/seaweed-m1-p2p-data/e3-data

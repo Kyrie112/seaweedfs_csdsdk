@@ -100,3 +100,28 @@ func TestProxySemaphore_PerHostIsolation(t *testing.T) {
 		releaseProxySemaphore(hostA)
 	}
 }
+
+func TestSummarizeComputeTimingCompositeCSDPaths(t *testing.T) {
+	summary := summarizeComputeTiming([]chunkComputeTiming{
+		{
+			Direct:       false,
+			Path:         "cache+fpga-real-image-topk",
+			DeviceReadMs: 10,
+			KernelMs:     20,
+			PayloadBytes: 4096,
+		},
+		{
+			Direct:       true,
+			Path:         "direct+fpga-real-image-topk",
+			DeviceReadMs: 30,
+			KernelMs:     40,
+			PayloadBytes: 4096,
+		},
+	})
+	if summary.Chunks != 2 || summary.DirectHits != 1 || summary.CacheHits != 1 {
+		t.Fatalf("unexpected timing summary: %+v", summary)
+	}
+	if summary.DeviceReadMs != 40 || summary.KernelMs != 60 || summary.PayloadBytes != 8192 {
+		t.Fatalf("unexpected aggregated stages: %+v", summary)
+	}
+}

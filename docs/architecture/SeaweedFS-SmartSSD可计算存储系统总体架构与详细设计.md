@@ -570,6 +570,15 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 
 因此，最优数据通路并非只由冷/热缓存决定，而由缓存状态、内存放置、请求规模以及缓冲生命周期共同决定。E2 为后续持久缓冲与设备侧直通 DMA 的实现提供了明确的量化依据。
 
+E3 进一步在客户端主机侧联合施加 CPU 与下行带宽压力，比较 Host C++、CPU Script、P2P direct 和 P2P auto：
+
+- 客户端下行从 unlimited 降至 10 Mbps 时，16 MiB Host 时延增长 **52.22×**；CPU Script、P2P direct、auto 分别只变化 **1.02×、1.07×、1.09×**，说明只回传 Top-K 可以将完整输入回传从关键路径中移除；
+- 单线程 Host helper 对 `2 Core`/`1 Core` 亲和性不敏感，但在 `1 Core+Burn` 下从 259 ms 增至 1637 ms；同档 CPU Script/P2P/auto 为 329/392/338 ms，说明实际 CPU 争抢会显著压缩主机计算能力；
+- 在 64 MiB、`1 Core+Burn × 10 Mbps` 下，Host 为 57.7 s，CPU Script/P2P direct/auto 分别为 0.36/1.20/4.54 s；
+- 无网络压力的 256 MiB 规模确认中，CPU Script 为 554 ms，Host 为 3953 ms，P2P direct 为 4460 ms；auto 因页面缓存触发 P2P 映射写入，达到 52.97 s，复现了 E2 的执行路径边界。
+
+E3 因此把近存收益拆成两个独立来源：**减少完整图库下行**与**减少主机侧计算/资源占用**。它与 M3 的存储节点 CPU 争抢实验共同构成双向证据链：既需要把计算从客户端主机移走，也需要在 Server CPU 不足时进一步把计算移入 CSD 设备。
+
 ### 7.3 调度实验
 
 调度器已完成以下验证:

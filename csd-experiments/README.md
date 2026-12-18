@@ -82,6 +82,7 @@ csd-experiments/
 - `run_m4.py` / `analyze_m4.py`:M4 多查询应用实验与绘图
 - `run_e1.py` / `run_e1.sh` / `analyze_e1.py`:E1 功能正确性矩阵与报告
 - `prepare_e2_dataset.py` / `run_e2.sh` / `run_e2.py` / `analyze_e2.py`:E2 数据通路微基准、缓存控制、跨规模分析与报告
+- `run_e3.sh` / `run_e3.py` / `analyze_e3.py`:E3 客户端 CPU×带宽压力、双集群控制、分层矩阵与报告
 - `download_cifar10_parquet.sh`:下载并校验 CIFAR-10 测试集分片
 - `run_experiments.sh` / `run_server_experiments.sh`:主实验驱动
 - `run_server_cpu_quota.sh` / `run_server_table2.sh`:CPU/带宽限定实验
@@ -99,6 +100,7 @@ csd-experiments/
 - [M4 真实图片应用动机](results/m4/README.md):5,000 张图库、20 个查询、3 条路径各 3 次，共 183/183 通过
 - [E1 功能正确性与语义等价性](results/e1/README.md):4 类接口、2 类算子、1/4/16/22 chunk、压缩/对齐与异常路径，共 203/203 通过
 - [E2 数据通路微基准](results/e2/README.md):真实图像 Top-K、P2P/XRT、cold/warm、4–256 MiB、aligned/needle，共 576/576 通过
+- [E3 主机计算与近存计算对比](results/e3/README.md):Host/CPU/P2P/auto、4 CPU×5 带宽、16–256 MiB 规模与最坏组合，共 500/500 通过
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢

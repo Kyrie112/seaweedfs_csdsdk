@@ -289,7 +289,7 @@ func summarizeComputeTiming(timings []chunkComputeTiming) computeTimingSummary {
 		if timing.Direct {
 			summary.DirectHits++
 		}
-		if timing.Path == "cache" {
+		if strings.HasPrefix(timing.Path, "cache") {
 			summary.CacheHits++
 		}
 		summary.DispatchMs += timing.DispatchMs
