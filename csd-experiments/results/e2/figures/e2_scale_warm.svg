@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="450.0" y="31" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">Warm aligned latency across payload sizes</text>
+<line x1="82" y1="484.0" x2="870" y2="484.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="72" y="488.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">10</text>
+<line x1="82" y1="382.5" x2="870" y2="382.5" stroke="#D8D8D8" stroke-width="0.8"/><text x="72" y="386.5" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">100</text>
+<line x1="82" y1="281.0" x2="870" y2="281.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="72" y="285.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">1000</text>
+<line x1="82" y1="179.5" x2="870" y2="179.5" stroke="#D8D8D8" stroke-width="0.8"/><text x="72" y="183.5" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">10000</text>
+<line x1="82" y1="78.0" x2="870" y2="78.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="72" y="82.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">100000</text>
+<line x1="82" y1="484" x2="870" y2="484" stroke="#222222" stroke-width="1.1"/><text x="22" y="281.0" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 22 281.0)">Median end-to-end latency (ms, log scale)</text>
+<line x1="82.0" y1="484" x2="82.0" y2="490" stroke="#222222" stroke-width="1"/><text x="82.0" y="509" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#111111">4 MiB</text>
+<line x1="344.7" y1="484" x2="344.7" y2="490" stroke="#222222" stroke-width="1"/><text x="344.7" y="509" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#111111">16 MiB</text>
+<line x1="607.3" y1="484" x2="607.3" y2="490" stroke="#222222" stroke-width="1"/><text x="607.3" y="509" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#111111">64 MiB</text>
+<line x1="870.0" y1="484" x2="870.0" y2="490" stroke="#222222" stroke-width="1"/><text x="870.0" y="509" text-anchor="middle" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#111111">256 MiB</text>
+<text x="476.0" y="542" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Payload size (log2 spacing)</text>
+<line x1="520" y1="52" x2="542" y2="52" stroke="#4477AA" stroke-width="2.2"/><circle cx="531" cy="52" r="3.2" fill="#4477AA"/><text x="548" y="56" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">P2P buffered</text>
+<line x1="636" y1="52" x2="658" y2="52" stroke="#EE7733" stroke-width="2.2"/><circle cx="647" cy="52" r="3.2" fill="#EE7733"/><text x="664" y="56" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">XRT host buffer</text>
+<line x1="752" y1="52" x2="774" y2="52" stroke="#228833" stroke-width="2.2"/><circle cx="763" cy="52" r="3.2" fill="#228833"/><text x="780" y="56" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">P2P direct</text>
+<polyline points="82.0,281.5 344.7,226.9 607.3,167.9 870.0,107.8" fill="none" stroke="#4477AA" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="82.0" cy="281.5" r="3.5" fill="#4477AA"><title>P2P buffered 4 MiB: 987.9 ms</title></circle>
+<circle cx="344.7" cy="226.9" r="3.5" fill="#4477AA"><title>P2P buffered 16 MiB: 3415.7 ms</title></circle>
+<circle cx="607.3" cy="167.9" r="3.5" fill="#4477AA"><title>P2P buffered 64 MiB: 13017.9 ms</title></circle>
+<circle cx="870.0" cy="107.8" r="3.5" fill="#4477AA"><title>P2P buffered 256 MiB: 50826.4 ms</title></circle>
+<polyline points="82.0,430.4 344.7,375.0 607.3,305.1 870.0,245.2" fill="none" stroke="#EE7733" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="82.0" cy="430.4" r="3.5" fill="#EE7733"><title>XRT host buffer 4 MiB: 33.7 ms</title></circle>
+<circle cx="344.7" cy="375.0" r="3.5" fill="#EE7733"><title>XRT host buffer 16 MiB: 118.7 ms</title></circle>
+<circle cx="607.3" cy="305.1" r="3.5" fill="#EE7733"><title>XRT host buffer 64 MiB: 579.0 ms</title></circle>
+<circle cx="870.0" cy="245.2" r="3.5" fill="#EE7733"><title>XRT host buffer 256 MiB: 2253.4 ms</title></circle>
+<polyline points="82.0,342.8 344.7,335.1 607.3,311.5 870.0,264.4" fill="none" stroke="#228833" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="82.0" cy="342.8" r="3.5" fill="#228833"><title>P2P direct 4 MiB: 246.0 ms</title></circle>
+<circle cx="344.7" cy="335.1" r="3.5" fill="#228833"><title>P2P direct 16 MiB: 292.8 ms</title></circle>
+<circle cx="607.3" cy="311.5" r="3.5" fill="#228833"><title>P2P direct 64 MiB: 501.2 ms</title></circle>
+<circle cx="870.0" cy="264.4" r="3.5" fill="#228833"><title>P2P direct 256 MiB: 1456.8 ms</title></circle>
+</svg>

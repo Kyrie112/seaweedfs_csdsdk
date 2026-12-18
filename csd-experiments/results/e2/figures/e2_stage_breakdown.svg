@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="610" viewBox="0 0 1060 610" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="530.0" y="31" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">64 MiB aligned payload: stage share by cache state</text>
+<rect x="86" y="48" width="13" height="13" fill="#4477AA"/><text x="105" y="59" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Input read</text>
+<rect x="214" y="48" width="13" height="13" fill="#EE7733"/><text x="233" y="59" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Host-to-device</text>
+<rect x="342" y="48" width="13" height="13" fill="#228833"/><text x="361" y="59" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">FPGA kernel</text>
+<rect x="470" y="48" width="13" height="13" fill="#BBBBBB"/><text x="489" y="59" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Other</text>
+<text x="310.5" y="83" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#111111">Cold cache</text>
+<line x1="86.0" y1="518.0" x2="535.0" y2="518.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="76.0" y="522.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">0</text>
+<line x1="86.0" y1="434.0" x2="535.0" y2="434.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="76.0" y="438.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">20</text>
+<line x1="86.0" y1="350.0" x2="535.0" y2="350.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="76.0" y="354.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">40</text>
+<line x1="86.0" y1="266.0" x2="535.0" y2="266.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="76.0" y="270.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">60</text>
+<line x1="86.0" y1="182.0" x2="535.0" y2="182.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="76.0" y="186.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">80</text>
+<line x1="86.0" y1="98.0" x2="535.0" y2="98.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="76.0" y="102.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">100</text>
+<line x1="86.0" y1="518" x2="535.0" y2="518" stroke="#222222" stroke-width="1.1"/>
+<rect x="111.1" y="108.6" width="62.0" height="409.4" fill="#4477AA"><title>P2P buffered read: 12715.41 ms (97.5%)</title></rect>
+<rect x="111.1" y="99.9" width="62.0" height="8.7" fill="#228833"><title>P2P buffered kernel: 269.29 ms (2.1%)</title></rect>
+<rect x="111.1" y="98.0" width="62.0" height="1.9" fill="#BBBBBB"><title>P2P buffered other: 58.77 ms (0.5%)</title></rect>
+<text x="142.1" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">P2P buffered</text><text x="142.1" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">13.0 s</text>
+<rect x="223.4" y="439.8" width="62.0" height="78.2" fill="#4477AA"><title>XRT host buffer read: 111.80 ms (18.6%)</title></rect>
+<rect x="223.4" y="423.8" width="62.0" height="16.0" fill="#EE7733"><title>XRT host buffer h2d: 22.89 ms (3.8%)</title></rect>
+<rect x="223.4" y="235.7" width="62.0" height="188.2" fill="#228833"><title>XRT host buffer kernel: 269.15 ms (44.8%)</title></rect>
+<rect x="223.4" y="98.0" width="62.0" height="137.7" fill="#BBBBBB"><title>XRT host buffer other: 196.93 ms (32.8%)</title></rect>
+<text x="254.4" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">XRT host buffer</text><text x="254.4" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">600.5 ms</text>
+<rect x="335.6" y="481.2" width="62.0" height="36.8" fill="#4477AA"><title>P2P direct read: 31.01 ms (8.8%)</title></rect>
+<rect x="335.6" y="161.7" width="62.0" height="319.5" fill="#228833"><title>P2P direct kernel: 269.26 ms (76.1%)</title></rect>
+<rect x="335.6" y="98.0" width="62.0" height="63.7" fill="#BBBBBB"><title>P2P direct other: 53.70 ms (15.2%)</title></rect>
+<text x="366.6" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">P2P direct</text><text x="366.6" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">354.1 ms</text>
+<rect x="447.9" y="486.5" width="62.0" height="31.5" fill="#4477AA"><title>P2P auto read: 25.46 ms (7.5%)</title></rect>
+<rect x="447.9" y="153.6" width="62.0" height="332.9" fill="#228833"><title>P2P auto kernel: 268.67 ms (79.3%)</title></rect>
+<rect x="447.9" y="98.0" width="62.0" height="55.6" fill="#BBBBBB"><title>P2P auto other: 44.87 ms (13.2%)</title></rect>
+<text x="478.9" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">P2P auto</text><text x="478.9" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">339.0 ms</text>
+<text x="805.5" y="83" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#111111">Warm cache</text>
+<line x1="581.0" y1="518.0" x2="1030.0" y2="518.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="571.0" y="522.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">0</text>
+<line x1="581.0" y1="434.0" x2="1030.0" y2="434.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="571.0" y="438.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">20</text>
+<line x1="581.0" y1="350.0" x2="1030.0" y2="350.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="571.0" y="354.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">40</text>
+<line x1="581.0" y1="266.0" x2="1030.0" y2="266.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="571.0" y="270.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">60</text>
+<line x1="581.0" y1="182.0" x2="1030.0" y2="182.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="571.0" y="186.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">80</text>
+<line x1="581.0" y1="98.0" x2="1030.0" y2="98.0" stroke="#D8D8D8" stroke-width="0.8"/><text x="571.0" y="102.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#444444">100</text>
+<line x1="581.0" y1="518" x2="1030.0" y2="518" stroke="#222222" stroke-width="1.1"/>
+<rect x="606.1" y="108.6" width="62.0" height="409.4" fill="#4477AA"><title>P2P buffered read: 12562.89 ms (97.5%)</title></rect>
+<rect x="606.1" y="99.8" width="62.0" height="8.8" fill="#228833"><title>P2P buffered kernel: 269.21 ms (2.1%)</title></rect>
+<rect x="606.1" y="98.0" width="62.0" height="1.8" fill="#BBBBBB"><title>P2P buffered other: 56.02 ms (0.4%)</title></rect>
+<text x="637.1" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">P2P buffered</text><text x="637.1" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">12.9 s</text>
+<rect x="718.4" y="479.6" width="62.0" height="38.4" fill="#4477AA"><title>XRT host buffer read: 49.57 ms (9.1%)</title></rect>
+<rect x="718.4" y="461.9" width="62.0" height="17.7" fill="#EE7733"><title>XRT host buffer h2d: 22.87 ms (4.2%)</title></rect>
+<rect x="718.4" y="253.5" width="62.0" height="208.4" fill="#228833"><title>XRT host buffer kernel: 269.21 ms (49.6%)</title></rect>
+<rect x="718.4" y="98.0" width="62.0" height="155.5" fill="#BBBBBB"><title>XRT host buffer other: 200.90 ms (37.0%)</title></rect>
+<text x="749.4" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">XRT host buffer</text><text x="749.4" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">543.6 ms</text>
+<rect x="830.6" y="481.7" width="62.0" height="36.3" fill="#4477AA"><title>P2P direct read: 30.93 ms (8.6%)</title></rect>
+<rect x="830.6" y="165.6" width="62.0" height="316.1" fill="#228833"><title>P2P direct kernel: 269.24 ms (75.3%)</title></rect>
+<rect x="830.6" y="98.0" width="62.0" height="67.6" fill="#BBBBBB"><title>P2P direct other: 57.54 ms (16.1%)</title></rect>
+<text x="861.6" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">P2P direct</text><text x="861.6" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">357.7 ms</text>
+<rect x="942.9" y="109.4" width="62.0" height="408.6" fill="#4477AA"><title>P2P auto read: 12256.71 ms (97.3%)</title></rect>
+<rect x="942.9" y="100.4" width="62.0" height="9.0" fill="#228833"><title>P2P auto kernel: 269.22 ms (2.1%)</title></rect>
+<rect x="942.9" y="98.0" width="62.0" height="2.4" fill="#BBBBBB"><title>P2P auto other: 72.48 ms (0.6%)</title></rect>
+<text x="973.9" y="543" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#111111">P2P auto</text><text x="973.9" y="560" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#555555">12.6 s</text>
+<text x="22" y="308.0" text-anchor="middle" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 22 308.0)">Share of agent time (%)</text><text x="1030" y="592" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Normalized medians over 9 repetitions; labels show agent total time</text></svg>

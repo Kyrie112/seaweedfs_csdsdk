@@ -34,6 +34,7 @@ VOLUME_MAX=${VOLUME_MAX:-8}
 VOLUME_SIZE_MB=${VOLUME_SIZE_MB:-256}
 DEFAULT_REPLICATION=${DEFAULT_REPLICATION:-001}
 AGENT_CACHE_POLICY=${AGENT_CACHE_POLICY:-auto}
+AGENT_MEMORY_PATH=${AGENT_MEMORY_PATH:-p2p}
 COMPUTE_SCRIPT_DIR=${COMPUTE_SCRIPT_DIR:-/home/dess/compute_program}
 VOLUME_IDLE_TIMEOUT=${VOLUME_IDLE_TIMEOUT:-30}
 CPU_AFFINITY=${CPU_AFFINITY:-}
@@ -273,9 +274,10 @@ REMOTE
 start_agent() {
     local ip=$1
     ssh_run "$ip" bash -s -- \
-        "$REMOTE_DIR" "$ip" "$AGENT_PORT" "$AGENT_KIND" "$AGENT_CACHE_POLICY" <<'REMOTE'
+        "$REMOTE_DIR" "$ip" "$AGENT_PORT" "$AGENT_KIND" \
+        "$AGENT_CACHE_POLICY" "$AGENT_MEMORY_PATH" <<'REMOTE'
 set -euo pipefail
-root=$1 ip=$2 port=$3 kind=$4 cache_policy=$5
+root=$1 ip=$2 port=$3 kind=$4 cache_policy=$5 memory_path=$6
 cd "$root"
 if [ "$kind" = hardware ]; then
     source /opt/xilinx/xrt/setup.sh >/dev/null 2>&1
@@ -283,7 +285,11 @@ if [ "$kind" = hardware ]; then
     if [ -f "$root/bin/real_image_topk.xclbin" ]; then
         args+=("--topk-xclbin=$root/bin/real_image_topk.xclbin")
     fi
-    args+=("--listen=0.0.0.0:$port" "--cache-policy=$cache_policy")
+    args+=(
+        "--listen=0.0.0.0:$port"
+        "--cache-policy=$cache_policy"
+        "--memory-path=$memory_path"
+    )
     nohup setsid "${args[@]}" > logs/agent.log 2>&1 < /dev/null &
 else
     nohup setsid ./bin/csd_agent \

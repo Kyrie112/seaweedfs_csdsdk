@@ -53,7 +53,9 @@ make syntax-check  # 用 tools/cl_stub 的桩头文件对 agent 做类型检查
 ```bash
 ./build/csd_agent \
   --xclbin=<file_sum64.xclbin> \
-  --listen=127.0.0.1:18090
+  --listen=127.0.0.1:18090 \
+  --cache-policy=auto \
+  --memory-path=p2p        # p2p(默认) | xrt-host
 ```
 
 SeaweedFS volume 侧:
@@ -82,9 +84,10 @@ CIFAR-10 32x32 RGB 图片按 4096 B 固定记录存储。算子从原始 RGB 像
 ## 当前限制
 
 - 数据必须以未压缩 needle 存储(压缩 / chunk manifest 会由 SeaweedFS 自动回退 CPU);
-- 设备端只实现 `rawsum64` / `file_sum64` 同一求和内核;
-- v2 内核需要重新合成 xclbin(见下节);未重新合成的节点会自动退回 v1 语义,
-  结果依然正确,只是拿不到 needle 场景的 O_DIRECT。
+- 当前 U.2 shell 只有一个可重配置分区，`file_sum64` 与 `real_image_topk` 需切换 xclbin；
+- 当前 `p2p` 路径仍由主机发起 `pread` 写入 XRT 映射，不是 NVMe 控制器到 FPGA 的设备侧 DMA；
+- 当前请求按次创建/析构 OpenCL 与 host buffer；大请求的缓冲区生命周期成本已在 E2 中单独量化；
+- v2 求和内核需要重新合成 xclbin；v1 保持正确性，但无法对真实 needle 使用 `O_DIRECT`。
 
 ## .9(SmartSSD 实机)编译与验证记录
 
@@ -127,9 +130,10 @@ CIFAR-10 32x32 RGB 图片按 4096 B 固定记录存储。算子从原始 RGB 像
 
 ## P2P 版本(V3)
 
-`src/csd_agent.cpp` 使用 `XCL_MEM_EXT_P2P_BUFFER` 创建输入缓冲区,
-`pread` 直接写入 FPGA device memory 的映射,不再经过 host CL buffer 与
-XRT migrate;offset/size 满足 512B 对齐时启用 `O_DIRECT`。
+`src/csd_agent.cpp` 支持两种输入内存放置：
+
+- `--memory-path=p2p`：使用 `XCL_MEM_EXT_P2P_BUFFER`，`pread` 写入 FPGA device memory 的映射，不经过 host CL buffer 与显式 XRT migrate；
+- `--memory-path=xrt-host`：读取到对齐 host buffer，再通过 `enqueueMigrateMemObjects` 迁移到设备。
 
 真机验证:
 
@@ -183,28 +187,37 @@ cp _x.hw/file_sum64.link.xclbin file_sum64.xclbin
 
 ## 自适应数据通路选择(V7)
 
-冷数据下 O_DIRECT 更快(省掉「磁盘→页缓存→缓冲区」的第二次拷贝),
-但数据已在页缓存时 O_DIRECT 明显更慢——实测热场景 168ms vs 27ms。
-因此 agent 支持按请求感知缓存并选择路径:
+agent 支持按页缓存驻留状态选择路径，并增加显式内存放置对照：
 
 ```bash
 ./build/csd_agent --xclbin=file_sum64.xclbin --listen=127.0.0.1:18090 \
-  --cache-policy=auto      # auto(默认) | direct | buffered
+  --cache-policy=auto \
+  --memory-path=p2p
+# cache-policy: auto(默认) | direct | buffered
+# memory-path: p2p(默认) | xrt-host
 ```
 
-- `auto`:先用 `preadv2(RWF_NOWAIT)` 尝试读对齐窗口。**完整成功说明数据已在页缓存,
-  而且这次 syscall 本身就是数据搬运**,没有额外开销;`EAGAIN` 或短读(部分命中)
-  则丢弃结果、回退到 O_DIRECT 整窗重读。预测失败只会退化为原路径,不会让请求失败。
+- `auto`:先通过 `mincore` 检查完整对齐窗口的页驻留状态；全部驻留时读取页缓存，否则回退 `O_DIRECT`。直接对 P2P/MMIO 映射执行 `preadv2(RWF_NOWAIT)` 可能被内核拒绝，因此不再用该方式做探测。
 - `direct`:始终 O_DIRECT(修复后的原行为)。
 - `buffered`:始终走页缓存读。
 
 计数器 `cache_hits / cache_partial / cache_misses / probe_errors` 随审计日志输出,
 读路径经响应字段 `path` 透传到 SeaweedFS 的 `X-CSD-Path` / `X-Compute-Cache-Hits`。
 
-**注意(实测结论)**:O_DIRECT 读不填充页缓存,所以如果 compute 路径是文件唯一的
-读者,`auto` 会一直命中失败、退化成 `direct`。自适应的收益依赖数据也被普通读路径
-(FUSE / S3 / 副本复制)访问过。若负载是反复计算同一区间且只经过 compute 路径,
-需要额外机制(首次访问「种」缓存、或按热度周期性回退到缓冲读)并权衡缓存污染。
+实验控制接口 `POST /v1/cache-control` 支持 `evict`、`warm` 与 `inspect`：cold 使用 `fsync + posix_fadvise(POSIX_FADV_DONTNEED)`，warm 使用普通读取，随后均通过 `mincore` 检查页驻留。
+
+**E2 实测结论**:O_DIRECT 不填充页缓存，因此 auto 的收益依赖普通读路径先填充缓存；但“页缓存命中”并不必然带来端到端收益。当前 P2P 映射的 CPU 写入会使 `p2p-auto` warm 在 256 MiB 达到 50.88 s，反而远慢于 cold 的 1.45 s。auto 决策需要同时考虑目标内存放置和请求规模。正式结果见 [`../csd-experiments/results/e2/summary.md`](../csd-experiments/results/e2/summary.md)。
+
+## E2 数据通路微基准
+
+E2 使用真实 CIFAR-10 图像 Top-5 算子比较 `p2p-buffered`、`xrt-host-buffer`、`p2p-direct` 与 `p2p-auto`，覆盖 cold/warm、4/16/64/256 MiB、aligned/needle 两种布局，每配置 9 次，共 576/576 条通过。
+
+- 4 MiB warm 对齐：XRT host-buffer 33.7 ms，P2P direct 246.0 ms；
+- 64 MiB 起 P2P direct 反超：501.2 ms 对 579.0 ms；
+- 256 MiB：P2P direct 1456.8 ms，XRT host-buffer 2253.4 ms，P2P buffered 50826.4 ms；
+- 请求尾部（HTTP − agent 内部跨度）单独量化：XRT 从小请求数毫秒增长到 256 MiB 约 0.13 s，P2P 约 0.13–0.17 s。
+
+实验脚本位于 [`../csd-experiments/scripts/run_e2.sh`](../csd-experiments/scripts/run_e2.sh)，正式报告位于 [`../csd-experiments/results/e2/summary.md`](../csd-experiments/results/e2/summary.md)。
 
 ## 近存以图搜图算子(V8)
 

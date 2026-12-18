@@ -1,0 +1,137 @@
+{
+  "dataset": "CIFAR-10",
+  "datasets": [
+    {
+      "expected_result": "125:3149,425:3171,485:3253,285:3263,86:3283",
+      "layouts": {
+        "aligned": {
+          "cookie": 3791650820,
+          "file_sha256": "7fe8aa919cbe83a5be5bf709147af33a5e84eb3578bc9d58ddb313d5da3b4f9a",
+          "file_size": 4194816,
+          "layout": "aligned",
+          "needle_id": 4,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-4MiB-aligned.bin",
+          "payload_offset": 512,
+          "payload_shift": 0,
+          "read_offset": 512,
+          "read_size": 4194304
+        },
+        "needle": {
+          "cookie": 3791650820,
+          "file_sha256": "5aa55d3785f10942d90a18cfe15f2a844ea9be6cf082466c0acc10c3fa01f3e9",
+          "file_size": 4194816,
+          "layout": "needle",
+          "needle_id": 4,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-4MiB-needle.bin",
+          "payload_offset": 20,
+          "payload_shift": 20,
+          "read_offset": 0,
+          "read_size": 4194816
+        }
+      },
+      "payload_sha256": "f4e5aaeeff383524d0b261690f6b4ca38549a841e5f8b0b4815d2529fad1db07",
+      "payload_size": 4194304,
+      "size_mib": 4
+    },
+    {
+      "expected_result": "2116:2602,2153:2851,2043:2882,1883:2902,3675:2906",
+      "layouts": {
+        "aligned": {
+          "cookie": 3791650832,
+          "file_sha256": "52c3fa64273657c2c41ee098e7c82d6e1ad50ef95b05661cb83b5b016bcdfbbf",
+          "file_size": 16777728,
+          "layout": "aligned",
+          "needle_id": 16,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-16MiB-aligned.bin",
+          "payload_offset": 512,
+          "payload_shift": 0,
+          "read_offset": 512,
+          "read_size": 16777216
+        },
+        "needle": {
+          "cookie": 3791650832,
+          "file_sha256": "f42d5001e2f301403a75c7c719eb78f20ccd8b1cf641960ff65d2bcd146d9a05",
+          "file_size": 16777728,
+          "layout": "needle",
+          "needle_id": 16,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-16MiB-needle.bin",
+          "payload_offset": 20,
+          "payload_shift": 20,
+          "read_offset": 0,
+          "read_size": 16777728
+        }
+      },
+      "payload_sha256": "da6a28d18fb8f49343578b3a177402955088289911f0bf5faf8e7ecc06470f80",
+      "payload_size": 16777216,
+      "size_mib": 16
+    },
+    {
+      "expected_result": "2116:2602,8321:2607,12580:2711,4449:2819,6182:2821",
+      "layouts": {
+        "aligned": {
+          "cookie": 3791650880,
+          "file_sha256": "1ae5e29a6ef153b319344d39f93097cccf6916ee565d4c1960f9ff9cffc4b710",
+          "file_size": 67109376,
+          "layout": "aligned",
+          "needle_id": 64,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-64MiB-aligned.bin",
+          "payload_offset": 512,
+          "payload_shift": 0,
+          "read_offset": 512,
+          "read_size": 67108864
+        },
+        "needle": {
+          "cookie": 3791650880,
+          "file_sha256": "84159f64985581b90725fef3820aa67b530fa70a8a9f7464902c5ecff56fc700",
+          "file_size": 67109376,
+          "layout": "needle",
+          "needle_id": 64,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-64MiB-needle.bin",
+          "payload_offset": 20,
+          "payload_shift": 20,
+          "read_offset": 0,
+          "read_size": 67109376
+        }
+      },
+      "payload_sha256": "9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39",
+      "payload_size": 67108864,
+      "size_mib": 64
+    },
+    {
+      "expected_result": "22812:2305,22364:2411,23376:2450,33209:2467,51267:2510",
+      "layouts": {
+        "aligned": {
+          "cookie": 3791651072,
+          "file_sha256": "e927b629c6a30e160d93487207ae78a6b459af0135015d6d84f3c9c3ab8e9c9c",
+          "file_size": 268435968,
+          "layout": "aligned",
+          "needle_id": 256,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-256MiB-aligned.bin",
+          "payload_offset": 512,
+          "payload_shift": 0,
+          "read_offset": 512,
+          "read_size": 268435456
+        },
+        "needle": {
+          "cookie": 3791651072,
+          "file_sha256": "5f8a2ce009f738e2624fdf284af6d25b52209ce4ef4162ee8ca65255b7e11229",
+          "file_size": 268435968,
+          "layout": "needle",
+          "needle_id": 256,
+          "path": "/mnt/smartssd/seaweed-m1-p2p-data/e2-data/e2-256MiB-needle.bin",
+          "payload_offset": 20,
+          "payload_shift": 20,
+          "read_offset": 0,
+          "read_size": 268435968
+        }
+      },
+      "payload_sha256": "0dd17113846fcef3e42416a835d354c279c6a5c9ca53ca8dcf18e49f3242ea57",
+      "payload_size": 268435456,
+      "size_mib": 256
+    }
+  ],
+  "query_base64": "RgAAAE0AAABMAAAAjwAAAJoAAACdAAAAnwAAAKoAAACoAAAAdwAAAH0AAAB3AAAAbwAAAG8AAABYAAAAfwAAAHIAAABaAAAAbgAAAGIAAABQAAAAggAAAIAAAABeAAAAbAAAAG4AAABUAAAAVwAAAFMAAABDAAAAZAAAAGUAAABPAAAAegAAAH8AAABmAAAAcgAAAHQAAABZAAAAbAAAAG8AAABXAAAAYwAAAGQAAABRAAAAXgAAAF0AAABOAAAAEAAAAAsAAAAVAAAAEwAAAAwAAAAYAAAAEwAAABUAAAAQAAAAEwAAAAsAAAARAAAADgAAABMAAAAKAAAACgAAABkAAAAHAAAACwAAAA8AAAARAAAACgAAAAwAAAAHAAAACQAAAAYAAAAIAAAABwAAAAwAAAAIAAAACgAAAAMAAADoAQAAAAAAAAAAAAAAAAAATAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAQBAADwBQAACAAAAAAAAAAAAAAAwAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAFgDAAB0AAAAGAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAQAA",
+  "query_sha256": "445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b",
+  "record_size": 4096,
+  "topk": 5
+}

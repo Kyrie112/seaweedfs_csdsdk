@@ -23,6 +23,7 @@
 #include <netdb.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/mman.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
 #include <sys/uio.h>
@@ -59,12 +60,6 @@ namespace {
 constexpr int kKernelArgsV1 = 3;
 constexpr int kKernelArgsV2 = 5;
 
-// RWF_NOWAIT is defined in <linux/fs.h>, which this file does not include; the
-// value is part of the stable uapi.
-#ifndef RWF_NOWAIT
-#define RWF_NOWAIT 0x00000008
-#endif
-
 // Which read path the agent uses for the payload window.
 enum class CachePolicy {
   Direct,    // always O_DIRECT
@@ -72,28 +67,36 @@ enum class CachePolicy {
   Auto,      // probe the page cache, use it on a hit, else O_DIRECT
 };
 
-// Reads len bytes into buf at offset only if the range is already resident in
-// the page cache. Returns the number of bytes available without blocking, or -1
-// with errno set (EAGAIN = not cached, ENOSYS = kernel too old).
-ssize_t try_nowait_read(int fd, void* buf, size_t len, int64_t offset) {
-#if defined(SYS_preadv2)
-  struct iovec iov {};
-  iov.iov_base = buf;
-  iov.iov_len = len;
-  return static_cast<ssize_t>(::syscall(SYS_preadv2, fd, &iov, 1,
-                                        static_cast<off_t>(offset), RWF_NOWAIT));
-#else
-  (void)fd;
-  (void)buf;
-  (void)len;
-  (void)offset;
-  errno = ENOSYS;
-  return -1;
-#endif
+// Where the input payload is staged before the FPGA kernel consumes it.
+enum class MemoryPath {
+  P2P,      // read directly into an XCL_MEM_EXT_P2P_BUFFER mapping
+  XrtHost,  // read into a host buffer and migrate with XRT/OpenCL
+};
+
+const char* memory_path_name(MemoryPath path) {
+  return path == MemoryPath::P2P ? "p2p" : "xrt-host";
+}
+
+const char* cache_policy_name(CachePolicy policy) {
+  switch (policy) {
+    case CachePolicy::Direct:
+      return "direct";
+    case CachePolicy::Buffered:
+      return "buffered";
+    case CachePolicy::Auto:
+      return "auto";
+  }
+  return "unknown";
 }
 
 int64_t elapsed_ms(const std::chrono::steady_clock::time_point& start) {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now() - start)
+      .count();
+}
+
+int64_t elapsed_us(const std::chrono::steady_clock::time_point& start) {
+  return std::chrono::duration_cast<std::chrono::microseconds>(
              std::chrono::steady_clock::now() - start)
       .count();
 }
@@ -130,14 +133,214 @@ struct ComputeOutcome {
   int64_t read_size = 0;
   int64_t payload_shift = 0;
   int64_t read_bytes = 0;
+  int64_t read_us = 0;
   int64_t read_ms = 0;
   int64_t probe_ms = 0;
+  int64_t h2d_us = 0;
+  int64_t h2d_ms = 0;
+  int64_t kernel_us = 0;
   int64_t kernel_ms = 0;
+  int64_t total_us = 0;
   bool direct = false;
+  bool cache_hit = false;
   bool aligned_kernel = false;
   std::string path;
+  std::string memory_path;
   std::string snapshot;
 };
+
+struct CacheResidency {
+  int64_t offset = 0;
+  int64_t size = 0;
+  int64_t page_size = 0;
+  int64_t resident_pages = 0;
+  int64_t total_pages = 0;
+  bool resident = false;
+};
+
+struct CacheControlOutcome {
+  std::string action;
+  int64_t elapsed_us = 0;
+  CacheResidency before;
+  CacheResidency after;
+};
+
+int64_t system_page_size() {
+  const long value = ::sysconf(_SC_PAGESIZE);
+  if (value <= 0) {
+    throw std::runtime_error("cannot determine system page size");
+  }
+  return static_cast<int64_t>(value);
+}
+
+CacheResidency inspect_cache_residency(const std::string& path, int64_t offset,
+                                       int64_t size) {
+  if (offset < 0 || size < 0) {
+    throw std::runtime_error("cache residency range must be non-negative");
+  }
+  CacheResidency result;
+  result.offset = offset;
+  result.size = size;
+  result.page_size = system_page_size();
+  if (size == 0) {
+    result.resident = true;
+    return result;
+  }
+
+  const int fd = ::open(path.c_str(), O_RDONLY);
+  if (fd < 0) {
+    throw std::runtime_error("cannot open cache-control target " + path);
+  }
+  struct stat file_stat {};
+  if (::fstat(fd, &file_stat) != 0) {
+    const int saved_errno = errno;
+    ::close(fd);
+    throw std::runtime_error("cannot stat cache-control target " + path +
+                             ": " + std::strerror(saved_errno));
+  }
+  const int64_t file_size = static_cast<int64_t>(file_stat.st_size);
+  const int64_t range_end = std::min(file_size, offset + size);
+  if (range_end <= offset) {
+    ::close(fd);
+    throw std::runtime_error("cache-control range is outside " + path);
+  }
+
+  const int64_t map_offset = offset - (offset % result.page_size);
+  const int64_t requested_end = offset + size;
+  const int64_t clamp_end = std::min(file_size, requested_end);
+  const int64_t map_end =
+      ((clamp_end + result.page_size - 1) / result.page_size) *
+      result.page_size;
+  const std::size_t map_length =
+      static_cast<std::size_t>(map_end - map_offset);
+  void* mapping =
+      ::mmap(nullptr, map_length, PROT_READ, MAP_SHARED, fd, map_offset);
+  if (mapping == MAP_FAILED) {
+    const int saved_errno = errno;
+    ::close(fd);
+    throw std::runtime_error("cannot map cache-control target " + path +
+                             ": " + std::strerror(saved_errno));
+  }
+
+  result.total_pages =
+      (map_length + static_cast<std::size_t>(result.page_size) - 1) /
+      static_cast<std::size_t>(result.page_size);
+  std::vector<unsigned char> residency(
+      static_cast<std::size_t>(result.total_pages), 0);
+  if (::mincore(mapping, map_length, residency.data()) != 0) {
+    const int saved_errno = errno;
+    ::munmap(mapping, map_length);
+    ::close(fd);
+    throw std::runtime_error("mincore failed for " + path + ": " +
+                             std::strerror(saved_errno));
+  }
+  for (unsigned char status : residency) {
+    if ((status & 1U) != 0U) {
+      ++result.resident_pages;
+    }
+  }
+  result.resident = result.resident_pages == result.total_pages;
+  ::munmap(mapping, map_length);
+  ::close(fd);
+  return result;
+}
+
+void warm_file_cache(const std::string& path, int64_t offset, int64_t size) {
+  if (size <= 0) return;
+  const int fd = ::open(path.c_str(), O_RDONLY);
+  if (fd < 0) {
+    throw std::runtime_error("cannot open warm target " + path);
+  }
+  struct stat file_stat {};
+  if (::fstat(fd, &file_stat) != 0) {
+    const int saved_errno = errno;
+    ::close(fd);
+    throw std::runtime_error("cannot stat warm target " + path + ": " +
+                             std::strerror(saved_errno));
+  }
+  const int64_t available =
+      std::min<int64_t>(size, static_cast<int64_t>(file_stat.st_size) - offset);
+  if (available <= 0) {
+    ::close(fd);
+    throw std::runtime_error("warm range is outside " + path);
+  }
+
+  (void)::posix_fadvise(fd, offset, available, POSIX_FADV_WILLNEED);
+  constexpr int64_t kChunk = 1024 * 1024;
+  std::vector<unsigned char> sink(
+      static_cast<std::size_t>(std::min<int64_t>(kChunk, available)));
+  int64_t done = 0;
+  while (done < available) {
+    const std::size_t chunk = static_cast<std::size_t>(
+        std::min<int64_t>(static_cast<int64_t>(sink.size()), available - done));
+    const ssize_t got =
+        csd::read_fully_at(fd, sink.data(), chunk, offset + done);
+    if (got != static_cast<ssize_t>(chunk)) {
+      ::close(fd);
+      throw std::runtime_error("short read while warming " + path);
+    }
+    done += chunk;
+  }
+  ::close(fd);
+}
+
+void evict_file_cache(const std::string& path, int64_t offset, int64_t size) {
+  if (size <= 0) return;
+  int fd = ::open(path.c_str(), O_RDWR);
+  if (fd >= 0) {
+    // POSIX_FADV_DONTNEED does not discard dirty pages. Flushing this file
+    // first makes the following eviction deterministic after dataset setup.
+    (void)::fsync(fd);
+  } else {
+    fd = ::open(path.c_str(), O_RDONLY);
+  }
+  if (fd < 0) {
+    throw std::runtime_error("cannot open eviction target " + path);
+  }
+  struct stat file_stat {};
+  if (::fstat(fd, &file_stat) != 0) {
+    const int saved_errno = errno;
+    ::close(fd);
+    throw std::runtime_error("cannot stat eviction target " + path + ": " +
+                             std::strerror(saved_errno));
+  }
+  const int64_t file_size = static_cast<int64_t>(file_stat.st_size);
+  const int64_t end = std::min(file_size, offset + size);
+  const int64_t page_size = system_page_size();
+  const int64_t page_start = offset - (offset % page_size);
+  const int64_t page_end =
+      ((std::max(offset, end) + page_size - 1) / page_size) * page_size;
+  if (end > offset) {
+    const int rc =
+        ::posix_fadvise(fd, page_start, page_end - page_start,
+                        POSIX_FADV_DONTNEED);
+    if (rc != 0) {
+      ::close(fd);
+      throw std::runtime_error("posix_fadvise(DONTNEED) failed for " + path +
+                               ": " + std::strerror(rc));
+    }
+  }
+  ::close(fd);
+}
+
+CacheControlOutcome control_page_cache(const std::string& action,
+                                       const std::string& path, int64_t offset,
+                                       int64_t size) {
+  const auto start = std::chrono::steady_clock::now();
+  CacheControlOutcome outcome;
+  outcome.action = action;
+  outcome.before = inspect_cache_residency(path, offset, size);
+  if (action == "evict") {
+    evict_file_cache(path, offset, size);
+  } else if (action == "warm") {
+    warm_file_cache(path, offset, size);
+  } else if (action != "inspect") {
+    throw std::runtime_error("unknown cache action " + action);
+  }
+  outcome.after = inspect_cache_residency(path, offset, size);
+  outcome.elapsed_us = elapsed_us(start);
+  return outcome;
+}
 
 template <typename T>
 struct aligned_allocator {
@@ -373,6 +576,7 @@ class OpenClRuntime {
   int fault_remaining() const { return fault_remaining_; }
   const AgentStats& stats() const { return stats_; }
   void set_cache_policy(CachePolicy policy) { cache_policy_ = policy; }
+  void set_memory_path(MemoryPath path) { memory_path_ = path; }
   void arm_fault(const std::string& mode, int count) {
     fault_mode_ = mode;
     fault_remaining_ = count > 0 ? count : 1;
@@ -385,6 +589,7 @@ class OpenClRuntime {
   }
   void set_self_check(bool enabled) { self_check_ = enabled; }
   CachePolicy cache_policy() const { return cache_policy_; }
+  MemoryPath memory_path() const { return memory_path_; }
 
   // Reads the fixed header that precedes the payload.
   csd::NeedleHeader read_needle_header(int fd, int64_t payload_offset) {
@@ -438,12 +643,15 @@ class OpenClRuntime {
     ComputeOutcome outcome;
     if (req.size == 0) {
       outcome.result = "0";
+      outcome.memory_path = memory_path_name(memory_path_);
       return outcome;
     }
     if (req.size < 0 || req.offset < 0) {
       throw std::runtime_error("invalid range: negative offset or size");
     }
     outcome.aligned_kernel = (kernel_arg_count_ == kKernelArgsV2);
+    outcome.memory_path = memory_path_name(memory_path_);
+    const auto request_start = std::chrono::steady_clock::now();
 
     // The v2 kernel can skip a leading shift inside an aligned window; the v1
     // kernel cannot, so it must be fed a buffer that starts exactly at the
@@ -480,22 +688,11 @@ class OpenClRuntime {
     cl_int err = CL_SUCCESS;
     const std::size_t byte_count = static_cast<std::size_t>(window.read_size);
 
-    // P2P buffer: map FPGA device memory into the host address space and read
-    // the disk range straight into it. No host CL buffer and no XRT migrate of
-    // the payload are needed.
-    cl_mem_ext_ptr_t ext{};
-    ext.flags = XCL_MEM_EXT_P2P_BUFFER;
-    cl::Buffer input(*context_, CL_MEM_READ_WRITE | CL_MEM_EXT_PTR_XILINX,
-                     byte_count, &ext, &err);
-    if (err != CL_SUCCESS) {
-      throw std::runtime_error("create P2P input buffer failed");
-    }
-    unsigned char* p2p = static_cast<unsigned char*>(queue_->enqueueMapBuffer(
-        input, CL_TRUE, CL_MAP_WRITE, 0, byte_count, nullptr, nullptr, &err));
-    if (p2p == nullptr || err != CL_SUCCESS) {
-      throw std::runtime_error("map P2P input buffer failed");
-    }
-    // Unmap on every exit path, including the error paths below.
+    // E2 compares two memory placements under otherwise identical operator and
+    // cache policy settings:
+    //   * P2P: read straight into an FPGA device-memory mapping;
+    //   * XRT host buffer: read into aligned host memory and migrate through
+    //     enqueueMigrateMemObjects before launching the kernel.
     struct Unmapper {
       cl::CommandQueue* queue;
       cl::Buffer* buffer;
@@ -510,7 +707,42 @@ class OpenClRuntime {
           // Do not throw from an error-unwind destructor.
         }
       }
-    } unmapper{queue_.get(), &input, p2p, true};
+    };
+
+    std::unique_ptr<cl::Buffer> input;
+    std::vector<uint8_t, aligned_allocator<uint8_t>> host_input;
+    unsigned char* read_dst = nullptr;
+    unsigned char* p2p = nullptr;
+    Unmapper unmapper{queue_.get(), nullptr, nullptr, false};
+    if (memory_path_ == MemoryPath::P2P) {
+      cl_mem_ext_ptr_t ext{};
+      ext.flags = XCL_MEM_EXT_P2P_BUFFER;
+      input = std::make_unique<cl::Buffer>(
+          *context_, CL_MEM_READ_WRITE | CL_MEM_EXT_PTR_XILINX,
+          byte_count, &ext, &err);
+      if (err != CL_SUCCESS) {
+        throw std::runtime_error("create P2P input buffer failed");
+      }
+      p2p = static_cast<unsigned char*>(queue_->enqueueMapBuffer(
+          *input, CL_TRUE, CL_MAP_WRITE, 0, byte_count, nullptr, nullptr,
+          &err));
+      if (p2p == nullptr || err != CL_SUCCESS) {
+        throw std::runtime_error("map P2P input buffer failed");
+      }
+      read_dst = p2p;
+      unmapper.buffer = input.get();
+      unmapper.ptr = p2p;
+      unmapper.active = true;
+    } else {
+      host_input.resize(byte_count);
+      input = std::make_unique<cl::Buffer>(
+          *context_, CL_MEM_READ_ONLY | CL_MEM_USE_HOST_PTR,
+          byte_count, host_input.data(), &err);
+      if (err != CL_SUCCESS) {
+        throw std::runtime_error("create XRT host input buffer failed");
+      }
+      read_dst = host_input.data();
+    }
 
     int fd = ::open(req.data_file.c_str(), O_RDONLY);
     if (fd < 0) {
@@ -545,40 +777,38 @@ class OpenClRuntime {
     const int64_t direct_len = available - (available % csd::kReadAlignment);
     const bool window_aligned =
         window.read_offset % csd::kReadAlignment == 0 && direct_len > 0 &&
-        reinterpret_cast<uintptr_t>(p2p) % csd::kReadAlignment == 0;
+        reinterpret_cast<uintptr_t>(read_dst) % csd::kReadAlignment == 0;
     // Keep a buffered descriptor open as well: an O_DIRECT descriptor rejects
     // the sub-block tail read with EINVAL, so the tail must go through a normal
     // descriptor.
     int fd_direct = -1;
-    if (window_aligned) {
+    if (window_aligned && cache_policy_ != CachePolicy::Buffered) {
       fd_direct = ::open(req.data_file.c_str(), O_RDONLY | O_DIRECT);
-      outcome.direct = fd_direct >= 0;
     }
-    if (outcome.direct) {
-      ++stats_.direct_hits;
-    } else {
-      ++stats_.direct_misses;
-    }
+    const bool direct_available = fd_direct >= 0 && direct_len > 0;
 
-    // Adaptive data path selection. A successful RWF_NOWAIT probe is not a
-    // wasted round trip: the bytes land in the destination buffer, so a cache
-    // hit costs one memcpy instead of a device read. A miss (EAGAIN) or a
-    // partial hit falls back to the O_DIRECT window read below.
+    // Adaptive data path selection. mincore inspects page residency without
+    // copying into the destination. This matters for P2P mappings because
+    // preadv2(RWF_NOWAIT) into an MMIO-mapped device buffer can be rejected by
+    // the kernel even when the source file is resident in the page cache.
     bool served_from_cache = false;
     if (cache_policy_ == CachePolicy::Auto) {
       const auto probe_start = std::chrono::steady_clock::now();
-      const ssize_t probed = try_nowait_read(fd, p2p, static_cast<size_t>(available),
-                                             window.read_offset);
-      const int probe_errno = errno;
-      outcome.probe_ms = elapsed_ms(probe_start);
-      if (probed == static_cast<ssize_t>(available)) {
-        served_from_cache = true;
-        ++stats_.cache_hits;
-      } else if (probed >= 0) {
-        ++stats_.cache_partial;
-      } else if (probe_errno == EAGAIN) {
-        ++stats_.cache_misses;
-      } else {
+      try {
+        const CacheResidency residency = inspect_cache_residency(
+            req.data_file, window.read_offset, available);
+        outcome.probe_ms = elapsed_ms(probe_start);
+        if (residency.resident) {
+          served_from_cache = true;
+          outcome.cache_hit = true;
+          ++stats_.cache_hits;
+        } else if (residency.resident_pages > 0) {
+          ++stats_.cache_partial;
+        } else {
+          ++stats_.cache_misses;
+        }
+      } catch (const std::exception&) {
+        outcome.probe_ms = elapsed_ms(probe_start);
         ++stats_.probe_errors;
       }
     }
@@ -598,24 +828,36 @@ class OpenClRuntime {
     ssize_t got = 0;
     if (served_from_cache) {
       outcome.path = "cache";
-      got = static_cast<ssize_t>(available);
-    } else if (outcome.direct) {
-      got = csd::read_fully_at(fd_direct, p2p, static_cast<size_t>(direct_len),
+      outcome.direct = false;
+      got = csd::read_fully_at(fd, read_dst, static_cast<size_t>(available),
+                               window.read_offset);
+    } else if (direct_available) {
+      outcome.path = "direct";
+      outcome.direct = true;
+      ++stats_.direct_hits;
+      got = csd::read_fully_at(fd_direct, read_dst,
+                               static_cast<size_t>(direct_len),
                                window.read_offset);
       if (got == direct_len && available > direct_len) {
         const ssize_t tail = csd::read_fully_at(
-            fd, p2p + direct_len, static_cast<size_t>(available - direct_len),
+            fd, read_dst + direct_len,
+            static_cast<size_t>(available - direct_len),
             window.read_offset + direct_len);
         got = tail < 0 ? tail : got + tail;
       }
     } else {
-      got = csd::read_fully_at(fd, p2p, static_cast<size_t>(available),
+      outcome.direct = false;
+      if (cache_policy_ != CachePolicy::Buffered) {
+        ++stats_.direct_misses;
+      }
+      got = csd::read_fully_at(fd, read_dst, static_cast<size_t>(available),
                                window.read_offset);
     }
     if (outcome.path.empty()) {
       outcome.path = outcome.direct ? "direct" : "buffered";
     }
-    outcome.read_ms = elapsed_ms(read_start);
+    outcome.read_us = elapsed_us(read_start);
+    outcome.read_ms = outcome.read_us / 1000;
     outcome.read_bytes = got;
 
     const std::string injected_fault = next_fault();
@@ -653,8 +895,43 @@ class OpenClRuntime {
                                std::to_string(window.read_offset) + ", got " +
                                std::to_string(got));
     }
-    OCL_CHECK(err, err = queue_->enqueueUnmapMemObject(input, p2p));
-    unmapper.active = false;
+
+    // The legacy in-host top-k fallback consumes the mapped host view
+    // directly, so it must run before a P2P mapping is unmapped.
+    if (req.operation == "img_topk") {
+      const auto query_it = req.params.find("q");
+      if (query_it == req.params.end()) {
+        ++stats_.short_reads;  // counted as a rejected request
+        throw std::runtime_error("img_topk requires a query descriptor q");
+      }
+      int32_t query[csd::kDescriptorDims];
+      csd::decode_query_descriptor(query_it->second, query);
+      const int k = static_cast<int>(param_int64(req.params, "k", 5));
+      const int64_t record_size =
+          param_int64(req.params, "rec", csd::kImageRecordSize);
+      const int64_t base = param_int64(req.params, "base_off", 0);
+      const auto kernel_start = std::chrono::steady_clock::now();
+      outcome.result = csd::image_topk(
+          read_dst + window.payload_shift, base, req.size, record_size, query, k);
+      outcome.kernel_us = elapsed_us(kernel_start);
+      outcome.kernel_ms = outcome.kernel_us / 1000;
+      outcome.path += "+hosttopk";
+      outcome.total_us = elapsed_us(request_start);
+      return outcome;
+    }
+
+    if (memory_path_ == MemoryPath::P2P) {
+      OCL_CHECK(err, err = queue_->enqueueUnmapMemObject(*input, p2p));
+      unmapper.active = false;
+    }
+
+    if (memory_path_ == MemoryPath::XrtHost) {
+      const auto h2d_start = std::chrono::steady_clock::now();
+      OCL_CHECK(err, err = queue_->enqueueMigrateMemObjects({*input}, 0));
+      OCL_CHECK(err, err = queue_->finish());
+      outcome.h2d_us = elapsed_us(h2d_start);
+      outcome.h2d_ms = outcome.h2d_us / 1000;
+    }
 
     // Real-image top-k now runs as a separate synthesised FPGA kernel. The
     // payload remains in device global memory; only the query descriptor and
@@ -687,6 +964,7 @@ class OpenClRuntime {
       if (limit == 0) {
         outcome.path += "+fpga-real-image-topk-empty";
         outcome.snapshot = param_string(req.params, "snap");
+        outcome.total_us = elapsed_us(request_start);
         return outcome;
       }
 
@@ -711,7 +989,7 @@ class OpenClRuntime {
       cl::Kernel kernel(*program_, "real_image_topk", &err);
       if (err != CL_SUCCESS) throw std::runtime_error("create real-image kernel failed");
       unsigned arg = 0;
-      OCL_CHECK(err, err = kernel.setArg(arg++, input));
+      OCL_CHECK(err, err = kernel.setArg(arg++, *input));
       OCL_CHECK(err, err = kernel.setArg(
                           arg++, static_cast<uint32_t>(window.payload_shift)));
       OCL_CHECK(err, err = kernel.setArg(arg++, record_count));
@@ -730,7 +1008,8 @@ class OpenClRuntime {
                           {index_buffer, distance_buffer},
                           CL_MIGRATE_MEM_OBJECT_HOST));
       OCL_CHECK(err, err = queue_->finish());
-      outcome.kernel_ms = elapsed_ms(kernel_start);
+      outcome.kernel_us = elapsed_us(kernel_start);
+      outcome.kernel_ms = outcome.kernel_us / 1000;
       for (uint32_t i = 0; i < limit; ++i) {
         if (i != 0) outcome.result += ",";
         outcome.result += std::to_string(out_index[i]) + ":" +
@@ -738,26 +1017,7 @@ class OpenClRuntime {
       }
       outcome.path += "+fpga-real-image-topk";
       outcome.snapshot = param_string(req.params, "snap");
-      return outcome;
-    }
-
-    if (req.operation == "img_topk") {
-      const auto query_it = req.params.find("q");
-      if (query_it == req.params.end()) {
-        ++stats_.short_reads;  // counted as a rejected request
-        throw std::runtime_error("img_topk requires a query descriptor q");
-      }
-      int32_t query[csd::kDescriptorDims];
-      csd::decode_query_descriptor(query_it->second, query);
-      const int k = static_cast<int>(param_int64(req.params, "k", 5));
-      const int64_t record_size =
-          param_int64(req.params, "rec", csd::kImageRecordSize);
-      const int64_t base = param_int64(req.params, "base_off", 0);
-      const auto kernel_start = std::chrono::steady_clock::now();
-      outcome.result = csd::image_topk(p2p + window.payload_shift, base, req.size,
-                                       record_size, query, k);
-      outcome.kernel_ms = elapsed_ms(kernel_start);
-      outcome.path += "+hosttopk";
+      outcome.total_us = elapsed_us(request_start);
       return outcome;
     }
 
@@ -773,7 +1033,7 @@ class OpenClRuntime {
     cl::Kernel kernel(*program_, "file_sum64", &err);
     if (err != CL_SUCCESS) throw std::runtime_error("create kernel failed");
     unsigned arg = 0;
-    OCL_CHECK(err, err = kernel.setArg(arg++, input));
+    OCL_CHECK(err, err = kernel.setArg(arg++, *input));
     OCL_CHECK(err, err = kernel.setArg(arg++, static_cast<uint32_t>(byte_count)));
     if (outcome.aligned_kernel) {
       OCL_CHECK(err, err = kernel.setArg(
@@ -788,9 +1048,11 @@ class OpenClRuntime {
     OCL_CHECK(err, err = queue_->enqueueMigrateMemObjects({output},
                                                          CL_MIGRATE_MEM_OBJECT_HOST));
     OCL_CHECK(err, err = queue_->finish());
-    outcome.kernel_ms = elapsed_ms(kernel_start);
+    outcome.kernel_us = elapsed_us(kernel_start);
+    outcome.kernel_ms = outcome.kernel_us / 1000;
     outcome.result = std::to_string(result[0]);
     outcome.snapshot = param_string(req.params, "snap");
+    outcome.total_us = elapsed_us(request_start);
     return outcome;
   }
 
@@ -805,6 +1067,7 @@ class OpenClRuntime {
   int fault_remaining_ = 0;
   int kernel_arg_count_ = 0;
   CachePolicy cache_policy_ = CachePolicy::Auto;
+  MemoryPath memory_path_ = MemoryPath::P2P;
   bool self_check_ = true;
   AgentStats stats_;
 };
@@ -879,6 +1142,17 @@ std::string request_query_value(const std::string& raw, const std::string& key) 
   return "";
 }
 
+std::string cache_residency_json(const CacheResidency& residency) {
+  std::ostringstream out;
+  out << "{\"resident\":" << (residency.resident ? "true" : "false")
+      << ",\"resident_pages\":" << residency.resident_pages
+      << ",\"total_pages\":" << residency.total_pages
+      << ",\"page_size\":" << residency.page_size
+      << ",\"offset\":" << residency.offset
+      << ",\"size\":" << residency.size << "}";
+  return out.str();
+}
+
 void handle_client(int client_fd, OpenClRuntime& runtime) {
   std::string raw;
   char buf[4096];
@@ -920,7 +1194,9 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
       std::ostringstream response;
       response << "{\"self_check\":"
                << (runtime.self_check_enabled() ? "true" : "false")
-               << ",\"stale_ranges\":" << stats.stale_ranges
+               << ",\"cache_policy\":\"" << cache_policy_name(runtime.cache_policy())
+               << "\",\"memory_path\":\"" << memory_path_name(runtime.memory_path())
+               << "\",\"stale_ranges\":" << stats.stale_ranges
                << ",\"header_checks\":" << stats.header_checks
                << ",\"direct_hits\":" << stats.direct_hits
                << ",\"direct_misses\":" << stats.direct_misses
@@ -928,6 +1204,37 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
                << ",\"fault_remaining\":" << runtime.fault_remaining()
                << "}";
       respond(client_fd, 200, response.str());
+      break;
+    }
+    if (raw.rfind("POST ", 0) == 0 &&
+        raw.find("/v1/cache-control") != std::string::npos) {
+      try {
+        const std::string action = json_string(body, "action");
+        const std::string data_file = json_string(body, "file");
+        const int64_t offset = json_int(body, "offset");
+        const int64_t size = json_int(body, "size");
+        if (action.empty() || data_file.empty() || size <= 0 || offset < 0) {
+          respond(client_fd, 400,
+                  "{\"error\":\"cache-control requires action, file, offset and size\"}");
+          break;
+        }
+        if (action != "warm" && action != "evict" && action != "inspect") {
+          respond(client_fd, 400,
+                  "{\"error\":\"cache action must be warm, evict or inspect\"}");
+          break;
+        }
+        const CacheControlOutcome outcome =
+            control_page_cache(action, data_file, offset, size);
+        std::ostringstream response;
+        response << "{\"action\":\"" << outcome.action << "\""
+                 << ",\"elapsed_us\":" << outcome.elapsed_us
+                 << ",\"before\":" << cache_residency_json(outcome.before)
+                 << ",\"after\":" << cache_residency_json(outcome.after) << "}";
+        respond(client_fd, 200, response.str());
+      } catch (const std::exception& e) {
+        respond(client_fd, 500,
+                "{\"error\":\"" + std::string(e.what()) + "\"}");
+      }
       break;
     }
     if (raw.rfind("POST ", 0) == 0 && raw.find("/v1/compute") != std::string::npos) {
@@ -938,9 +1245,20 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
         const ComputeOutcome outcome = runtime.sum_range(req);
         std::ostringstream response;
         response << "{\"result\":\"" << outcome.result << "\""
+                 << ",\"read_offset\":" << outcome.read_offset
+                 << ",\"read_size\":" << outcome.read_size
+                 << ",\"payload_shift\":" << outcome.payload_shift
+                 << ",\"read_bytes\":" << outcome.read_bytes
+                 << ",\"read_us\":" << outcome.read_us
                  << ",\"read_ms\":" << outcome.read_ms
+                 << ",\"h2d_us\":" << outcome.h2d_us
+                 << ",\"h2d_ms\":" << outcome.h2d_ms
+                 << ",\"kernel_us\":" << outcome.kernel_us
                  << ",\"kernel_ms\":" << outcome.kernel_ms
+                 << ",\"total_us\":" << outcome.total_us
                  << ",\"direct\":" << (outcome.direct ? "true" : "false")
+                 << ",\"cache_hit\":" << (outcome.cache_hit ? "true" : "false")
+                 << ",\"memory_path\":\"" << outcome.memory_path << "\""
                  << ",\"snapshot\":\"" << outcome.snapshot << "\""
                  << ",\"path\":\"" << outcome.path << "\""
                  << ",\"probe_ms\":" << outcome.probe_ms
@@ -953,11 +1271,18 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
                   << " shift=" << outcome.payload_shift
                   << " kernel=" << (outcome.aligned_kernel ? "v2" : "v1")
                   << " path=" << outcome.path
+                  << " memory_path=" << outcome.memory_path
                   << " direct=" << (outcome.direct ? "yes" : "no")
+                  << " cache_hit=" << (outcome.cache_hit ? "yes" : "no")
                   << " probe_ms=" << outcome.probe_ms
                   << " read_bytes=" << outcome.read_bytes
+                  << " read_us=" << outcome.read_us
                   << " read_ms=" << outcome.read_ms
+                  << " h2d_us=" << outcome.h2d_us
+                  << " h2d_ms=" << outcome.h2d_ms
+                  << " kernel_us=" << outcome.kernel_us
                   << " kernel_ms=" << outcome.kernel_ms
+                  << " total_us=" << outcome.total_us
                   << " direct_hits=" << stats.direct_hits
                   << " direct_misses=" << stats.direct_misses
                   << " short_reads=" << stats.short_reads
@@ -990,6 +1315,7 @@ int main(int argc, char** argv) {
   std::string topk_xclbin;
   std::string listen = "127.0.0.1:18090";
   std::string cache_policy = "auto";
+  std::string memory_path = "p2p";
   bool self_check = true;
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
@@ -1003,10 +1329,13 @@ int main(int argc, char** argv) {
       self_check = arg.substr(13) != "false";
     } else if (arg.rfind("--cache-policy=", 0) == 0) {
       cache_policy = arg.substr(15);
+    } else if (arg.rfind("--memory-path=", 0) == 0) {
+      memory_path = arg.substr(14);
     } else {
       std::cerr << "usage: csd_agent --xclbin=<file> "
                    "[--topk-xclbin=<file>] [--listen=ip:port]"
-                   " [--cache-policy=auto|direct|buffered]\n";
+                   " [--cache-policy=auto|direct|buffered]"
+                   " [--memory-path=p2p|xrt-host]\n";
       return 2;
     }
   }
@@ -1030,7 +1359,17 @@ int main(int argc, char** argv) {
                 << " (want auto, direct or buffered)\n";
       return 2;
     }
-    std::cerr << "csd_agent: cache policy=" << cache_policy << "\n";
+    if (memory_path == "p2p") {
+      runtime.set_memory_path(MemoryPath::P2P);
+    } else if (memory_path == "xrt-host") {
+      runtime.set_memory_path(MemoryPath::XrtHost);
+    } else {
+      std::cerr << "unknown --memory-path=" << memory_path
+                << " (want p2p or xrt-host)\n";
+      return 2;
+    }
+    std::cerr << "csd_agent: cache policy=" << cache_policy
+              << " memory_path=" << memory_path << "\n";
     std::cerr << "csd_agent: real_image_topk FPGA="
               << (runtime.topk_ready() ? "ready" : "disabled") << "\n";
     if (runtime.file_sum_ready()) {
