@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="570" viewBox="0 0 1160 570" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="580.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E4 multi-chunk fan-out speedup</text>
+<text x="315.0" y="58" text-anchor="middle" font-size="13" font-family="DejaVu Sans, sans-serif" fill="#111111">Sum (rawsum64)</text>
+<line x1="72.0" y1="84.0" x2="92.0" y2="84.0" stroke="#66CCEE" stroke-width="2.2"/><circle cx="82.0" cy="84.0" r="3.2" fill="#66CCEE" stroke="#FFFFFF" stroke-width="0.9"/><text x="99.0" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">4 chunks</text>
+<line x1="197.5" y1="84.0" x2="217.5" y2="84.0" stroke="#228833" stroke-width="2.2"/><circle cx="207.5" cy="84.0" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"/><text x="224.5" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">8 chunks</text>
+<line x1="323.0" y1="84.0" x2="343.0" y2="84.0" stroke="#EE7733" stroke-width="2.2"/><circle cx="333.0" cy="84.0" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"/><text x="350.0" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">16 chunks</text>
+<line x1="448.5" y1="84.0" x2="468.5" y2="84.0" stroke="#CC6677" stroke-width="2.2"/><circle cx="458.5" cy="84.0" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.9"/><text x="475.5" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">32 chunks</text>
+<line x1="122.0" y1="477.0" x2="548.0" y2="477.0" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="114.0" y="480.0" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">0.5</text>
+<line x1="122.0" y1="370.6" x2="548.0" y2="370.6" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="114.0" y="373.6" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1</text>
+<line x1="122.0" y1="264.1" x2="548.0" y2="264.1" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="114.0" y="267.1" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1.5</text>
+<line x1="122.0" y1="157.7" x2="548.0" y2="157.7" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="114.0" y="160.7" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">2</text>
+<line x1="175.2" y1="112.0" x2="175.2" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="175.2" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1</text>
+<line x1="281.8" y1="112.0" x2="281.8" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="281.8" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">2</text>
+<line x1="388.2" y1="112.0" x2="388.2" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="388.2" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">4</text>
+<line x1="494.8" y1="112.0" x2="494.8" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="494.8" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">8</text>
+<line x1="122.0" y1="112.0" x2="122.0" y2="477.0" stroke="#333333" stroke-width="1"/>
+<line x1="122.0" y1="477.0" x2="548.0" y2="477.0" stroke="#333333" stroke-width="1"/>
+<text x="335.0" y="522.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Filer fan-out limit</text>
+<text x="77.0" y="294.5" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 77.0 294.5)">Speedup vs fan-out 1</text>
+<line x1="122.0" y1="370.6" x2="548.0" y2="370.6" stroke="#888888" stroke-width="1"/>
+<polyline points="175.2,370.6 281.8,166.6 388.2,167.1 494.8,164.0" fill="none" stroke="#66CCEE" stroke-width="2.2"/>
+<circle cx="175.2" cy="370.6" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="281.8" cy="166.6" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 2: 1.958×</title></circle>
+<circle cx="388.2" cy="167.1" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 4: 1.956×</title></circle>
+<circle cx="494.8" cy="164.0" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 8: 1.970×</title></circle>
+<polyline points="175.2,370.6 281.8,170.3 388.2,167.0 494.8,162.5" fill="none" stroke="#228833" stroke-width="2.2"/>
+<circle cx="175.2" cy="370.6" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="281.8" cy="170.3" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 2: 1.941×</title></circle>
+<circle cx="388.2" cy="167.0" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 4: 1.956×</title></circle>
+<circle cx="494.8" cy="162.5" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 8: 1.977×</title></circle>
+<polyline points="175.2,370.6 281.8,171.2 388.2,168.9 494.8,163.8" fill="none" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="175.2" cy="370.6" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="281.8" cy="171.2" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 2: 1.937×</title></circle>
+<circle cx="388.2" cy="168.9" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 4: 1.947×</title></circle>
+<circle cx="494.8" cy="163.8" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 8: 1.971×</title></circle>
+<polyline points="175.2,370.6 281.8,167.2 388.2,170.2 494.8,164.9" fill="none" stroke="#CC6677" stroke-width="2.2"/>
+<circle cx="175.2" cy="370.6" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="281.8" cy="167.2" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 2: 1.955×</title></circle>
+<circle cx="388.2" cy="170.2" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 4: 1.941×</title></circle>
+<circle cx="494.8" cy="164.9" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 8: 1.966×</title></circle>
+<text x="881.0" y="58" text-anchor="middle" font-size="13" font-family="DejaVu Sans, sans-serif" fill="#111111">Top-K (real_image_topk)</text>
+<line x1="638.0" y1="84.0" x2="658.0" y2="84.0" stroke="#66CCEE" stroke-width="2.2"/><circle cx="648.0" cy="84.0" r="3.2" fill="#66CCEE" stroke="#FFFFFF" stroke-width="0.9"/><text x="665.0" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">4 chunks</text>
+<line x1="763.5" y1="84.0" x2="783.5" y2="84.0" stroke="#228833" stroke-width="2.2"/><circle cx="773.5" cy="84.0" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"/><text x="790.5" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">8 chunks</text>
+<line x1="889.0" y1="84.0" x2="909.0" y2="84.0" stroke="#EE7733" stroke-width="2.2"/><circle cx="899.0" cy="84.0" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"/><text x="916.0" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">16 chunks</text>
+<line x1="1014.5" y1="84.0" x2="1034.5" y2="84.0" stroke="#CC6677" stroke-width="2.2"/><circle cx="1024.5" cy="84.0" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.9"/><text x="1041.5" y="88.0" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">32 chunks</text>
+<line x1="688.0" y1="477.0" x2="1114.0" y2="477.0" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="680.0" y="480.0" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">0.5</text>
+<line x1="688.0" y1="370.6" x2="1114.0" y2="370.6" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="680.0" y="373.6" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1</text>
+<line x1="688.0" y1="264.1" x2="1114.0" y2="264.1" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="680.0" y="267.1" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1.5</text>
+<line x1="688.0" y1="157.7" x2="1114.0" y2="157.7" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="680.0" y="160.7" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">2</text>
+<line x1="741.2" y1="112.0" x2="741.2" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="741.2" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1</text>
+<line x1="847.8" y1="112.0" x2="847.8" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="847.8" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">2</text>
+<line x1="954.2" y1="112.0" x2="954.2" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="954.2" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">4</text>
+<line x1="1060.8" y1="112.0" x2="1060.8" y2="477.0" stroke="#ECECEC" stroke-width="0.7"/>
+<text x="1060.8" y="499.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">8</text>
+<line x1="688.0" y1="112.0" x2="688.0" y2="477.0" stroke="#333333" stroke-width="1"/>
+<line x1="688.0" y1="477.0" x2="1114.0" y2="477.0" stroke="#333333" stroke-width="1"/>
+<text x="901.0" y="522.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Filer fan-out limit</text>
+<text x="643.0" y="294.5" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 643.0 294.5)">Speedup vs fan-out 1</text>
+<line x1="688.0" y1="370.6" x2="1114.0" y2="370.6" stroke="#888888" stroke-width="1"/>
+<polyline points="741.2,370.6 847.8,196.1 954.2,194.6 1060.8,188.0" fill="none" stroke="#66CCEE" stroke-width="2.2"/>
+<circle cx="741.2" cy="370.6" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="847.8" cy="196.1" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 2: 1.819×</title></circle>
+<circle cx="954.2" cy="194.6" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 4: 1.827×</title></circle>
+<circle cx="1060.8" cy="188.0" r="3.6" fill="#66CCEE" stroke="#FFFFFF" stroke-width="1"><title>4 chunks, fan-out 8: 1.857×</title></circle>
+<polyline points="741.2,370.6 847.8,179.4 954.2,164.1 1060.8,162.9" fill="none" stroke="#228833" stroke-width="2.2"/>
+<circle cx="741.2" cy="370.6" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="847.8" cy="179.4" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 2: 1.898×</title></circle>
+<circle cx="954.2" cy="164.1" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 4: 1.970×</title></circle>
+<circle cx="1060.8" cy="162.9" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>8 chunks, fan-out 8: 1.975×</title></circle>
+<polyline points="741.2,370.6 847.8,168.7 954.2,186.6 1060.8,184.2" fill="none" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="741.2" cy="370.6" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="847.8" cy="168.7" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 2: 1.948×</title></circle>
+<circle cx="954.2" cy="186.6" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 4: 1.864×</title></circle>
+<circle cx="1060.8" cy="184.2" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 chunks, fan-out 8: 1.875×</title></circle>
+<polyline points="741.2,370.6 847.8,178.7 954.2,178.8 1060.8,173.2" fill="none" stroke="#CC6677" stroke-width="2.2"/>
+<circle cx="741.2" cy="370.6" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 1: 1.000×</title></circle>
+<circle cx="847.8" cy="178.7" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 2: 1.901×</title></circle>
+<circle cx="954.2" cy="178.8" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 4: 1.901×</title></circle>
+<circle cx="1060.8" cy="173.2" r="3.6" fill="#CC6677" stroke="#FFFFFF" stroke-width="1"><title>32 chunks, fan-out 8: 1.927×</title></circle>
+<text x="1132" y="552" text-anchor="end" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#555555">Speedup = median latency at fan-out 1 / median latency at fan-out k; single-chunk control is omitted because its effective fan-out is always 1</text></svg>

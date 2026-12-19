@@ -32,6 +32,10 @@ type VolumeComputeConfig struct {
 	CSDEnabled  bool
 	CSDEndpoint string
 	CSDTimeout  time.Duration
+	// CSDStrict makes a configured CSD-enabled volume return an explicit node
+	// error when a supported needle cannot reach its agent. Without it the
+	// volume keeps the legacy CPU-script fallback for compatibility.
+	CSDStrict bool
 }
 
 const volumeComputeQuery = "compute"

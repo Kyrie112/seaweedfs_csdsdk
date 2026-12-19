@@ -118,8 +118,60 @@ func (fs *FilerServer) proxyToVolumeServer(w http.ResponseWriter, r *http.Reques
 
 const (
 	computeChunkFanoutConcurrency = 8
+	computeChunkMaxFanout         = 32
 	computeChunkMaxResultBytes    = 64 << 20 // bounded by volume -volume.compute.maxOutputMB
+
+	computeQueryParamFanout      = "fanout"
+	computeHeaderFanoutRequested = "X-Compute-Fanout-Requested"
+	computeHeaderFanoutEffective = "X-Compute-Fanout-Effective"
+	computeHeaderFanoutMs        = "X-Compute-Fanout-Ms"
+	computeHeaderAggregationMs   = "X-Compute-Aggregation-Ms"
+	computeQueryParamSchedule    = "schedule_policy"
+	computeHeaderSchedulePolicy  = "X-Compute-Schedule-Policy"
+	computeHeaderHostHits        = "X-Compute-Host-Hits"
+	computeHeaderFailedHosts     = "X-Compute-Failed-Hosts"
+	computeHeaderRetries         = "X-Compute-Retries"
+	computeHeaderRetrySuccesses  = "X-Compute-Retry-Successes"
 )
+
+func parseComputeFanout(raw string) (int, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return computeChunkFanoutConcurrency, nil
+	}
+	fanout, err := strconv.Atoi(raw)
+	if err != nil || fanout < 1 || fanout > computeChunkMaxFanout {
+		return 0, fmt.Errorf("compute fanout must be an integer between 1 and %d", computeChunkMaxFanout)
+	}
+	return fanout, nil
+}
+
+func effectiveComputeFanout(requested, chunks int) int {
+	if requested < 1 || chunks < 1 {
+		return 0
+	}
+	if requested > chunks {
+		return chunks
+	}
+	return requested
+}
+
+func formatComputeDurationMs(duration time.Duration) string {
+	return strconv.FormatFloat(float64(duration.Microseconds())/1000.0, 'f', 3, 64)
+}
+
+func formatHostCounts(counts map[string]int) string {
+	hosts := make([]string, 0, len(counts))
+	for host := range counts {
+		hosts = append(hosts, host)
+	}
+	sort.Strings(hosts)
+	parts := make([]string, 0, len(hosts))
+	for _, host := range hosts {
+		parts = append(parts, host+"="+strconv.Itoa(counts[host]))
+	}
+	return strings.Join(parts, ";")
+}
 
 func resolveComputeChunks(ctx context.Context, fs *FilerServer, entry *filer.Entry) ([]*filer_pb.FileChunk, error) {
 	if len(entry.Content) > 0 {
@@ -176,6 +228,18 @@ func validateChunksCoverFile(chunks []*filer_pb.FileChunk, fileSize int64) error
 func (fs *FilerServer) proxyComputeToVolumeServer(w http.ResponseWriter, r *http.Request, entry *filer.Entry, operation string) {
 	ctx := r.Context()
 	level := consistencyLevelFromQuery(r.URL.Query().Get("consistency"))
+	fanout, fanoutErr := parseComputeFanout(r.URL.Query().Get(computeQueryParamFanout))
+	if fanoutErr != nil {
+		writeJsonError(w, r, http.StatusBadRequest, fanoutErr)
+		return
+	}
+	policy, policyErr := parseComputeSchedulePolicy(r.URL.Query().Get(computeQueryParamSchedule))
+	if policyErr != nil {
+		writeJsonError(w, r, http.StatusBadRequest, policyErr)
+		return
+	}
+	w.Header().Set(computeHeaderFanoutRequested, strconv.Itoa(fanout))
+	w.Header().Set(computeHeaderSchedulePolicy, string(policy))
 	attempts := computeSnapshotAttempts
 	if strings.EqualFold(r.URL.Query().Get(computeQueryParamOnStale), "fail") {
 		attempts = 1
@@ -212,14 +276,14 @@ func (fs *FilerServer) proxyComputeToVolumeServer(w http.ResponseWriter, r *http
 		var attemptErr error
 		if len(dataChunks) == 1 && dataChunks[0].GetOffset() == 0 && dataChunks[0].GetSize() == entry.FileSize {
 			// Original single-chunk fast path: whole file lives in one needle.
-			attemptErr = fs.proxySingleChunkCompute(w, r, entry, dataChunks[0], snapshot, 0, operation, preferred)
+			attemptErr = fs.proxySingleChunkCompute(w, r, entry, dataChunks[0], snapshot, 0, operation, policy, preferred)
 		} else {
 			if err := validateChunksCoverFile(dataChunks, int64(entry.FileSize)); err != nil {
 				writeJsonError(w, r, http.StatusBadRequest, err)
 				return
 			}
 			glog.V(0).InfofCtx(ctx, "compute %q across %d chunks of %s", operation, len(dataChunks), entry.Name())
-			attemptErr = fs.proxyMultiChunkCompute(w, r, entry, dataChunks, snapshot, operation, preferred)
+			attemptErr = fs.proxyMultiChunkCompute(w, r, entry, dataChunks, snapshot, operation, fanout, policy, preferred)
 		}
 		if attemptErr == nil {
 			return // the response has already been written
@@ -265,6 +329,13 @@ type chunkComputeTiming struct {
 	ChunkIndex int
 	// DataVersion is the version the replica reported for the needle it served.
 	DataVersion string
+	// Host is the final volume-server host selected for this chunk.
+	Host string
+	// Attempts counts the compute attempts made for this chunk. Attempts > 1
+	// means failover was used and the chunk succeeded on a later replica.
+	Attempts int
+	// FailedHosts records replicas that failed before the final host succeeded.
+	FailedHosts []string
 }
 
 // computeSnapshotAttempts bounds the request-level retry loop (M2/T2.3):
@@ -281,10 +352,18 @@ type computeTimingSummary struct {
 	DeviceReadMs int64
 	KernelMs     int64
 	PayloadBytes int64
+	HostHits     map[string]int
+	FailedHosts  map[string]int
+	Retries      int
+	RetrySuccess int
 }
 
 func summarizeComputeTiming(timings []chunkComputeTiming) computeTimingSummary {
-	summary := computeTimingSummary{Chunks: len(timings)}
+	summary := computeTimingSummary{
+		Chunks:      len(timings),
+		HostHits:    make(map[string]int),
+		FailedHosts: make(map[string]int),
+	}
 	for _, timing := range timings {
 		if timing.Direct {
 			summary.DirectHits++
@@ -296,6 +375,18 @@ func summarizeComputeTiming(timings []chunkComputeTiming) computeTimingSummary {
 		summary.DeviceReadMs += timing.DeviceReadMs
 		summary.KernelMs += timing.KernelMs
 		summary.PayloadBytes += timing.PayloadBytes
+		if timing.Host != "" {
+			summary.HostHits[timing.Host]++
+		}
+		for _, host := range timing.FailedHosts {
+			summary.FailedHosts[host]++
+		}
+		if timing.Attempts > 1 {
+			summary.Retries += timing.Attempts - 1
+			if timing.Host != "" {
+				summary.RetrySuccess++
+			}
+		}
 	}
 	return summary
 }
@@ -315,6 +406,14 @@ func setComputeTimingHeaders(w http.ResponseWriter, timings []chunkComputeTiming
 	w.Header().Set("X-Compute-Direct-Hits", strconv.Itoa(summary.DirectHits))
 	w.Header().Set("X-Compute-Cache-Hits", strconv.Itoa(summary.CacheHits))
 	w.Header().Set("X-Compute-Payload-Bytes", strconv.FormatInt(summary.PayloadBytes, 10))
+	w.Header().Set(computeHeaderRetries, strconv.Itoa(summary.Retries))
+	w.Header().Set(computeHeaderRetrySuccesses, strconv.Itoa(summary.RetrySuccess))
+	if len(summary.HostHits) > 0 {
+		w.Header().Set(computeHeaderHostHits, formatHostCounts(summary.HostHits))
+	}
+	if len(summary.FailedHosts) > 0 {
+		w.Header().Set(computeHeaderFailedHosts, formatHostCounts(summary.FailedHosts))
+	}
 }
 
 func parseHeaderInt64(value string) int64 {
@@ -330,15 +429,19 @@ func parseHeaderInt64(value string) int64 {
 
 // proxySingleChunkCompute keeps the original behavior: proxy the compute
 // request to the single volume server holding the whole file.
-func (fs *FilerServer) proxySingleChunkCompute(w http.ResponseWriter, r *http.Request, entry *filer.Entry, chunk *filer_pb.FileChunk, snapshot computeSnapshot, chunkIndex int, operation string, preferred *hostPreference) error {
+func (fs *FilerServer) proxySingleChunkCompute(w http.ResponseWriter, r *http.Request, entry *filer.Entry, chunk *filer_pb.FileChunk, snapshot computeSnapshot, chunkIndex int, operation string, policy computeSchedulePolicy, preferred *hostPreference) error {
 	ctx := r.Context()
 	fileId := chunk.GetFileIdString()
-	body, timing, err := fs.fetchChunkComputeResult(ctx, r, fileId, entry.Name(), operation, int64(chunk.GetSize()), chunk.GetOffset(), snapshot, chunkIndex, preferred)
+	started := time.Now()
+	body, timing, err := fs.fetchChunkComputeResult(ctx, r, fileId, entry.Name(), operation, int64(chunk.GetSize()), chunk.GetOffset(), snapshot, chunkIndex, policy, preferred)
 	if err != nil {
 		glog.ErrorfCtx(ctx, "compute proxy to volume: %v", err)
 		return err
 	}
 	setComputeTimingHeaders(w, []chunkComputeTiming{timing})
+	w.Header().Set(computeHeaderFanoutEffective, "1")
+	w.Header().Set(computeHeaderFanoutMs, formatComputeDurationMs(time.Since(started)))
+	w.Header().Set(computeHeaderAggregationMs, "0.000")
 	glog.V(1).InfofCtx(ctx, "compute %q single chunk %s: dispatch_ms=%d direct=%t device_read_ms=%d kernel_ms=%d",
 		operation, fileId, timing.DispatchMs, timing.Direct, timing.DeviceReadMs, timing.KernelMs)
 
@@ -361,11 +464,13 @@ func (fs *FilerServer) proxySingleChunkCompute(w http.ResponseWriter, r *http.Re
 // guaranteed to target a different replica. Without that set, re-ranking could
 // hand the request straight back to the replica that just failed and failover
 // would be a no-op.
-func (fs *FilerServer) fetchChunkComputeResult(ctx context.Context, r *http.Request, fileId string, filename string, operation string, payloadBytes int64, baseOffset int64, snapshot computeSnapshot, chunkIndex int, preferred *hostPreference) (body []byte, timing chunkComputeTiming, err error) {
+func (fs *FilerServer) fetchChunkComputeResult(ctx context.Context, r *http.Request, fileId string, filename string, operation string, payloadBytes int64, baseOffset int64, snapshot computeSnapshot, chunkIndex int, policy computeSchedulePolicy, preferred *hostPreference) (body []byte, timing chunkComputeTiming, err error) {
 	timing = chunkComputeTiming{FileId: fileId, PayloadBytes: payloadBytes, ChunkIndex: chunkIndex}
 	started := time.Now()
+	attemptsUsed := 0
 	defer func() {
 		timing.DispatchMs = time.Since(started).Milliseconds()
+		timing.Attempts = attemptsUsed
 	}()
 
 	urlStrings, err := fs.filer.MasterClient.GetLookupFileIdFunction()(ctx, fileId)
@@ -378,8 +483,10 @@ func (fs *FilerServer) fetchChunkComputeResult(ctx context.Context, r *http.Requ
 
 	excluded := make(map[string]struct{})
 	var lastErr error
-	for attempt := 0; attempt < len(urlStrings); attempt++ {
-		raw, release, reserveErr := fs.rankAndReserve(ctx, urlStrings, payloadBytes, excluded, preferred)
+	attemptLimit := computeFetchAttemptLimit(policy, len(urlStrings))
+	for attempt := 0; attempt < attemptLimit; attempt++ {
+		attemptsUsed = attempt + 1
+		raw, release, reserveErr := fs.rankAndReserveWithPolicy(ctx, urlStrings, payloadBytes, excluded, preferred, policy)
 		if reserveErr != nil {
 			if lastErr != nil {
 				break
@@ -395,6 +502,7 @@ func (fs *FilerServer) fetchChunkComputeResult(ctx context.Context, r *http.Requ
 			timing.Path = deviceTiming.Path
 			timing.Snapshot = deviceTiming.Snapshot
 			timing.DataVersion = deviceTiming.DataVersion
+			timing.Host = csdHostOf(raw)
 			// Remember the host so the rest of this request can stay on the same
 			// replica set (M2/T2.1).
 			preferred.remember(csdHostOf(raw))
@@ -404,7 +512,14 @@ func (fs *FilerServer) fetchChunkComputeResult(ctx context.Context, r *http.Requ
 		// have the chunk yet is worth trying elsewhere; a stale range is not -
 		// the data itself changed, so the request level has to re-plan.
 		class := classifyComputeError(fetchErr)
-		excluded[csdHostOf(raw)] = struct{}{}
+		failedHost := csdHostOf(raw)
+		timing.FailedHosts = append(timing.FailedHosts, failedHost)
+		if !policy.failoverEnabled() {
+			glog.Warningf("compute %q via %s failed (%s) under policy %s; failover disabled",
+				operation, raw, class, policy)
+			return nil, timing, fetchErr
+		}
+		excluded[failedHost] = struct{}{}
 		if !class.retryOnAnotherReplica() {
 			glog.Warningf("compute %q via %s failed (%s), not retrying another replica: %v",
 				operation, raw, class, fetchErr)
@@ -503,7 +618,7 @@ func (fs *FilerServer) fetchFromComputeReplica(ctx context.Context, r *http.Requ
 // volume server (each chunk is computed in place on its volume), then
 // aggregates the small numeric per-chunk results at the filer and reports
 // the merged total back to the client.
-func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Request, entry *filer.Entry, chunks []*filer_pb.FileChunk, snapshot computeSnapshot, operation string, preferred *hostPreference) error {
+func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Request, entry *filer.Entry, chunks []*filer_pb.FileChunk, snapshot computeSnapshot, operation string, fanout int, policy computeSchedulePolicy, preferred *hostPreference) error {
 	ctx := r.Context()
 	type chunkResult struct {
 		body   []byte
@@ -511,7 +626,7 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 		err    error
 	}
 	results := make([]chunkResult, len(chunks))
-	sem := make(chan struct{}, computeChunkFanoutConcurrency)
+	sem := make(chan struct{}, fanout)
 	started := time.Now()
 	var wg sync.WaitGroup
 	for i := range chunks {
@@ -522,11 +637,12 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			body, timing, err := fs.fetchChunkComputeResult(ctx, r, fid, entry.Name(), operation, payload, chunks[idx].GetOffset(), snapshot, idx, preferred)
+			body, timing, err := fs.fetchChunkComputeResult(ctx, r, fid, entry.Name(), operation, payload, chunks[idx].GetOffset(), snapshot, idx, policy, preferred)
 			results[idx] = chunkResult{body: body, timing: timing, err: err}
 		}(i, fileId, payloadBytes)
 	}
 	wg.Wait()
+	fanoutDuration := time.Since(started)
 
 	timings := make([]chunkComputeTiming, 0, len(results))
 	for i := range results {
@@ -555,9 +671,10 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 	}
 	summary := summarizeComputeTiming(timings)
 	setComputeTimingHeaders(w, timings)
-	glog.V(1).InfofCtx(ctx, "compute %q across %d chunks: wall_ms=%d sum_dispatch_ms=%d fanout=%d csd_direct_hits=%d/%d csd_cache_hits=%d/%d device_read_ms=%d kernel_ms=%d payload_bytes=%d",
+	effectiveFanout := effectiveComputeFanout(fanout, len(chunks))
+	glog.V(1).InfofCtx(ctx, "compute %q across %d chunks: wall_ms=%d sum_dispatch_ms=%d fanout_requested=%d fanout_effective=%d csd_direct_hits=%d/%d csd_cache_hits=%d/%d device_read_ms=%d kernel_ms=%d payload_bytes=%d",
 		operation, len(chunks), time.Since(started).Milliseconds(), summary.DispatchMs,
-		computeChunkFanoutConcurrency, summary.DirectHits, summary.Chunks,
+		fanout, effectiveFanout, summary.DirectHits, summary.Chunks,
 		summary.CacheHits, summary.Chunks,
 		summary.DeviceReadMs, summary.KernelMs, summary.PayloadBytes)
 
@@ -574,11 +691,16 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 	}
 	var aggregate string
 	var aggregateErr error
+	aggregationStarted := time.Now()
 	if isTopKOperation(operation) {
 		aggregate, aggregateErr = mergeTopKResults(bodies, imageTopKFromQuery(r.URL.Query().Get("k")))
 	} else {
 		aggregate, aggregateErr = aggregateAdditiveResults(bodies)
 	}
+	aggregationDuration := time.Since(aggregationStarted)
+	w.Header().Set(computeHeaderFanoutEffective, strconv.Itoa(effectiveFanout))
+	w.Header().Set(computeHeaderFanoutMs, formatComputeDurationMs(fanoutDuration))
+	w.Header().Set(computeHeaderAggregationMs, formatComputeDurationMs(aggregationDuration))
 	if aggregateErr != nil {
 		return aggregateErr
 	}

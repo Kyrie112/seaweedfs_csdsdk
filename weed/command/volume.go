@@ -82,6 +82,7 @@ type VolumeServerOptions struct {
 	computeCSDEnabled             *bool
 	computeCSDEndpoint            *string
 	computeCSDTimeout             *time.Duration
+	computeCSDStrict              *bool
 	debug                         *bool
 	debugPort                     *int
 	diskIOProbe                   *bool
@@ -242,6 +243,7 @@ func init() {
 	v.computeCSDEnabled = cmdVolume.Flag.Bool("volume.compute.csd.enabled", false, "enable native CSD/near-storage compute through a compute agent")
 	v.computeCSDEndpoint = cmdVolume.Flag.String("volume.compute.csd.endpoint", "", "CSD compute agent base URL, e.g. http://127.0.0.1:18090")
 	v.computeCSDTimeout = cmdVolume.Flag.Duration("volume.compute.csd.timeout", 60*time.Second, "timeout for each CSD compute request")
+	v.computeCSDStrict = cmdVolume.Flag.Bool("volume.compute.csd.strict", false, "return an explicit node error when a supported CSD compute request cannot reach the agent instead of falling back to the script path")
 	v.debug = cmdVolume.Flag.Bool("debug", false, "serves runtime profiling data via pprof on the port specified by -debug.port")
 	v.debugPort = cmdVolume.Flag.Int("debug.port", 6060, "http port for debugging")
 	v.setDiskIOProbeDefaults()
@@ -471,6 +473,10 @@ func (v VolumeServerOptions) startVolumeServer(volumeFolders, maxVolumeCounts, v
 	if v.computeCSDTimeout != nil {
 		computeCSDTimeout = *v.computeCSDTimeout
 	}
+	computeCSDStrict := false
+	if v.computeCSDStrict != nil {
+		computeCSDStrict = *v.computeCSDStrict
+	}
 	volumeServer := weed_server.NewVolumeServer(volumeMux, publicVolumeMux,
 		*v.ip, *v.port, *v.portGrpc, *v.publicUrl, volumeServerId,
 		v.folders, v.folderMaxLimits, minFreeSpaces, diskTypes, folderTags,
@@ -498,6 +504,7 @@ func (v VolumeServerOptions) startVolumeServer(volumeFolders, maxVolumeCounts, v
 			CSDEnabled:  computeCSDEnabled,
 			CSDEndpoint: computeCSDEndpoint,
 			CSDTimeout:  computeCSDTimeout,
+			CSDStrict:   computeCSDStrict,
 		},
 		diskProbeConfig,
 	)

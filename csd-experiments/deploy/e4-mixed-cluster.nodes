@@ -1,0 +1,7 @@
+# E4 cross-chunk scaling cluster: two local-NVMe CSD nodes and one storage-only node.
+# Replication 002 gives every chunk one replica on each node; the scheduler can
+# therefore fan chunks out across two SmartSSD devices while tan09 remains the
+# storage-only control and master/filer host.
+tan09         192.168.0.9       false     /home/dess/seaweed-e4/data
+tan10         192.168.0.10      true      /mnt/smartssd/seaweed-e4-data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e4-data

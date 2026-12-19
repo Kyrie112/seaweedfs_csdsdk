@@ -1,0 +1,11 @@
+operator,chunk_count,tests,passes,failures,reference_matches,direct_path_checks,replica_layout_checks
+rawsum64,1,20,20,0,20,20,20
+rawsum64,4,20,20,0,20,20,20
+rawsum64,8,20,20,0,20,20,20
+rawsum64,16,20,20,0,20,20,20
+rawsum64,32,20,20,0,20,20,20
+real_image_topk,1,20,20,0,20,20,20
+real_image_topk,4,20,20,0,20,20,20
+real_image_topk,8,20,20,0,20,20,20
+real_image_topk,16,20,20,0,20,20,20
+real_image_topk,32,20,20,0,20,20,20

@@ -116,3 +116,77 @@ func TestRankAndReserveIncrementsInflight(t *testing.T) {
 		t.Fatalf("after release, expected original first replica %s, got %s", first, third)
 	}
 }
+
+func TestParseComputeSchedulePolicy(t *testing.T) {
+	tests := []struct {
+		raw     string
+		want    computeSchedulePolicy
+		wantErr bool
+	}{
+		{raw: "", want: schedulePolicyCSDLoadFailover},
+		{raw: "random", want: schedulePolicyRandom},
+		{raw: "csd", want: schedulePolicyCSD},
+		{raw: "csd-load", want: schedulePolicyCSDLoad},
+		{raw: "csd-load-failover", want: schedulePolicyCSDLoadFailover},
+		{raw: "unknown", wantErr: true},
+	}
+	for _, test := range tests {
+		got, err := parseComputeSchedulePolicy(test.raw)
+		if (err != nil) != test.wantErr {
+			t.Fatalf("parseComputeSchedulePolicy(%q) error = %v, wantErr %t", test.raw, err, test.wantErr)
+		}
+		if !test.wantErr && got != test.want {
+			t.Fatalf("parseComputeSchedulePolicy(%q) = %q, want %q", test.raw, got, test.want)
+		}
+	}
+}
+
+func TestComputeFetchAttemptLimit(t *testing.T) {
+	for _, policy := range []computeSchedulePolicy{
+		schedulePolicyRandom, schedulePolicyCSD, schedulePolicyCSDLoad,
+	} {
+		if got := computeFetchAttemptLimit(policy, 3); got != 1 {
+			t.Fatalf("policy %s attempt limit = %d, want 1", policy, got)
+		}
+	}
+	if got := computeFetchAttemptLimit(schedulePolicyCSDLoadFailover, 3); got != 3 {
+		t.Fatalf("failover attempt limit = %d, want 3", got)
+	}
+}
+
+func TestRankCandidatesForPolicyRandomExploresAllReplicas(t *testing.T) {
+	candidates := []csdCandidate{
+		{Host: "csd-a:8080", CSDEnabled: true},
+		{Host: "storage:8080", CSDEnabled: false},
+	}
+	seen := make(map[string]int)
+	for i := 0; i < 200; i++ {
+		ranked := rankCandidatesForPolicy(candidates, nil, nil, nil, 0, schedulePolicyRandom)
+		if len(ranked) != 2 {
+			t.Fatalf("iteration %d: got %d candidates, want 2", i, len(ranked))
+		}
+		seen[ranked[0].Host]++
+	}
+	if seen["csd-a:8080"] == 0 || seen["storage:8080"] == 0 {
+		t.Fatalf("random policy did not explore both replicas: %v", seen)
+	}
+}
+
+func TestRankCandidatesForPolicyCSDIgnoresLoad(t *testing.T) {
+	busy := csdCandidate{Host: "a:8080", CSDEnabled: true, ProbeLatencyMs: 1}
+	idle := csdCandidate{Host: "b:8080", CSDEnabled: true, ProbeLatencyMs: 2}
+	loadOf := func(host string) csdLoad {
+		if host == busy.Host {
+			return csdLoad{Bytes: 8 << 20, Reqs: 1}
+		}
+		return csdLoad{}
+	}
+	csdRanked := rankCandidatesForPolicy([]csdCandidate{busy, idle}, loadOf, nil, nil, 8<<20, schedulePolicyCSD)
+	if csdRanked[0].Host != busy.Host {
+		t.Fatalf("csd policy should ignore load and keep deterministic preference %q, got %q", busy.Host, csdRanked[0].Host)
+	}
+	loadRanked := rankCandidatesForPolicy([]csdCandidate{busy, idle}, loadOf, nil, nil, 8<<20, schedulePolicyCSDLoad)
+	if loadRanked[0].Host != idle.Host {
+		t.Fatalf("csd-load policy should prefer idle replica %q, got %q", idle.Host, loadRanked[0].Host)
+	}
+}

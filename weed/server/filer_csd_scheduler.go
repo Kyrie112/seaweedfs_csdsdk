@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/seaweedfs/seaweedfs/weed/glog"
@@ -17,6 +18,43 @@ const (
 	csdProbeTimeout     = 750 * time.Millisecond
 	csdProbeConcurrency = 8
 )
+
+type computeSchedulePolicy string
+
+const (
+	schedulePolicyRandom          computeSchedulePolicy = "random"
+	schedulePolicyCSD             computeSchedulePolicy = "csd"
+	schedulePolicyCSDLoad         computeSchedulePolicy = "csd-load"
+	schedulePolicyCSDLoadFailover computeSchedulePolicy = "csd-load-failover"
+	defaultComputeSchedulePolicy  computeSchedulePolicy = schedulePolicyCSDLoadFailover
+)
+
+func parseComputeSchedulePolicy(raw string) (computeSchedulePolicy, error) {
+	policy := computeSchedulePolicy(strings.ToLower(strings.TrimSpace(raw)))
+	if policy == "" {
+		return defaultComputeSchedulePolicy, nil
+	}
+	switch policy {
+	case schedulePolicyRandom, schedulePolicyCSD, schedulePolicyCSDLoad, schedulePolicyCSDLoadFailover:
+		return policy, nil
+	default:
+		return "", fmt.Errorf("schedule_policy must be one of random, csd, csd-load, csd-load-failover")
+	}
+}
+
+func (p computeSchedulePolicy) failoverEnabled() bool {
+	return p == schedulePolicyCSDLoadFailover
+}
+
+func computeFetchAttemptLimit(policy computeSchedulePolicy, replicas int) int {
+	if replicas < 1 {
+		return 0
+	}
+	if policy.failoverEnabled() {
+		return replicas
+	}
+	return 1
+}
 
 type csdReplicaCapability struct {
 	Host           string
@@ -117,6 +155,10 @@ func (fs *FilerServer) probeCSDStatus(ctx context.Context, statusURL string, out
 // The returned release function must be called when the attempt finishes, on
 // both the success and the failure path.
 func (fs *FilerServer) rankAndReserve(ctx context.Context, urlStrings []string, weightBytes int64, exclude map[string]struct{}, preferred *hostPreference) (string, func(), error) {
+	return fs.rankAndReserveWithPolicy(ctx, urlStrings, weightBytes, exclude, preferred, defaultComputeSchedulePolicy)
+}
+
+func (fs *FilerServer) rankAndReserveWithPolicy(ctx context.Context, urlStrings []string, weightBytes int64, exclude map[string]struct{}, preferred *hostPreference, policy computeSchedulePolicy) (string, func(), error) {
 	candidates := fs.probeReplicaCapabilities(ctx, urlStrings)
 	if weightBytes <= 0 {
 		weightBytes = 1
@@ -129,7 +171,7 @@ func (fs *FilerServer) rankAndReserve(ctx context.Context, urlStrings []string, 
 	if fs.csdInflightReqs == nil {
 		fs.csdInflightReqs = make(map[string]int64)
 	}
-	ranked := rankCandidates(candidates, fs.csdLoadOfLocked, exclude, preferred.has, weightBytes)
+	ranked := rankCandidatesForPolicy(candidates, fs.csdLoadOfLocked, exclude, preferred.has, weightBytes, policy)
 	if len(ranked) == 0 {
 		fs.csdSchedMu.Unlock()
 		if len(exclude) > 0 {

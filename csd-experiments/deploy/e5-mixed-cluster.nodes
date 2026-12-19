@@ -1,0 +1,5 @@
+# E5 heterogeneous replica-scheduling cluster: tan10/tan11 expose local-NVMe
+# CSD compute, while tan09 is the storage-only control and master/filer host.
+tan09         192.168.0.9       false     /home/dess/seaweed-e5/data
+tan10         192.168.0.10      true      /mnt/smartssd/seaweed-e5-data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e5-data

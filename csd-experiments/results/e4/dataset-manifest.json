@@ -1,0 +1,60 @@
+{
+  "chunk_size_mib": 8,
+  "dataset": "CIFAR-10 deterministic prefix corpus",
+  "files": {
+    "1": {
+      "bytes": 4194304,
+      "chunk_count": 1,
+      "path": "/home/tan/new_workspace/tmpbuild/e4_image_data/cifar10_4MiB.bin",
+      "records": 1024,
+      "sha256": "f4e5aaeeff383524d0b261690f6b4ca38549a841e5f8b0b4815d2529fad1db07",
+      "size_mib": 4,
+      "sum64_expected": "2665853633024557809",
+      "topk_expected": "125:3149,425:3171,485:3253,285:3263,86:3283"
+    },
+    "16": {
+      "bytes": 134217728,
+      "chunk_count": 16,
+      "path": "/home/tan/new_workspace/tmpbuild/e4_image_data/cifar10_128MiB.bin",
+      "records": 32768,
+      "sha256": "9bfdcd07159cac50e259cd7e422c138a30e7857d05bf19e19ca9cc9b2130679f",
+      "size_mib": 128,
+      "sum64_expected": "17217160928734078473",
+      "topk_expected": "22812:2305,22364:2411,23376:2450,2116:2602,8321:2607"
+    },
+    "32": {
+      "bytes": 268435456,
+      "chunk_count": 32,
+      "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_256MiB.bin",
+      "records": 65536,
+      "sha256": "0dd17113846fcef3e42416a835d354c279c6a5c9ca53ca8dcf18e49f3242ea57",
+      "size_mib": 256,
+      "sum64_expected": "13234411079627643892",
+      "topk_expected": "22812:2305,22364:2411,23376:2450,33209:2467,51267:2510"
+    },
+    "4": {
+      "bytes": 33554432,
+      "chunk_count": 4,
+      "path": "/home/tan/new_workspace/tmpbuild/e4_image_data/cifar10_32MiB.bin",
+      "records": 8192,
+      "sha256": "5f3fe2f4934561ad501429d908c6901eb5b209bd55b22a3fb3103501c9564618",
+      "size_mib": 32,
+      "sum64_expected": "9926159921248351366",
+      "topk_expected": "2116:2602,4449:2819,6182:2821,6368:2822,7965:2833"
+    },
+    "8": {
+      "bytes": 67108864,
+      "chunk_count": 8,
+      "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_64MiB.bin",
+      "records": 16384,
+      "sha256": "9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39",
+      "size_mib": 64,
+      "sum64_expected": "15704770168794291925",
+      "topk_expected": "2116:2602,8321:2607,12580:2711,4449:2819,6182:2821"
+    }
+  },
+  "query_base64": "RgAAAE0AAABMAAAAjwAAAJoAAACdAAAAnwAAAKoAAACoAAAAdwAAAH0AAAB3AAAAbwAAAG8AAABYAAAAfwAAAHIAAABaAAAAbgAAAGIAAABQAAAAggAAAIAAAABeAAAAbAAAAG4AAABUAAAAVwAAAFMAAABDAAAAZAAAAGUAAABPAAAAegAAAH8AAABmAAAAcgAAAHQAAABZAAAAbAAAAG8AAABXAAAAYwAAAGQAAABRAAAAXgAAAF0AAABOAAAAEAAAAAsAAAAVAAAAEwAAAAwAAAAYAAAAEwAAABUAAAAQAAAAEwAAAAsAAAARAAAADgAAABMAAAAKAAAACgAAABkAAAAHAAAACwAAAA8AAAARAAAACgAAAAwAAAAHAAAACQAAAAYAAAAIAAAABwAAAAwAAAAIAAAACgAAAAMAAADoAQAAAAAAAAAAAAAAAAAATAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAQBAADwBQAACAAAAAAAAAAAAAAAwAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAFgDAAB0AAAAGAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAQAA",
+  "query_sha256": "445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b",
+  "record_size": 4096,
+  "topk": 5
+}

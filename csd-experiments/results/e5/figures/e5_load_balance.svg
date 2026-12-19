@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="580" viewBox="0 0 1160 580" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="580.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E5 load balance and Jain fairness</text>
+<text x="310.0" y="60" text-anchor="middle" font-size="13" font-family="DejaVu Sans, sans-serif" fill="#111111">Node distribution (concurrency 8)</text>
+<line x1="150.0" y1="88.0" x2="168.0" y2="88.0" stroke="#888888" stroke-width="2.2"/><circle cx="159.0" cy="88.0" r="3" fill="#888888" stroke="#FFFFFF" stroke-width="0.8"/><text x="174.0" y="91.5" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">tan09 (storage-only)</text>
+<line x1="287.3" y1="88.0" x2="305.3" y2="88.0" stroke="#4477AA" stroke-width="2.2"/><circle cx="296.3" cy="88.0" r="3" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"/><text x="311.3" y="91.5" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">tan10 (CSD)</text>
+<line x1="424.7" y1="88.0" x2="442.7" y2="88.0" stroke="#228833" stroke-width="2.2"/><circle cx="433.7" cy="88.0" r="3" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"/><text x="448.7" y="91.5" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">tan11 (CSD)</text>
+<text x="143.0" y="166.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Random</text>
+<rect x="152.0" y="142.0" width="150.5" height="42.0" fill="#888888"><title>Random on tan09: 38.0%</title></rect>
+<text x="227.2" y="166.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">38%</text>
+<rect x="302.5" y="142.0" width="122.8" height="42.0" fill="#4477AA"><title>Random on tan10: 31.0%</title></rect>
+<text x="363.9" y="166.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">31%</text>
+<rect x="425.2" y="142.0" width="122.8" height="42.0" fill="#228833"><title>Random on tan11: 31.0%</title></rect>
+<text x="486.6" y="166.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">31%</text>
+<text x="143.0" y="240.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">CSD</text>
+<rect x="152.0" y="216.0" width="396.0" height="42.0" fill="#4477AA"><title>CSD-aware on tan10: 100.0%</title></rect>
+<text x="350.0" y="240.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">100%</text>
+<text x="143.0" y="314.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">CSD+load</text>
+<rect x="152.0" y="290.0" width="198.0" height="42.0" fill="#4477AA"><title>CSD+load on tan10: 50.0%</title></rect>
+<text x="251.0" y="314.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">50%</text>
+<rect x="350.0" y="290.0" width="198.0" height="42.0" fill="#228833"><title>CSD+load on tan11: 50.0%</title></rect>
+<text x="449.0" y="314.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">50%</text>
+<text x="143.0" y="388.0" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Failover</text>
+<rect x="152.0" y="364.0" width="205.9" height="42.0" fill="#4477AA"><title>CSD+load+failover on tan10: 52.0%</title></rect>
+<text x="255.0" y="388.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">52%</text>
+<rect x="357.9" y="364.0" width="190.1" height="42.0" fill="#228833"><title>CSD+load+failover on tan11: 48.0%</title></rect>
+<text x="453.0" y="388.0" text-anchor="middle" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">48%</text>
+<line x1="152.0" y1="122.0" x2="152.0" y2="472.0" stroke="#333333" stroke-width="1"/><line x1="152.0" y1="472.0" x2="548.0" y2="472.0" stroke="#333333" stroke-width="1"/>
+<text x="152.0" y="492.0" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">0%</text>
+<text x="350.0" y="492.0" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">50%</text>
+<text x="548.0" y="492.0" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">100%</text>
+<text x="880.0" y="60" text-anchor="middle" font-size="13" font-family="DejaVu Sans, sans-serif" fill="#111111">Jain fairness index (3 nodes)</text>
+<line x1="630.0" y1="88.0" x2="648.0" y2="88.0" stroke="#888888" stroke-width="2.2"/><circle cx="639.0" cy="88.0" r="3" fill="#888888" stroke="#FFFFFF" stroke-width="0.8"/><text x="654.0" y="91.5" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Random</text>
+<line x1="758.0" y1="88.0" x2="776.0" y2="88.0" stroke="#EE7733" stroke-width="2.2"/><circle cx="767.0" cy="88.0" r="3" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"/><text x="782.0" y="91.5" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">CSD</text>
+<line x1="886.0" y1="88.0" x2="904.0" y2="88.0" stroke="#4477AA" stroke-width="2.2"/><circle cx="895.0" cy="88.0" r="3" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"/><text x="910.0" y="91.5" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">CSD+load</text>
+<line x1="1014.0" y1="88.0" x2="1032.0" y2="88.0" stroke="#228833" stroke-width="2.2"/><circle cx="1023.0" cy="88.0" r="3" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"/><text x="1038.0" y="91.5" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Failover</text>
+<line x1="682.0" y1="472.0" x2="1118.0" y2="472.0" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="674.0" y="475.0" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">0</text>
+<line x1="682.0" y1="384.5" x2="1118.0" y2="384.5" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="674.0" y="387.5" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">0.25</text>
+<line x1="682.0" y1="297.0" x2="1118.0" y2="297.0" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="674.0" y="300.0" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">0.5</text>
+<line x1="682.0" y1="209.5" x2="1118.0" y2="209.5" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="674.0" y="212.5" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">0.75</text>
+<line x1="682.0" y1="122.0" x2="1118.0" y2="122.0" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="674.0" y="125.0" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">1</text>
+<line x1="736.5" y1="122.0" x2="736.5" y2="472.0" stroke="#ECECEC" stroke-width="0.7"/><text x="736.5" y="494.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1</text>
+<line x1="845.5" y1="122.0" x2="845.5" y2="472.0" stroke="#ECECEC" stroke-width="0.7"/><text x="845.5" y="494.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">4</text>
+<line x1="954.5" y1="122.0" x2="954.5" y2="472.0" stroke="#ECECEC" stroke-width="0.7"/><text x="954.5" y="494.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">8</text>
+<line x1="1063.5" y1="122.0" x2="1063.5" y2="472.0" stroke="#ECECEC" stroke-width="0.7"/><text x="1063.5" y="494.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">16</text>
+<polyline points="736.5,128.3 845.5,130.3 954.5,125.4 1063.5,125.4" fill="none" stroke="#888888" stroke-width="2.2"/>
+<circle cx="736.5" cy="128.3" r="3.5" fill="#888888" stroke="#FFFFFF" stroke-width="1"><title>Random, concurrency 1: Jain=0.982</title></circle>
+<circle cx="845.5" cy="130.3" r="3.5" fill="#888888" stroke="#FFFFFF" stroke-width="1"><title>Random, concurrency 4: Jain=0.976</title></circle>
+<circle cx="954.5" cy="125.4" r="3.5" fill="#888888" stroke="#FFFFFF" stroke-width="1"><title>Random, concurrency 8: Jain=0.990</title></circle>
+<circle cx="1063.5" cy="125.4" r="3.5" fill="#888888" stroke="#FFFFFF" stroke-width="1"><title>Random, concurrency 16: Jain=0.990</title></circle>
+<polyline points="736.5,355.3 845.5,355.3 954.5,355.3 1063.5,355.3" fill="none" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="736.5" cy="355.3" r="3.5" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>CSD-aware, concurrency 1: Jain=0.333</title></circle>
+<circle cx="845.5" cy="355.3" r="3.5" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>CSD-aware, concurrency 4: Jain=0.333</title></circle>
+<circle cx="954.5" cy="355.3" r="3.5" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>CSD-aware, concurrency 8: Jain=0.333</title></circle>
+<circle cx="1063.5" cy="355.3" r="3.5" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>CSD-aware, concurrency 16: Jain=0.333</title></circle>
+<polyline points="736.5,355.3 845.5,239.0 954.5,238.7 1063.5,238.7" fill="none" stroke="#4477AA" stroke-width="2.2"/>
+<circle cx="736.5" cy="355.3" r="3.5" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD+load, concurrency 1: Jain=0.333</title></circle>
+<circle cx="845.5" cy="239.0" r="3.5" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD+load, concurrency 4: Jain=0.666</title></circle>
+<circle cx="954.5" cy="238.7" r="3.5" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD+load, concurrency 8: Jain=0.667</title></circle>
+<circle cx="1063.5" cy="238.7" r="3.5" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD+load, concurrency 16: Jain=0.667</title></circle>
+<polyline points="736.5,355.3 845.5,239.0 954.5,239.0 1063.5,238.7" fill="none" stroke="#228833" stroke-width="2.2"/>
+<circle cx="736.5" cy="355.3" r="3.5" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD+load+failover, concurrency 1: Jain=0.333</title></circle>
+<circle cx="845.5" cy="239.0" r="3.5" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD+load+failover, concurrency 4: Jain=0.666</title></circle>
+<circle cx="954.5" cy="239.0" r="3.5" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD+load+failover, concurrency 8: Jain=0.666</title></circle>
+<circle cx="1063.5" cy="238.7" r="3.5" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD+load+failover, concurrency 16: Jain=0.667</title></circle>
+<line x1="682.0" y1="122.0" x2="682.0" y2="472.0" stroke="#333333" stroke-width="1"/><line x1="682.0" y1="472.0" x2="1118.0" y2="472.0" stroke="#333333" stroke-width="1"/><text x="900.0" y="516.0" text-anchor="middle" font-size="10.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Client concurrency</text>
+<text x="1136" y="562" text-anchor="end" font-size="9.3" font-family="DejaVu Sans, sans-serif" fill="#555555">Jain index is computed over tan09/tan10/tan11 successful selections; a high random index can include CPU fallback and must be read with the CSD hit rate</text></svg>

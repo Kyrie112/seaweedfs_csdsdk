@@ -2,6 +2,7 @@ package weed_server
 
 import (
 	"context"
+	"math/rand/v2"
 	"net/url"
 	"sort"
 	"sync"
@@ -124,6 +125,52 @@ func rankCandidates(candidates []csdCandidate, loadOf func(host string) csdLoad,
 		return a.Host < b.Host
 	})
 	return ranked
+}
+
+// rankCandidatesForPolicy applies the E5 scheduling policy before the final
+// replica selection. random explores every replica uniformly; csd applies the
+// capability constraint without load feedback; csd-load and
+// csd-load-failover retain the balanced byte/request objective.
+func rankCandidatesForPolicy(candidates []csdCandidate, loadOf func(host string) csdLoad, exclude map[string]struct{},
+	preferred func(host string) bool, loadMargin int64, policy computeSchedulePolicy) []csdCandidate {
+	switch policy {
+	case schedulePolicyRandom:
+		ranked := make([]csdCandidate, 0, len(candidates))
+		for _, candidate := range candidates {
+			if exclude != nil {
+				if _, skipped := exclude[candidate.Host]; skipped {
+					continue
+				}
+			}
+			ranked = append(ranked, candidate)
+		}
+		rand.Shuffle(len(ranked), func(i, j int) {
+			ranked[i], ranked[j] = ranked[j], ranked[i]
+		})
+		return ranked
+	case schedulePolicyCSD:
+		ranked := make([]csdCandidate, 0, len(candidates))
+		for _, candidate := range candidates {
+			if exclude != nil {
+				if _, skipped := exclude[candidate.Host]; skipped {
+					continue
+				}
+			}
+			ranked = append(ranked, candidate)
+		}
+		sort.SliceStable(ranked, func(i, j int) bool {
+			if ranked[i].CSDEnabled != ranked[j].CSDEnabled {
+				return ranked[i].CSDEnabled
+			}
+			if ranked[i].ProbeLatencyMs != ranked[j].ProbeLatencyMs {
+				return ranked[i].ProbeLatencyMs < ranked[j].ProbeLatencyMs
+			}
+			return ranked[i].Host < ranked[j].Host
+		})
+		return ranked
+	default:
+		return rankCandidates(candidates, loadOf, exclude, preferred, loadMargin)
+	}
 }
 
 // csdCandidateURLs projects ranked candidates back to the URL list callers use

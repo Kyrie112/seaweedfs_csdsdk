@@ -260,6 +260,14 @@ func (vs *VolumeServer) tryHandleCSDCompute(
 			writeJsonError(w, r, http.StatusConflict, err)
 			return true
 		}
+		if vs.computeConfig.CSDStrict {
+			glog.Warningf("CSD compute %q volume %d needle %d strict failure: %v",
+				operation, volumeId, n.Id, err)
+			w.Header().Set(csdHeaderErrorClass, string(classNodeError))
+			writeJsonError(w, r, http.StatusServiceUnavailable,
+				fmt.Errorf("csd agent unavailable: %w", err))
+			return true
+		}
 		glog.Warningf("CSD compute %q volume %d needle %d: %v", operation, volumeId, n.Id, err)
 		return false
 	}

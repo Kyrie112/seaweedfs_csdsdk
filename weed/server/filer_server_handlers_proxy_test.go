@@ -125,3 +125,67 @@ func TestSummarizeComputeTimingCompositeCSDPaths(t *testing.T) {
 		t.Fatalf("unexpected aggregated stages: %+v", summary)
 	}
 }
+
+func TestParseComputeFanout(t *testing.T) {
+	tests := []struct {
+		name    string
+		raw     string
+		want    int
+		wantErr bool
+	}{
+		{name: "default", raw: "", want: computeChunkFanoutConcurrency},
+		{name: "minimum", raw: "1", want: 1},
+		{name: "experiment grid", raw: "4", want: 4},
+		{name: "maximum", raw: "32", want: computeChunkMaxFanout},
+		{name: "zero", raw: "0", wantErr: true},
+		{name: "negative", raw: "-1", wantErr: true},
+		{name: "too large", raw: "33", wantErr: true},
+		{name: "not a number", raw: "many", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := parseComputeFanout(test.raw)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("parseComputeFanout(%q) error = %v, wantErr %t", test.raw, err, test.wantErr)
+			}
+			if !test.wantErr && got != test.want {
+				t.Fatalf("parseComputeFanout(%q) = %d, want %d", test.raw, got, test.want)
+			}
+		})
+	}
+}
+
+func TestEffectiveComputeFanout(t *testing.T) {
+	tests := []struct {
+		requested int
+		chunks    int
+		want      int
+	}{
+		{requested: 8, chunks: 1, want: 1},
+		{requested: 4, chunks: 16, want: 4},
+		{requested: 8, chunks: 4, want: 4},
+		{requested: 1, chunks: 32, want: 1},
+		{requested: 8, chunks: 0, want: 0},
+	}
+	for _, test := range tests {
+		if got := effectiveComputeFanout(test.requested, test.chunks); got != test.want {
+			t.Fatalf("effectiveComputeFanout(%d, %d) = %d, want %d", test.requested, test.chunks, got, test.want)
+		}
+	}
+}
+
+func TestSummarizeComputeTimingScheduleDiagnostics(t *testing.T) {
+	summary := summarizeComputeTiming([]chunkComputeTiming{
+		{Host: "192.168.0.11:8080", Attempts: 1},
+		{Host: "192.168.0.10:8080", Attempts: 2, FailedHosts: []string{"192.168.0.11:8080"}},
+	})
+	if summary.HostHits["192.168.0.11:8080"] != 1 || summary.HostHits["192.168.0.10:8080"] != 1 {
+		t.Fatalf("unexpected host hits: %+v", summary.HostHits)
+	}
+	if summary.FailedHosts["192.168.0.11:8080"] != 1 {
+		t.Fatalf("unexpected failed host counts: %+v", summary.FailedHosts)
+	}
+	if summary.Retries != 1 || summary.RetrySuccess != 1 {
+		t.Fatalf("unexpected retry summary: %+v", summary)
+	}
+}

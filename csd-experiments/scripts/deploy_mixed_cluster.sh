@@ -36,6 +36,7 @@ DEFAULT_REPLICATION=${DEFAULT_REPLICATION:-001}
 AGENT_CACHE_POLICY=${AGENT_CACHE_POLICY:-auto}
 AGENT_MEMORY_PATH=${AGENT_MEMORY_PATH:-p2p}
 COMPUTE_SCRIPT_DIR=${COMPUTE_SCRIPT_DIR:-/home/dess/compute_program}
+COMPUTE_CSD_STRICT=${COMPUTE_CSD_STRICT:-0}
 VOLUME_IDLE_TIMEOUT=${VOLUME_IDLE_TIMEOUT:-30}
 CPU_AFFINITY=${CPU_AFFINITY:-}
 IMAGES=${IMAGES:-4096}
@@ -309,10 +310,10 @@ start_volume() {
     ssh_run "$ip" bash -s -- \
         "$REMOTE_DIR" "$ip" "${NODE_IPS[0]}" "$MASTER_PORT" "$VOLUME_PORT" \
         "$data_dir" "$VOLUME_MAX" "$csd" "$AGENT_PORT" "$COMPUTE_SCRIPT_DIR" \
-        "$VOLUME_IDLE_TIMEOUT" "$CPU_AFFINITY" <<'REMOTE'
+        "$VOLUME_IDLE_TIMEOUT" "$COMPUTE_CSD_STRICT" "$CPU_AFFINITY" <<'REMOTE'
 set -euo pipefail
 root=$1 ip=$2 master_ip=$3 master_port=$4 volume_port=$5
-data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9 compute_script_dir=${10} idle_timeout=${11} affinity=${12:-}
+data_dir=$6 max_volumes=$7 csd=$8 agent_port=$9 compute_script_dir=${10} idle_timeout=${11} csd_strict=${12:-0} affinity=${13:-}
 cd "$root"
 args=(
     volume
@@ -327,6 +328,7 @@ args=(
     -volume.compute.timeout=300s
     -volume.compute.maxOutputMB=16
     -volume.compute.csd.enabled="$csd"
+    -volume.compute.csd.strict="$csd_strict"
 )
 if [ "$csd" = true ]; then
     args+=(
