@@ -1,0 +1,13 @@
+strategy,size_mib,cache_state,requests,expected_path,observed_paths,selection_accuracy,latency_p50_ms,probe_p50_us,probe_p95_us,cache_hit_delta_sum,cache_miss_delta_sum,cache_partial_delta_sum
+auto,4,cold,3,direct,direct=3,1.000000,182.740,45.000,53.100,0,3,0
+auto,4,partial50,3,direct,direct=3,1.000000,112.251,86.000,90.500,0,0,3
+auto,4,hot,3,cache,cache=3,1.000000,632.837,127.000,134.200,3,0,0
+auto,16,cold,3,direct,direct=3,1.000000,184.990,132.000,132.900,0,3,0
+auto,16,partial50,3,direct,direct=3,1.000000,197.793,313.000,340.000,0,0,3
+auto,16,hot,3,cache,cache=3,1.000000,2192.840,518.000,518.900,3,0,0
+auto,64,cold,3,direct,direct=3,1.000000,426.190,476.000,490.400,0,3,0
+auto,64,partial50,3,direct,direct=3,1.000000,410.791,1104.000,1160.700,0,0,3
+auto,64,hot,3,cache,cache=3,1.000000,8382.618,1368.000,1443.600,3,0,0
+auto,256,cold,3,direct,direct=3,1.000000,1290.616,1916.000,1916.000,0,3,0
+auto,256,partial50,3,direct,direct=3,1.000000,1284.787,4279.000,4364.500,0,0,3
+auto,256,hot,3,cache,cache=3,1.000000,33210.346,7342.000,8359.000,3,0,0

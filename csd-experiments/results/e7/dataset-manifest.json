@@ -1,0 +1,73 @@
+{
+  "dataset": "CIFAR-10",
+  "datasets": [
+    {
+      "cookie": 3875536900,
+      "expected_result": "125:3149,425:3171,485:3253,285:3263,86:3283",
+      "file_sha256": "a328daf3927baea464abd89b6c7da736213029eac3bea33d25356a0cb2d4ba2f",
+      "file_size": 4194816,
+      "layout": "aligned",
+      "needle_id": 4,
+      "path": "/mnt/smartssd/seaweed-m1-p2p-data/e7-data/e7-4MiB-aligned.bin",
+      "payload_offset": 512,
+      "payload_sha256": "f4e5aaeeff383524d0b261690f6b4ca38549a841e5f8b0b4815d2529fad1db07",
+      "payload_shift": 0,
+      "payload_size": 4194304,
+      "read_offset": 512,
+      "read_size": 4194304,
+      "size_mib": 4
+    },
+    {
+      "cookie": 3875536912,
+      "expected_result": "2116:2602,2153:2851,2043:2882,1883:2902,3675:2906",
+      "file_sha256": "c5f75e4480c619dd0f1e6b8b63135859ae0459d8c96592a69a972130f72c5e3c",
+      "file_size": 16777728,
+      "layout": "aligned",
+      "needle_id": 16,
+      "path": "/mnt/smartssd/seaweed-m1-p2p-data/e7-data/e7-16MiB-aligned.bin",
+      "payload_offset": 512,
+      "payload_sha256": "da6a28d18fb8f49343578b3a177402955088289911f0bf5faf8e7ecc06470f80",
+      "payload_shift": 0,
+      "payload_size": 16777216,
+      "read_offset": 512,
+      "read_size": 16777216,
+      "size_mib": 16
+    },
+    {
+      "cookie": 3875536960,
+      "expected_result": "2116:2602,8321:2607,12580:2711,4449:2819,6182:2821",
+      "file_sha256": "d24fae48c5e6f089f8e75d73ad75e2165db66783c25531c6d43735a0e06f4569",
+      "file_size": 67109376,
+      "layout": "aligned",
+      "needle_id": 64,
+      "path": "/mnt/smartssd/seaweed-m1-p2p-data/e7-data/e7-64MiB-aligned.bin",
+      "payload_offset": 512,
+      "payload_sha256": "9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39",
+      "payload_shift": 0,
+      "payload_size": 67108864,
+      "read_offset": 512,
+      "read_size": 67108864,
+      "size_mib": 64
+    },
+    {
+      "cookie": 3875537152,
+      "expected_result": "22812:2305,22364:2411,23376:2450,33209:2467,51267:2510",
+      "file_sha256": "bdb930c6a7f39c2474ed84d7bc0ee0061d76b37440ae5140c9bc946e3fbc05f9",
+      "file_size": 268435968,
+      "layout": "aligned",
+      "needle_id": 256,
+      "path": "/mnt/smartssd/seaweed-m1-p2p-data/e7-data/e7-256MiB-aligned.bin",
+      "payload_offset": 512,
+      "payload_sha256": "0dd17113846fcef3e42416a835d354c279c6a5c9ca53ca8dcf18e49f3242ea57",
+      "payload_shift": 0,
+      "payload_size": 268435456,
+      "read_offset": 512,
+      "read_size": 268435456,
+      "size_mib": 256
+    }
+  ],
+  "query_base64": "RgAAAE0AAABMAAAAjwAAAJoAAACdAAAAnwAAAKoAAACoAAAAdwAAAH0AAAB3AAAAbwAAAG8AAABYAAAAfwAAAHIAAABaAAAAbgAAAGIAAABQAAAAggAAAIAAAABeAAAAbAAAAG4AAABUAAAAVwAAAFMAAABDAAAAZAAAAGUAAABPAAAAegAAAH8AAABmAAAAcgAAAHQAAABZAAAAbAAAAG8AAABXAAAAYwAAAGQAAABRAAAAXgAAAF0AAABOAAAAEAAAAAsAAAAVAAAAEwAAAAwAAAAYAAAAEwAAABUAAAAQAAAAEwAAAAsAAAARAAAADgAAABMAAAAKAAAACgAAABkAAAAHAAAACwAAAA8AAAARAAAACgAAAAwAAAAHAAAACQAAAAYAAAAIAAAABwAAAAwAAAAIAAAACgAAAAMAAADoAQAAAAAAAAAAAAAAAAAATAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAQBAADwBQAACAAAAAAAAAAAAAAAwAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAFgDAAB0AAAAGAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAQAA",
+  "query_sha256": "445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b",
+  "record_size": 4096,
+  "topk": 5
+}

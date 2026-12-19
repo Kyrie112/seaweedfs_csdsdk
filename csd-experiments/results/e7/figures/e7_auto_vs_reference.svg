@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="540.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E7 auto strategy relative to its matched fixed policy</text>
+<text x="540.0" y="53" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Ratio of median end-to-end latency; 1.0 means identical policy path</text>
+<rect x="86.0" y="71.0" width="12" height="10" fill="#4477AA"/><text x="104.0" y="80.0" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Auto cold / Direct</text>
+<rect x="222.0" y="71.0" width="12" height="10" fill="#EE7733"/><text x="240.0" y="80.0" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Auto partial50 / Direct</text>
+<rect x="388.0" y="71.0" width="12" height="10" fill="#228833"/><text x="406.0" y="80.0" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Auto hot / Buffered</text>
+<line x1="86.0" y1="422.0" x2="1040.0" y2="422.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="76.0" y="425.2" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">0.80x</text>
+<line x1="86.0" y1="360.0" x2="1040.0" y2="360.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="76.0" y="363.2" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1.00x</text>
+<line x1="86.0" y1="298.0" x2="1040.0" y2="298.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="76.0" y="301.2" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1.20x</text>
+<line x1="86.0" y1="236.0" x2="1040.0" y2="236.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="76.0" y="239.2" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1.40x</text>
+<line x1="86.0" y1="174.0" x2="1040.0" y2="174.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="76.0" y="177.2" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1.60x</text>
+<line x1="86.0" y1="112.0" x2="1040.0" y2="112.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="76.0" y="115.2" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#333333">1.80x</text>
+<line x1="86.0" y1="360.0" x2="1040.0" y2="360.0" stroke="#777777" stroke-width="1"/>
+<line x1="205.2" y1="112.0" x2="205.2" y2="422.0" stroke="#ECECEC" stroke-width="0.7"/><text x="205.2" y="445.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">4 MiB</text>
+<line x1="443.8" y1="112.0" x2="443.8" y2="422.0" stroke="#ECECEC" stroke-width="0.7"/><text x="443.8" y="445.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">16 MiB</text>
+<line x1="682.2" y1="112.0" x2="682.2" y2="422.0" stroke="#ECECEC" stroke-width="0.7"/><text x="682.2" y="445.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">64 MiB</text>
+<line x1="920.8" y1="112.0" x2="920.8" y2="422.0" stroke="#ECECEC" stroke-width="0.7"/><text x="920.8" y="445.0" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">256 MiB</text>
+<polyline points="205.2,147.1 443.8,323.4 682.2,333.0 920.8,358.4" fill="none" stroke="#4477AA" stroke-width="2.3"/>
+<circle cx="205.2" cy="147.1" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>4 MiB, cold: 1.687x</title></circle>
+<circle cx="443.8" cy="323.4" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>16 MiB, cold: 1.118x</title></circle>
+<circle cx="682.2" cy="333.0" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>64 MiB, cold: 1.087x</title></circle>
+<circle cx="920.8" cy="358.4" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>256 MiB, cold: 1.005x</title></circle>
+<polyline points="205.2,382.8 443.8,356.1 682.2,344.6 920.8,359.7" fill="none" stroke="#EE7733" stroke-width="2.3"/>
+<circle cx="205.2" cy="382.8" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>4 MiB, partial50: 0.926x</title></circle>
+<circle cx="443.8" cy="356.1" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>16 MiB, partial50: 1.013x</title></circle>
+<circle cx="682.2" cy="344.6" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>64 MiB, partial50: 1.050x</title></circle>
+<circle cx="920.8" cy="359.7" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>256 MiB, partial50: 1.001x</title></circle>
+<polyline points="205.2,350.6 443.8,356.8 682.2,359.7 920.8,359.9" fill="none" stroke="#228833" stroke-width="2.3"/>
+<circle cx="205.2" cy="350.6" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>4 MiB, hot: 1.030x</title></circle>
+<circle cx="443.8" cy="356.8" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>16 MiB, hot: 1.010x</title></circle>
+<circle cx="682.2" cy="359.7" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>64 MiB, hot: 1.001x</title></circle>
+<circle cx="920.8" cy="359.9" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>256 MiB, hot: 1.000x</title></circle>
+<line x1="86.0" y1="112.0" x2="86.0" y2="422.0" stroke="#333333" stroke-width="1"/><line x1="86.0" y1="422.0" x2="1040.0" y2="422.0" stroke="#333333" stroke-width="1"/><text x="24" y="267.0" text-anchor="middle" font-size="10.2" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 24 267.0)">Relative median latency (auto / matched fixed policy)</text><text x="563.0" y="466.0" text-anchor="middle" font-size="10.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Working set</text><text x="1056.0" y="484.0" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#555555">Cold and partial states share the direct code path; hot shares the buffered code path</text></svg>

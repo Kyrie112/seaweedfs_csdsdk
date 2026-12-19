@@ -136,6 +136,7 @@ struct ComputeOutcome {
   int64_t read_us = 0;
   int64_t read_ms = 0;
   int64_t probe_ms = 0;
+  int64_t probe_us = 0;
   int64_t h2d_us = 0;
   int64_t h2d_ms = 0;
   int64_t kernel_us = 0;
@@ -798,6 +799,7 @@ class OpenClRuntime {
         const CacheResidency residency = inspect_cache_residency(
             req.data_file, window.read_offset, available);
         outcome.probe_ms = elapsed_ms(probe_start);
+        outcome.probe_us = elapsed_us(probe_start);
         if (residency.resident) {
           served_from_cache = true;
           outcome.cache_hit = true;
@@ -809,6 +811,7 @@ class OpenClRuntime {
         }
       } catch (const std::exception&) {
         outcome.probe_ms = elapsed_ms(probe_start);
+        outcome.probe_us = elapsed_us(probe_start);
         ++stats_.probe_errors;
       }
     }
@@ -1201,6 +1204,9 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
                << ",\"direct_hits\":" << stats.direct_hits
                << ",\"direct_misses\":" << stats.direct_misses
                << ",\"cache_hits\":" << stats.cache_hits
+               << ",\"cache_misses\":" << stats.cache_misses
+               << ",\"cache_partial\":" << stats.cache_partial
+               << ",\"probe_errors\":" << stats.probe_errors
                << ",\"fault_remaining\":" << runtime.fault_remaining()
                << "}";
       respond(client_fd, 200, response.str());
@@ -1262,6 +1268,7 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
                  << ",\"snapshot\":\"" << outcome.snapshot << "\""
                  << ",\"path\":\"" << outcome.path << "\""
                  << ",\"probe_ms\":" << outcome.probe_ms
+                 << ",\"probe_us\":" << outcome.probe_us
                  << ",\"aligned_kernel\":"
                  << (outcome.aligned_kernel ? "true" : "false") << "}";
         const AgentStats& stats = runtime.stats();
@@ -1275,6 +1282,7 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
                   << " direct=" << (outcome.direct ? "yes" : "no")
                   << " cache_hit=" << (outcome.cache_hit ? "yes" : "no")
                   << " probe_ms=" << outcome.probe_ms
+                  << " probe_us=" << outcome.probe_us
                   << " read_bytes=" << outcome.read_bytes
                   << " read_us=" << outcome.read_us
                   << " read_ms=" << outcome.read_ms
@@ -1289,6 +1297,7 @@ void handle_client(int client_fd, OpenClRuntime& runtime) {
                   << " cache_hits=" << stats.cache_hits
                   << " cache_misses=" << stats.cache_misses
                   << " cache_partial=" << stats.cache_partial
+                  << " probe_errors=" << stats.probe_errors
                   << " stale_ranges=" << stats.stale_ranges
                   << " header_checks=" << stats.header_checks << "\n";
         respond(client_fd, 200, response.str());

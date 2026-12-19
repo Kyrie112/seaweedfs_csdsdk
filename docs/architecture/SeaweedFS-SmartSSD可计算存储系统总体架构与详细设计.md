@@ -217,7 +217,7 @@ PayloadShift = Offset - ReadOffset
 实验表明,数据通路不存在绝对最优选择:
 
 - 冷数据下,O_DIRECT/P2P 可减少页缓存中转;
-- 热数据下,页缓存命中路径通常更快;
+- 页缓存命中能否转化为收益取决于目标内存写入通路；当前 CPU 介导的 P2P buffered 路径在热状态下仍可能远慢于 direct;
 - O_DIRECT 读取不会填充页缓存。
 
 因此 Agent 支持三种策略:
@@ -540,6 +540,7 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 | 图像检索 Top-K 归并 | `weed/server/filer_compute_aggregation.go` | 多 chunk 精确归并已验证 |
 | 副本调度 | `weed/server/filer_csd_scheduler.go` | 已完成单元与集群验证 |
 | 一致性机制 | `weed/server/filer_compute_consistency.go`、`weed/storage/volume_versioning.go` | M1–M4 与 E6 已完成并验证 |
+| 页缓存自适应与探测 | `smartssd/src/csd_agent.cpp` | E7 已完成并验证 |
 
 ## 7. 实验设计与已有证据
 
@@ -552,13 +553,13 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 
 ### 7.2 数据通路实验
 
-64 MB / 16 chunk 实验表明:
+早期 64 MB / 16 chunk 实验表明:
 
 - 冷数据下,对齐窗口 + O_DIRECT 相对修复前路径端到端降低约 26.8%;
-- 热数据下,O_DIRECT 反而慢于缓冲路径;
-- `auto` 策略在热场景获得约 6.2 倍加速,冷场景仅引入可忽略探测成本。
+- 在早期 XRT-host 路径中,热数据下缓冲读取曾优于 O_DIRECT;
+- `auto` 策略曾在该小规模 XRT-host 路径中获得约 6.2 倍加速,冷场景仅引入可忽略探测成本。
 
-该结果说明数据热度是决定近存数据通路收益的重要变量。
+该早期结果说明数据热度是重要变量；但后续 E2 与 E7 证明,是否命中页缓存不能脱离目标内存写入通路单独判断。
 
 后续 E2 进一步在 SmartSSD 本地 agent 上使用真实图像 Top-K 算子，将 4 条路径、2 种缓存状态、2 种存储布局和 4 档规模组合为 576 条测量，得到更细的通路边界：
 
@@ -619,6 +620,16 @@ CIFAR-10 5000 张图片图库实验显示:
 ### 7.5 一致性实验
 
 E6 在 4 MiB 单 chunk 与 64 MiB/8 chunk 的三副本混合集群上完成 69 条实例,结果为 66 PASS、3 SKIPPED、0 FAIL。稳定读取、并发覆盖/删除、compaction、`mutate-on-read`、版本 lease 与延迟 GC、agent 退出、volume 不可用和混合协议均通过；6 次强制 stale 注入返回 409 + `stale_range`,6 次默认重试全部恢复为完整快照 A。compaction 期间 generation 递增且结果始终为完整 B；lease 下活动版本数保持 8,释放后按 7→6→5 回收并收敛至 current + 4 historical。仅“单个副本精确区间滞后”因公开 volume API 无法安全注入而记录为 SKIPPED。详见 [E6 正式结果](../../csd-experiments/results/e6/summary.md)。
+
+### 7.6 自适应缓存策略实验
+
+E7 在 tan11 本地 agent 边界上完成 4/16/64/256 MiB × cold/partial50/hot × buffered/direct/auto 的矩阵及缓存自举实验,共 156/156 条通过。主要结果:
+
+- `auto` 在 84 条矩阵与自举请求中的路径选择准确率为 100%: cold/partial50 选择 direct,hot 与普通读预热后选择 cache;
+- 16–256 MiB 下 Auto 相对匹配固定策略的端到端中位时延比为 1.001–1.118×; hot 状态下 `auto / buffered` 为 1.000–1.030×;
+- `mincore` 探测 P50 从 4 MiB 的 86 us 增加到 256 MiB 的 4279 us,最大 P95 为 8020 us,最大 Agent 内部占比约 0.36%,探针错误为 0;
+- 仅执行 auto compute 时,O_DIRECT 载荷读取不自举页缓存,三次访问后每个规模仍只有 4 个驻留页;普通 buffered read 可把窗口预热至全驻留并触发 cache 路径;
+- 当前 P2P buffered/cache 写入通路比 direct 慢 5.69–25.96×。因此,自适应缓存决策解决了“是否命中页缓存”的选择问题,但端到端最优仍必须同时建模目标内存写入成本。详见 [E7 正式结果](../../csd-experiments/results/e7/summary.md)。
 
 ## 8. 与上游 SeaweedFS 的创新差异
 
@@ -690,6 +701,6 @@ E6 在 4 MiB 单 chunk 与 64 MiB/8 chunk 的三副本混合集群上完成 69 �
 论文中应明确区分:
 
 - FPGA 级 `real_image_topk` 与主机级 `img_topk` 软件原型;
-- 冷数据直读优势与热数据页缓存优势;
+- 冷数据 direct 优势、页缓存路径选择正确性及其在具体目标内存通路上的成本边界;
 - Python 主机基线、优化 C++ 主机基线与设备近存路径;
 - 已完成的实验与仍受环境限制的理论/工程边界。

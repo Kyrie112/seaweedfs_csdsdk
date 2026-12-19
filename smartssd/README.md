@@ -202,11 +202,14 @@ agent 支持按页缓存驻留状态选择路径，并增加显式内存放置�
 - `buffered`:始终走页缓存读。
 
 计数器 `cache_hits / cache_partial / cache_misses / probe_errors` 随审计日志输出,
+并通过 `/v1/stats` 返回；compute 响应同时包含 `probe_ms` / `probe_us`，
 读路径经响应字段 `path` 透传到 SeaweedFS 的 `X-CSD-Path` / `X-Compute-Cache-Hits`。
 
 实验控制接口 `POST /v1/cache-control` 支持 `evict`、`warm` 与 `inspect`：cold 使用 `fsync + posix_fadvise(POSIX_FADV_DONTNEED)`，warm 使用普通读取，随后均通过 `mincore` 检查页驻留。
 
 **E2 实测结论**:O_DIRECT 不填充页缓存，因此 auto 的收益依赖普通读路径先填充缓存；但“页缓存命中”并不必然带来端到端收益。当前 P2P 映射的 CPU 写入会使 `p2p-auto` warm 在 256 MiB 达到 50.88 s，反而远慢于 cold 的 1.45 s。auto 决策需要同时考虑目标内存放置和请求规模。正式结果见 [`../csd-experiments/results/e2/summary.md`](../csd-experiments/results/e2/summary.md)。
+
+**E7 实测结论**:在 4/16/64/256 MiB × cold/partial50/hot 矩阵中，auto 的路径选择准确率为 100%，探测最大 P95 为 8.02 ms、最大内部占比约 0.36%；仅 compute 访问无法自举页缓存，普通 read 预热可将完整窗口驻留。但当前 P2P buffered/cache 路径比 direct 慢 5.69–25.96×，说明“状态选择正确”与“端到端最优”必须分开评估。正式结果见 [`../csd-experiments/results/e7/summary.md`](../csd-experiments/results/e7/summary.md)。
 
 ## E2 数据通路微基准
 
