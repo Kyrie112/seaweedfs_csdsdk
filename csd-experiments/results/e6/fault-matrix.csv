@@ -1,0 +1,24 @@
+phase,scenario,injection,consistency_level,expected_invariant,requests,passes,skipped,failures,observed_outcomes,verdict
+core,compaction_multi,single-volume vacuum + compute,L2,目标卷 generation 递增且在途结果完整,3,3,0,0,complete_snapshot_b=3,PASS
+core,compaction_post_multi,post-compaction read,L2,compaction 完成后返回完整 B,3,3,0,0,snapshot_b=3,PASS
+core,delete_multi,concurrent delete,L2,在途请求返回完整 A 或显式不存在,3,3,0,0,complete_snapshot_a=3,PASS
+core,delete_post_multi,delete then metadata,N/A,删除完成后返回 HTTP 404/410,3,3,0,0,deleted_missing=3,PASS
+core,delete_post_single,delete then metadata,N/A,删除完成后返回 HTTP 404/410,3,3,0,0,deleted_missing=3,PASS
+core,delete_single,concurrent delete,L2,在途请求返回完整 A 或显式不存在,3,3,0,0,complete_snapshot_a=3,PASS
+core,gc_pinned,lease + retention=0s GC,N/A,未释放的 lease 阻止旧 generation 回收,3,3,0,0,version_pinned=3,PASS
+core,gc_released,release lease + retention=0s GC,N/A,释放 lease 后超过保留上限的 generation 被回收,3,3,0,0,version_reclaimed=3,PASS
+core,overwrite_multi,concurrent overwrite A->B,L2,在途请求只返回完整 A 或完整 B,3,3,0,0,complete_snapshot_a=3,PASS
+core,overwrite_post_multi,overwrite then read,L2,覆盖完成后稳定返回完整 B,3,3,0,0,snapshot_b=3,PASS
+core,overwrite_post_single,overwrite then read,L2,覆盖完成后稳定返回完整 B,3,3,0,0,snapshot_b=3,PASS
+core,overwrite_single,concurrent overwrite A->B,L2,在途请求只返回完整 A 或完整 B,3,3,0,0,complete_snapshot_a=3,PASS
+core,replica_lag_partial,selective one-replica lag,L2,公开 volume API 无法安全注入，明确记为 SKIPPED,3,0,3,0,skipped_not_injectable=3,SKIPPED
+core,stable_multi,none,L2,结果等于独立参考，snapshot 非空，stale_chunks=0,3,3,0,0,snapshot_a=3,PASS
+core,stable_single,none,L2,结果等于独立参考，snapshot 非空，stale_chunks=0,3,3,0,0,snapshot_a=3,PASS
+core,stale_fail_multi,mutate-on-read; on_stale=fail,L2,返回 HTTP 409 + stale_range，不返回混合结果,3,3,0,0,explicit_stale_range=3,PASS
+core,stale_fail_single,mutate-on-read; on_stale=fail,L2,返回 HTTP 409 + stale_range，不返回混合结果,3,3,0,0,explicit_stale_range=3,PASS
+core,stale_retry_multi,mutate-on-read; default retry,L2,识别 stale_range 后刷新并重试，返回完整 A,3,3,0,0,retry_succeeded=3,PASS
+core,stale_retry_single,mutate-on-read; default retry,L2,识别 stale_range 后刷新并重试，返回完整 A,3,3,0,0,retry_succeeded=3,PASS
+agent-exit,agent_exit,stop CSD agent on 192.168.0.10,L2,切换到其他副本或显式失败，不返回错误结果,3,3,0,0,snapshot_a_after_failover=3,PASS
+replica-unavailable,replica_unavailable,stop volume server on 192.168.0.10,L2,使用其他副本成功或显式失败,3,3,0,0,snapshot_a_available_replica=3,PASS
+mixed-version,mixed_version_l1,older protocol agent + L1,L1,旧协议 agent 不造成静默错误，可降级标注,3,3,0,0,snapshot_a_compatible=3,PASS
+mixed-version,mixed_version_l2,older protocol agent + L2,L2,旧协议 agent 结果兼容或显式失败,3,3,0,0,snapshot_a_compatible=3,PASS

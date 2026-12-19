@@ -1,0 +1,5 @@
+# E6 consistency and fault-injection cluster: two local-NVMe CSD nodes and one
+# storage-only node. replication=002 gives every chunk one replica per node.
+tan09         192.168.0.9       false     /home/dess/seaweed-e6/data
+tan10         192.168.0.10      true      /mnt/smartssd/seaweed-e6-data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e6-data

@@ -539,7 +539,7 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 | 图像检索 CPU 兼容路径 | `csd-experiments/tools/real_image_topk.sh`、`real_image_topk_host_bench.cpp` | 已完成并验证 |
 | 图像检索 Top-K 归并 | `weed/server/filer_compute_aggregation.go` | 多 chunk 精确归并已验证 |
 | 副本调度 | `weed/server/filer_csd_scheduler.go` | 已完成单元与集群验证 |
-| 一致性机制 | `weed/server/filer_compute_consistency.go`、`weed/storage/volume_versioning.go` | M1–M4 已完成 |
+| 一致性机制 | `weed/server/filer_compute_consistency.go`、`weed/storage/volume_versioning.go` | M1–M4 与 E6 已完成并验证 |
 
 ## 7. 实验设计与已有证据
 
@@ -618,7 +618,7 @@ CIFAR-10 5000 张图片图库实验显示:
 
 ### 7.5 一致性实验
 
-M1–M4 涵盖稳定读取、并发覆盖、快照恢复、stale 注入、租约保护、延迟 GC、副本不可用和多 chunk 双 FPGA 场景。已记录场景中未出现静默错误,部分删除、compaction 和副本滞后场景受实验环境限制。
+E6 在 4 MiB 单 chunk 与 64 MiB/8 chunk 的三副本混合集群上完成 69 条实例,结果为 66 PASS、3 SKIPPED、0 FAIL。稳定读取、并发覆盖/删除、compaction、`mutate-on-read`、版本 lease 与延迟 GC、agent 退出、volume 不可用和混合协议均通过；6 次强制 stale 注入返回 409 + `stale_range`,6 次默认重试全部恢复为完整快照 A。compaction 期间 generation 递增且结果始终为完整 B；lease 下活动版本数保持 8,释放后按 7→6→5 回收并收敛至 current + 4 historical。仅“单个副本精确区间滞后”因公开 volume API 无法安全注入而记录为 SKIPPED。详见 [E6 正式结果](../../csd-experiments/results/e6/summary.md)。
 
 ## 8. 与上游 SeaweedFS 的创新差异
 
@@ -675,7 +675,7 @@ M1–M4 涵盖稳定读取、并发覆盖、快照恢复、stale 注入、租约
 - 对冷/热、1–64 MB 以上规模进行分阶段测量;
 - 完成随机、能力感知、负载感知三种副本策略对比;
 - 增加 P50/P99/P999、节点公平性和能耗指标;
-- 对一致性故障矩阵中的未覆盖场景进行补充验证。
+- 对网络分区、磁盘故障、多节点同时故障以及精确单副本滞后等 E6 未覆盖边界进行补充验证。
 
 ### 10.3 论文写作建议
 

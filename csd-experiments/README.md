@@ -85,6 +85,7 @@ csd-experiments/
 - `run_e3.sh` / `run_e3.py` / `analyze_e3.py`:E3 客户端 CPU×带宽压力、双集群控制、分层矩阵与报告
 - `prepare_e4_dataset.py` / `run_e4.sh` / `run_e4.py` / `analyze_e4.py`:E4 跨 chunk fan-out、双 CSD 三副本扩展矩阵与报告
 - `run_e5.sh` / `run_e5.py` / `analyze_e5.py`:E5 异构副本调度、四策略对比、strict 故障注入与故障切换报告
+- `prepare_e6_dataset.py` / `run_e6.sh` / `run_e6.py` / `analyze_e6.py`:E6 一致性快照、stale 重试、compaction、lease/GC 与故障注入报告
 - `download_cifar10_parquet.sh`:下载并校验 CIFAR-10 测试集分片
 - `run_experiments.sh` / `run_server_experiments.sh`:主实验驱动
 - `run_server_cpu_quota.sh` / `run_server_table2.sh`:CPU/带宽限定实验
@@ -105,6 +106,7 @@ csd-experiments/
 - [E3 主机计算与近存计算对比](results/e3/README.md):Host/CPU/P2P/auto、4 CPU×5 带宽、16–256 MiB 规模与最坏组合，共 500/500 通过
 - [E4 跨 chunk 与 fan-out 扩展](results/e4/README.md):双 CSD、3 副本、1–32 chunk、1/2/4/8 fan-out、Sum/Top-K，共 200/200 通过
 - [E5 异构副本调度对比](results/e5/README.md):四策略、1/4/8/16 并发、停止 CSD agent 故障注入，共 2400/2400 有效请求
+- [E6 一致性与故障注入](results/e6/README.md):69 条实例、stale/retry、并发覆盖删除、compaction、版本 lease/GC、agent/volume 与混合协议，66 PASS/3 SKIPPED/0 FAIL
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢

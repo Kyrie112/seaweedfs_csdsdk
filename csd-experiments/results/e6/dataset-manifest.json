@@ -1,0 +1,45 @@
+{
+  "dataset": "CIFAR-10 deterministic A/B snapshots",
+  "files": {
+    "multi_a": {
+      "bytes": 67108864,
+      "chunk_count": 8,
+      "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_64MiB.bin",
+      "records": 16384,
+      "sha256": "9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39",
+      "size_mib": 64,
+      "topk_expected": "2116:2602,8321:2607,12580:2711,4449:2819,6182:2821"
+    },
+    "multi_b": {
+      "bytes": 67108864,
+      "chunk_count": 8,
+      "path": "/home/tan/new_workspace/tmpbuild/e6_image_data/cifar10_64MiB_B.bin",
+      "records": 16384,
+      "sha256": "e8c75e44c949ad669106c3e7e48de1f4589953ed3d30b2bd9133d8208c54a749",
+      "size_mib": 64,
+      "topk_expected": "4225:2607,12416:2658,8484:2711,14973:2755,353:2819"
+    },
+    "single_a": {
+      "bytes": 4194304,
+      "chunk_count": 1,
+      "path": "/home/tan/new_workspace/tmpbuild/e4_image_data/cifar10_4MiB.bin",
+      "records": 1024,
+      "sha256": "f4e5aaeeff383524d0b261690f6b4ca38549a841e5f8b0b4815d2529fad1db07",
+      "size_mib": 4,
+      "topk_expected": "125:3149,425:3171,485:3253,285:3263,86:3283"
+    },
+    "single_b": {
+      "bytes": 4194304,
+      "chunk_count": 1,
+      "path": "/home/tan/new_workspace/tmpbuild/e6_image_data/cifar10_4MiB_B.bin",
+      "records": 1024,
+      "sha256": "7c448eacf7ad2710cba3b9715a4abe90fbb02aa9457bd8e277b69130335b29a5",
+      "size_mib": 4,
+      "topk_expected": "68:2602,105:2851,820:2996,778:3006,682:3116"
+    }
+  },
+  "query_base64": "RgAAAE0AAABMAAAAjwAAAJoAAACdAAAAnwAAAKoAAACoAAAAdwAAAH0AAAB3AAAAbwAAAG8AAABYAAAAfwAAAHIAAABaAAAAbgAAAGIAAABQAAAAggAAAIAAAABeAAAAbAAAAG4AAABUAAAAVwAAAFMAAABDAAAAZAAAAGUAAABPAAAAegAAAH8AAABmAAAAcgAAAHQAAABZAAAAbAAAAG8AAABXAAAAYwAAAGQAAABRAAAAXgAAAF0AAABOAAAAEAAAAAsAAAAVAAAAEwAAAAwAAAAYAAAAEwAAABUAAAAQAAAAEwAAAAsAAAARAAAADgAAABMAAAAKAAAACgAAABkAAAAHAAAACwAAAA8AAAARAAAACgAAAAwAAAAHAAAACQAAAAYAAAAIAAAABwAAAAwAAAAIAAAACgAAAAMAAADoAQAAAAAAAAAAAAAAAAAATAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAQBAADwBQAACAAAAAAAAAAAAAAAwAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAFgDAAB0AAAAGAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAQAA",
+  "query_sha256": "445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b",
+  "record_size": 4096,
+  "topk": 5
+}
