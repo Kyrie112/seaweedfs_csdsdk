@@ -81,6 +81,17 @@ func ComputeAlignedWindow(dataOffset, dataSize int64) (readOffset, readSize, pay
 // must not serve (missing/deleted needle, legacy version, compression or
 // chunked manifest) so callers can fall back to the existing script path.
 func (v *Volume) NeedleComputeRegion(n *needle.Needle) (region NeedleComputeRegion, supported bool, err error) {
+	return v.needleComputeRegion(n, true)
+}
+
+// NeedleComputeRegionWithoutVersioning is the E10 versioning ablation. It uses
+// the live .dat path and does not create a retained hard link or note version
+// use; the caller also skips the version lease and snapshot token.
+func (v *Volume) NeedleComputeRegionWithoutVersioning(n *needle.Needle) (region NeedleComputeRegion, supported bool, err error) {
+	return v.needleComputeRegion(n, false)
+}
+
+func (v *Volume) needleComputeRegion(n *needle.Needle, retainVersion bool) (region NeedleComputeRegion, supported bool, err error) {
 	if n == nil {
 		return region, false, nil
 	}
@@ -137,11 +148,13 @@ func (v *Volume) NeedleComputeRegion(n *needle.Needle) (region NeedleComputeRegi
 	// live path. The hard link keeps the pre-compaction inode readable, so a
 	// compaction that happens while this request is in flight cannot change what
 	// the device reads. Falls back to the live path if the link cannot be made.
-	if versionPath, linkErr := v.ensureVersionLink(); linkErr == nil {
-		region.DataFile = versionPath
-		v.noteVersionUse(region.Generation)
-	} else {
-		glog.V(1).Infof("volume %d: compute region keeps the live data file: %v", v.Id, linkErr)
+	if retainVersion {
+		if versionPath, linkErr := v.ensureVersionLink(); linkErr == nil {
+			region.DataFile = versionPath
+			v.noteVersionUse(region.Generation)
+		} else {
+			glog.V(1).Infof("volume %d: compute region keeps the live data file: %v", v.Id, linkErr)
+		}
 	}
 	return region, true, nil
 }

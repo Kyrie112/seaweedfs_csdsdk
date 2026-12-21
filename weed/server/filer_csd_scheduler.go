@@ -23,6 +23,7 @@ type computeSchedulePolicy string
 
 const (
 	schedulePolicyRandom          computeSchedulePolicy = "random"
+	schedulePolicyLoad            computeSchedulePolicy = "load"
 	schedulePolicyCSD             computeSchedulePolicy = "csd"
 	schedulePolicyCSDLoad         computeSchedulePolicy = "csd-load"
 	schedulePolicyCSDLoadFailover computeSchedulePolicy = "csd-load-failover"
@@ -35,10 +36,10 @@ func parseComputeSchedulePolicy(raw string) (computeSchedulePolicy, error) {
 		return defaultComputeSchedulePolicy, nil
 	}
 	switch policy {
-	case schedulePolicyRandom, schedulePolicyCSD, schedulePolicyCSDLoad, schedulePolicyCSDLoadFailover:
+	case schedulePolicyRandom, schedulePolicyLoad, schedulePolicyCSD, schedulePolicyCSDLoad, schedulePolicyCSDLoadFailover:
 		return policy, nil
 	default:
-		return "", fmt.Errorf("schedule_policy must be one of random, csd, csd-load, csd-load-failover")
+		return "", fmt.Errorf("schedule_policy must be one of random, load, csd, csd-load, csd-load-failover")
 	}
 }
 

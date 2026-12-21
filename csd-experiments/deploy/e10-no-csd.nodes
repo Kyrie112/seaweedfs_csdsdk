@@ -1,0 +1,6 @@
+# E10 no-CSD ablation uses the same data locations and volume roles, but turns
+# off native CSD execution on all three nodes so the identical operator runs via
+# the compatibility CPU-script path.
+tan09         192.168.0.9       false     /home/dess/seaweed-e10/data
+tan10         192.168.0.10      false     /mnt/smartssd/seaweed-e10-data
+tan11         192.168.0.11      false     /mnt/smartssd/seaweed-m1-p2p-data/e10-data

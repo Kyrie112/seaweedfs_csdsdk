@@ -128,9 +128,10 @@ func rankCandidates(candidates []csdCandidate, loadOf func(host string) csdLoad,
 }
 
 // rankCandidatesForPolicy applies the E5 scheduling policy before the final
-// replica selection. random explores every replica uniformly; csd applies the
-// capability constraint without load feedback; csd-load and
-// csd-load-failover retain the balanced byte/request objective.
+// replica selection. random explores every replica uniformly; load applies the
+// balanced byte/request objective without the CSD capability constraint; csd
+// applies the capability constraint without load feedback; csd-load and
+// csd-load-failover retain both.
 func rankCandidatesForPolicy(candidates []csdCandidate, loadOf func(host string) csdLoad, exclude map[string]struct{},
 	preferred func(host string) bool, loadMargin int64, policy computeSchedulePolicy) []csdCandidate {
 	switch policy {
@@ -146,6 +147,52 @@ func rankCandidatesForPolicy(candidates []csdCandidate, loadOf func(host string)
 		}
 		rand.Shuffle(len(ranked), func(i, j int) {
 			ranked[i], ranked[j] = ranked[j], ranked[i]
+		})
+		return ranked
+	case schedulePolicyLoad:
+		ranked := make([]csdCandidate, 0, len(candidates))
+		for _, candidate := range candidates {
+			if exclude != nil {
+				if _, skipped := exclude[candidate.Host]; skipped {
+					continue
+				}
+			}
+			ranked = append(ranked, candidate)
+		}
+		minBytes := int64(0)
+		if loadOf != nil {
+			for index, candidate := range ranked {
+				load := loadOf(candidate.Host)
+				if index == 0 || load.Bytes < minBytes {
+					minBytes = load.Bytes
+				}
+			}
+		}
+		affinity := func(host string) bool {
+			if preferred == nil || !preferred(host) || loadOf == nil {
+				return false
+			}
+			return loadOf(host).Bytes <= minBytes+loadMargin
+		}
+		sort.SliceStable(ranked, func(i, j int) bool {
+			a, b := ranked[i], ranked[j]
+			if aPref, bPref := affinity(a.Host), affinity(b.Host); aPref != bPref {
+				return aPref
+			}
+			var loadA, loadB csdLoad
+			if loadOf != nil {
+				loadA, loadB = loadOf(a.Host), loadOf(b.Host)
+			}
+			if loadA.Bytes != loadB.Bytes {
+				return loadA.Bytes < loadB.Bytes
+			}
+			if loadA.Reqs != loadB.Reqs {
+				return loadA.Reqs < loadB.Reqs
+			}
+			if a.ProbeLatencyMs != b.ProbeLatencyMs {
+				return a.ProbeLatencyMs < b.ProbeLatencyMs
+			}
+			return a.Host < b.Host
 		})
 		return ranked
 	case schedulePolicyCSD:

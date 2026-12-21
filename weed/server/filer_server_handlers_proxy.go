@@ -132,6 +132,8 @@ const (
 	computeHeaderFailedHosts     = "X-Compute-Failed-Hosts"
 	computeHeaderRetries         = "X-Compute-Retries"
 	computeHeaderRetrySuccesses  = "X-Compute-Retry-Successes"
+	computeQueryParamTopKMerge   = "topk_merge"
+	computeHeaderTopKMerge       = "X-Compute-TopK-Merge"
 )
 
 func parseComputeFanout(raw string) (int, error) {
@@ -240,6 +242,15 @@ func (fs *FilerServer) proxyComputeToVolumeServer(w http.ResponseWriter, r *http
 	}
 	w.Header().Set(computeHeaderFanoutRequested, strconv.Itoa(fanout))
 	w.Header().Set(computeHeaderSchedulePolicy, string(policy))
+	versioningEnabled := computeVersioningEnabledFromQuery(
+		r.URL.Query().Get(computeQueryParamVersioning),
+	)
+	if versioningEnabled {
+		w.Header().Set(consistencyHeaderVersioning, "enabled")
+	} else {
+		w.Header().Set(consistencyHeaderVersioning, "disabled")
+		level = consistencyBestEffort
+	}
 	attempts := computeSnapshotAttempts
 	if strings.EqualFold(r.URL.Query().Get(computeQueryParamOnStale), "fail") {
 		attempts = 1
@@ -554,8 +565,10 @@ func (fs *FilerServer) fetchFromComputeReplica(ctx context.Context, r *http.Requ
 		query.Set("base_off", strconv.FormatInt(baseOffset, 10))
 	}
 	// T1.2: push the snapshot token (stable keys) down to the volume and device.
-	for key, value := range snapshot.tokenParams(chunkIndex, payloadBytes) {
-		query.Set(key, value)
+	if computeVersioningEnabledFromQuery(r.URL.Query().Get(computeQueryParamVersioning)) {
+		for key, value := range snapshot.tokenParams(chunkIndex, payloadBytes) {
+			query.Set(key, value)
+		}
 	}
 	target.RawQuery = query.Encode()
 
@@ -652,13 +665,21 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 	// T1.3: every chunk must echo the same snapshot token. A mismatch means the
 	// chunks are not all from the version this request planned to compute over.
 	level := consistencyLevelFromQuery(r.URL.Query().Get("consistency"))
-	echoed := make([]string, 0, len(timings))
-	indexes := make([]string, 0, len(timings))
-	for _, t := range timings {
-		echoed = append(echoed, t.Snapshot)
-		indexes = append(indexes, strconv.Itoa(t.ChunkIndex))
+	versioningEnabled := computeVersioningEnabledFromQuery(
+		r.URL.Query().Get(computeQueryParamVersioning),
+	)
+	effectiveLevel, staleChunks, ok := level, 0, true
+	if versioningEnabled {
+		echoed := make([]string, 0, len(timings))
+		indexes := make([]string, 0, len(timings))
+		for _, t := range timings {
+			echoed = append(echoed, t.Snapshot)
+			indexes = append(indexes, strconv.Itoa(t.ChunkIndex))
+		}
+		effectiveLevel, staleChunks, ok = verifyChunkTokens(level, snapshot, echoed, indexes, len(chunks))
+	} else {
+		effectiveLevel = consistencyBestEffort
 	}
-	effectiveLevel, staleChunks, ok := verifyChunkTokens(level, snapshot, echoed, indexes, len(chunks))
 	w.Header().Set(consistencyHeaderLevel, effectiveLevel)
 	w.Header().Set(consistencyHeaderStale, strconv.Itoa(staleChunks))
 	if !ok {
@@ -672,6 +693,15 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 	summary := summarizeComputeTiming(timings)
 	setComputeTimingHeaders(w, timings)
 	effectiveFanout := effectiveComputeFanout(fanout, len(chunks))
+	topKMergeEnabled := !strings.EqualFold(
+		strings.TrimSpace(r.URL.Query().Get(computeQueryParamTopKMerge)),
+		"off",
+	)
+	if topKMergeEnabled {
+		w.Header().Set(computeHeaderTopKMerge, "on")
+	} else {
+		w.Header().Set(computeHeaderTopKMerge, "off")
+	}
 	glog.V(1).InfofCtx(ctx, "compute %q across %d chunks: wall_ms=%d sum_dispatch_ms=%d fanout_requested=%d fanout_effective=%d csd_direct_hits=%d/%d csd_cache_hits=%d/%d device_read_ms=%d kernel_ms=%d payload_bytes=%d",
 		operation, len(chunks), time.Since(started).Milliseconds(), summary.DispatchMs,
 		fanout, effectiveFanout, summary.DirectHits, summary.Chunks,
@@ -691,8 +721,14 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 	}
 	var aggregate string
 	var aggregateErr error
+	contentType := "text/plain; charset=utf-8"
 	aggregationStarted := time.Now()
-	if isTopKOperation(operation) {
+	if isTopKOperation(operation) && !topKMergeEnabled {
+		aggregate, aggregateErr = encodeTopKPartials(
+			bodies, imageTopKFromQuery(r.URL.Query().Get("k")),
+		)
+		contentType = "application/json"
+	} else if isTopKOperation(operation) {
 		aggregate, aggregateErr = mergeTopKResults(bodies, imageTopKFromQuery(r.URL.Query().Get("k")))
 	} else {
 		aggregate, aggregateErr = aggregateAdditiveResults(bodies)
@@ -704,7 +740,7 @@ func (fs *FilerServer) proxyMultiChunkCompute(w http.ResponseWriter, r *http.Req
 	if aggregateErr != nil {
 		return aggregateErr
 	}
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Content-Type", contentType)
 	w.Header().Set("Content-Length", strconv.Itoa(len(aggregate)))
 	if _, err := io.WriteString(w, aggregate); err != nil {
 		glog.V(2).Infof("compute response write error: %v", err)

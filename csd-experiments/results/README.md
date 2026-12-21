@@ -18,8 +18,9 @@
 | E6 | 并发更新、stale、compaction、版本 lease/GC、节点故障与协议混部下的一致性安全 | [E6 一致性与故障注入](e6/README.md) |
 | E7 | 页缓存状态感知、Auto 路径选择、探测开销与缓存自举边界 | [E7 自适应缓存策略](e7/README.md) |
 | E9 | 八规模点 Host/CSD 成本拟合、留出验证、外部复核与 break-even 边界 | [E9 下沉成本模型验证](e9/README.md) |
+| E10 | 跨 chunk、CSD、P2P、自适应、能力/负载调度、版本化与 Top-K 分层归并的真实机制消融 | [E10 机制消融实验](e10/README.md) |
 
-M1–M3 每档、每路径重复 5 次；M4 使用 20 个查询、每查询、每路径重复 3 次，并单独记录 cold start。E1 进一步覆盖多接口、多 chunk、压缩回退、对齐与异常路径，共 203 条正确性检查。E2 在 SmartSSD 本地 agent 边界完成 4 条路径 × 2 种缓存状态 × 2 种布局 × 4 档规模 × 9 次重复，共 576 条端到端测量，并区分了 agent 内部执行跨度、请求尾部开销和端到端时延。E3 在客户端主机侧施加 4 档 CPU 与 5 档下行带宽限制，完成 500 条分层矩阵测量，覆盖 Host C++、CPU Script、P2P direct、P2P auto 与 16–256 MiB 数据规模。E4 在两个 CSD 计算副本和三副本布局上完成 2 算子 × 5 档 chunk 数 × 4 档 fan-out × 5 次重复，共 200 条测量，用于识别跨块扩展与设备侧并发饱和点。E5 在 2 CSD + 1 storage-only 拓扑上完成四策略 × 并发 1/4/8/16 的健康矩阵，并在停止一个 CSD agent 后完成故障矩阵，共 2400 条有效请求，用于验证 CSD 命中率、负载均衡和失败副本排除。E6 在 4 MiB 单 chunk 与 64 MiB/8 chunk 场景下完成 69 条实例，验证并发覆盖/删除、stale 检测与重试、单卷 compaction、版本 lease/GC、agent/volume 故障和混合协议，结果为 66 PASS、3 SKIPPED、0 FAIL。E7 在 4–256 MiB 工作集上完成 3 策略 × 3 缓存状态 × 3 次矩阵及缓存自举实验，共 156 条测量；Auto 路径选择准确率 100%，探测开销最高约 0.36%，并揭示当前 P2P 缓存路径比 direct 慢 5.69–25.96 倍的通路边界。E9 在 4–256 MiB 八个统一规模点上完成 Python/C++ Host 与 CSD 串行/并发四路径测量共 96 条，留出最大 MAPE 2.88%，E3 外部验证 MAPE 0.66%，并给出主机算力、链路带宽与 CSD 并发度共同决定的 break-even 边界。
+M1–M3 每档、每路径重复 5 次；M4 使用 20 个查询、每查询、每路径重复 3 次，并单独记录 cold start。E1 进一步覆盖多接口、多 chunk、压缩回退、对齐与异常路径，共 203 条正确性检查。E2 在 SmartSSD 本地 agent 边界完成 4 条路径 × 2 种缓存状态 × 2 种布局 × 4 档规模 × 9 次重复，共 576 条端到端测量，并区分了 agent 内部执行跨度、请求尾部开销和端到端时延。E3 在客户端主机侧施加 4 档 CPU 与 5 档下行带宽限制，完成 500 条分层矩阵测量，覆盖 Host C++、CPU Script、P2P direct、P2P auto 与 16–256 MiB 数据规模。E4 在两个 CSD 计算副本和三副本布局上完成 2 算子 × 5 档 chunk 数 × 4 档 fan-out × 5 次重复，共 200 条测量，用于识别跨块扩展与设备侧并发饱和点。E5 在 2 CSD + 1 storage-only 拓扑上完成四策略 × 并发 1/4/8/16 的健康矩阵，并在停止一个 CSD agent 后完成故障矩阵，共 2400 条有效请求，用于验证 CSD 命中率、负载均衡和失败副本排除。E6 在 4 MiB 单 chunk 与 64 MiB/8 chunk 场景下完成 69 条实例，验证并发覆盖/删除、stale 检测与重试、单卷 compaction、版本 lease/GC、agent/volume 故障和混合协议，结果为 66 PASS、3 SKIPPED、0 FAIL。E7 在 4–256 MiB 工作集上完成 3 策略 × 3 缓存状态 × 3 次矩阵及缓存自举实验，共 156 条测量；Auto 路径选择准确率 100%，探测开销最高约 0.36%，并揭示当前 P2P 缓存路径比 direct 慢 5.69–25.96 倍的通路边界。E9 在 4–256 MiB 八个统一规模点上完成 Python/C++ Host 与 CSD 串行/并发四路径测量共 96 条，留出最大 MAPE 2.88%，E3 外部验证 MAPE 0.66%，并给出主机算力、链路带宽与 CSD 并发度共同决定的 break-even 边界。E10 在统一 64 MiB/8 chunk 语料上完成八类机制的真实消融，共 180/180 条通过；跨 chunk 与负载调度的正向收益最明确，而当前 64 MiB 请求级 P2P 映射比 xrt-host 慢 2.84×，揭示数据通路固定成本与一致性强度的条件性权衡。
 
 ## 数据分类
 
@@ -34,6 +35,7 @@ M1–M3 每档、每路径重复 5 次；M4 使用 20 个查询、每查询、�
 | `e6/` | 一致性快照、stale/retry、并发覆盖删除、compaction、lease/GC、agent/volume 与混合版本矩阵及三张验证图 |
 | `e7/` | buffered/direct/auto × cold/partial50/hot、探测开销与缓存自举矩阵及三张图 |
 | `e9/` | 八规模点成本模型、留出/外部验证、交叉点表、临界算力表与 break-even 相图 |
+| `e10/` | 八类机制消融、自适应策略 cold/hot 矩阵、并发调度对照、三张图和正式总结 |
 | `image_search*.csv`、`cifar10_real_image_search*.csv` | 早期图像检索规模、描述子维度和 Top-K 实验 |
 | `cifar10_fpga_*.csv`、`cifar10_fpga_*.log` | FPGA 算子功能、性能、并发与多 chunk 验证 |
 | `results*.csv`、`confirm_*.csv` | 主机计算、计算下沉和 Server 资源限制实验 |

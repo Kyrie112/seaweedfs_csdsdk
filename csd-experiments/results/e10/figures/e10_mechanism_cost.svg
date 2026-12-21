@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="543" viewBox="0 0 1120 543" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="560.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E10 mechanism ablation relative to the full system</text>
+<text x="560.0" y="53" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Bar length is log2(ablation latency / full-system latency); values &lt;1 mean the ablated variant is faster</text>
+<line x1="300.0" y1="82" x2="300.0" y2="460" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="300.0" y="478" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">0.25×</text>
+<line x1="536.7" y1="82" x2="536.7" y2="460" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="536.7" y="478" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">0.5×</text>
+<line x1="773.3" y1="82" x2="773.3" y2="460" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="773.3" y="478" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1×</text>
+<line x1="1010.0" y1="82" x2="1010.0" y2="460" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="1010.0" y="478" text-anchor="middle" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">2×</text>
+<line x1="773.3" y1="80" x2="773.3" y2="460" stroke="#888888" stroke-width="1.2"/>
+<text x="286" y="94" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">关闭跨 chunk</text>
+<rect x="773.3" y="81" width="234.4" height="18" fill="#CC6677"/>
+<text x="1015.7" y="94" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1.987× · 1.07 s</text>
+<text x="286" y="148" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">关闭 CSD</text>
+<rect x="773.3" y="135" width="17.0" height="18" fill="#CC6677"/>
+<text x="798.3" y="148" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1.051× · 566.5 ms</text>
+<text x="286" y="202" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">改用 xrt-host</text>
+<rect x="416.4" y="189" width="357.0" height="18" fill="#4477AA"/>
+<text x="408.4" y="202" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">0.352× · 189.5 ms</text>
+<text x="286" y="256" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">关闭版本化</text>
+<rect x="773.3" y="243" width="17.1" height="18" fill="#CC6677"/>
+<text x="798.4" y="256" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1.051× · 566.7 ms</text>
+<text x="286" y="310" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">关闭分层归并</text>
+<rect x="773.3" y="297" width="13.7" height="18" fill="#CC6677"/>
+<text x="795.0" y="310" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1.041× · 561.0 ms</text>
+<text x="286" y="364" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">忽略 CSD 能力</text>
+<rect x="379.4" y="351" width="394.0" height="18" fill="#4477AA"/>
+<text x="371.4" y="364" text-anchor="end" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">0.315× · 1.24 s</text>
+<text x="286" y="418" text-anchor="end" font-size="11" font-family="DejaVu Sans, sans-serif" fill="#222222">忽略负载</text>
+<rect x="773.3" y="405" width="226.3" height="18" fill="#CC6677"/>
+<text x="1007.7" y="418" font-size="9.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1.940× · 7.62 s</text>
+<text x="655.0" y="529" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Log2 latency ratio vs full system (1.0 = unchanged)</text>
+</svg>

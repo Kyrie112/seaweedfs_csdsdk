@@ -212,7 +212,17 @@ func (vs *VolumeServer) tryHandleCSDCompute(
 		glog.V(4).Infof("CSD skip: volume %d not local", volumeId)
 		return false
 	}
-	region, supported, err := vol.NeedleComputeRegion(n)
+	versioningEnabled := computeVersioningEnabledFromQuery(
+		r.URL.Query().Get(computeQueryParamVersioning),
+	)
+	var region storage.NeedleComputeRegion
+	var supported bool
+	var err error
+	if versioningEnabled {
+		region, supported, err = vol.NeedleComputeRegion(n)
+	} else {
+		region, supported, err = vol.NeedleComputeRegionWithoutVersioning(n)
+	}
 	if err != nil {
 		glog.V(4).Infof("CSD compute locate needle %d volume %d: %v", n.Id, volumeId, err)
 		return false
@@ -247,9 +257,14 @@ func (vs *VolumeServer) tryHandleCSDCompute(
 	// lease is released immediately after the call, so the version cannot be
 	// reclaimed while the device is reading it; if this process dies, the lease
 	// expires by TTL.
-	leaseID := vol.AcquireVersionLease(region.Generation, storage.DefaultVersionLeaseTTL)
+	var leaseID uint64
+	if versioningEnabled {
+		leaseID = vol.AcquireVersionLease(region.Generation, storage.DefaultVersionLeaseTTL)
+	}
 	result, timing, err := vs.callCSDCompute(r.Context(), operation, region, params)
-	vol.ReleaseVersionLease(leaseID)
+	if versioningEnabled {
+		vol.ReleaseVersionLease(leaseID)
+	}
 	if err != nil {
 		if errors.Is(err, errStaleRange) {
 			// Detectable inconsistency: report it instead of falling back, so a

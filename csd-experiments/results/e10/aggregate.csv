@@ -1,0 +1,16 @@
+phase,ablation,cache_policy,cache_state,schedule_policy,memory_path,concurrency,n,median_ms,p95_ms,mean_ms,std_ms,throughput_mib_s,returned_bytes_median,client_merge_ms_median,direct_hit_rate_pct,cache_hit_rate_pct,csd_hit_rate_pct,non_csd_hit_rate_pct,pass_rate_pct
+adaptive,adaptive_policy,auto,cold,csd-load-failover,p2p,8,5,577.415,693.331,603.101,64.030,110.839,50.0,0.000,100.000,0.000,100.000,0.000,100.000
+adaptive,adaptive_policy,auto,hot,csd-load-failover,p2p,8,5,6572.277,6602.984,6575.506,21.754,9.738,50.0,0.000,0.000,100.000,100.000,0.000,100.000
+adaptive,adaptive_policy,buffered,cold,csd-load-failover,p2p,8,5,6578.850,6594.689,6574.242,17.297,9.728,50.0,0.000,0.000,0.000,100.000,0.000,100.000
+adaptive,adaptive_policy,buffered,hot,csd-load-failover,p2p,8,5,6591.179,6661.838,6606.258,36.678,9.710,50.0,0.000,0.000,0.000,100.000,0.000,100.000
+adaptive,adaptive_policy,direct,cold,csd-load-failover,p2p,8,5,646.104,665.165,637.053,28.682,99.055,50.0,0.000,100.000,0.000,100.000,0.000,100.000
+adaptive,adaptive_policy,direct,hot,csd-load-failover,p2p,8,5,643.935,686.336,617.994,69.078,99.389,50.0,0.000,100.000,0.000,100.000,0.000,100.000
+no-csd,no_csd,auto,not_applicable,csd-load-failover,p2p,8,5,566.474,574.104,567.569,4.834,112.980,50.0,0.000,0.000,0.000,0.000,100.000,100.000
+no-p2p,no_p2p,auto,cold,csd-load-failover,xrt-host,8,5,189.470,190.385,189.705,0.475,337.784,50.0,0.000,100.000,0.000,100.000,0.000,100.000
+primary,full,auto,cold,csd-load-failover,p2p,8,5,539.022,597.252,550.635,32.437,118.734,50.0,0.000,100.000,0.000,100.000,0.000,100.000
+primary,no_cross_chunk,auto,cold,csd-load-failover,p2p,8,5,1070.925,1087.579,1062.628,21.625,59.761,366.0,0.077,100.000,0.000,100.000,0.000,100.000
+primary,no_topk_merge,auto,cold,csd-load-failover,p2p,8,5,561.027,577.523,562.475,11.705,114.077,449.0,0.097,100.000,0.000,100.000,0.000,100.000
+primary,no_versioning,auto,cold,csd-load-failover,p2p,8,5,566.669,589.176,559.157,25.986,112.941,50.0,0.000,100.000,0.000,100.000,0.000,100.000
+scheduling,full_scheduling,auto,cold,csd-load-failover,p2p,8,40,3929.010,4342.217,3897.177,312.544,16.289,50.0,0.000,100.000,0.000,100.000,0.000,100.000
+scheduling,no_capability_scheduling,auto,cold,load,p2p,8,40,1239.343,1822.515,1285.433,280.410,51.640,50.0,0.000,39.688,0.000,39.688,60.312,100.000
+scheduling,no_load_scheduling,auto,cold,csd,p2p,8,40,7624.125,8560.478,7660.640,605.495,8.394,50.0,0.000,100.000,0.000,100.000,0.000,100.000

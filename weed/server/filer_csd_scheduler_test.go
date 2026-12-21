@@ -125,6 +125,7 @@ func TestParseComputeSchedulePolicy(t *testing.T) {
 	}{
 		{raw: "", want: schedulePolicyCSDLoadFailover},
 		{raw: "random", want: schedulePolicyRandom},
+		{raw: "load", want: schedulePolicyLoad},
 		{raw: "csd", want: schedulePolicyCSD},
 		{raw: "csd-load", want: schedulePolicyCSDLoad},
 		{raw: "csd-load-failover", want: schedulePolicyCSDLoadFailover},
@@ -143,7 +144,7 @@ func TestParseComputeSchedulePolicy(t *testing.T) {
 
 func TestComputeFetchAttemptLimit(t *testing.T) {
 	for _, policy := range []computeSchedulePolicy{
-		schedulePolicyRandom, schedulePolicyCSD, schedulePolicyCSDLoad,
+		schedulePolicyRandom, schedulePolicyLoad, schedulePolicyCSD, schedulePolicyCSDLoad,
 	} {
 		if got := computeFetchAttemptLimit(policy, 3); got != 1 {
 			t.Fatalf("policy %s attempt limit = %d, want 1", policy, got)
@@ -151,6 +152,24 @@ func TestComputeFetchAttemptLimit(t *testing.T) {
 	}
 	if got := computeFetchAttemptLimit(schedulePolicyCSDLoadFailover, 3); got != 3 {
 		t.Fatalf("failover attempt limit = %d, want 3", got)
+	}
+}
+
+func TestRankCandidatesForPolicyLoadIgnoresCapability(t *testing.T) {
+	busyCSD := csdCandidate{Host: "csd:8080", CSDEnabled: true, ProbeLatencyMs: 1}
+	idleStorage := csdCandidate{Host: "storage:8080", CSDEnabled: false, ProbeLatencyMs: 2}
+	loadOf := func(host string) csdLoad {
+		if host == busyCSD.Host {
+			return csdLoad{Bytes: 8 << 20, Reqs: 1}
+		}
+		return csdLoad{}
+	}
+	ranked := rankCandidatesForPolicy(
+		[]csdCandidate{busyCSD, idleStorage}, loadOf, nil, nil, 8<<20, schedulePolicyLoad,
+	)
+	if ranked[0].Host != idleStorage.Host {
+		t.Fatalf("load policy should prefer idle non-CSD replica %q, got %q",
+			idleStorage.Host, ranked[0].Host)
 	}
 }
 

@@ -88,6 +88,7 @@ csd-experiments/
 - `prepare_e6_dataset.py` / `run_e6.sh` / `run_e6.py` / `analyze_e6.py`:E6 一致性快照、stale 重试、compaction、lease/GC 与故障注入报告
 - `prepare_e7_dataset.py` / `run_e7.sh` / `run_e7.py` / `analyze_e7.py`:E7 自适应缓存策略、partial50 状态、探测开销与缓存自举实验报告
 - `prepare_e9_dataset.py` / `run_e9.sh` / `run_e9.py` / `analyze_e9.py`:E9 八规模点主机/CSD 成本模型、留出验证与 break-even 相图
+- `prepare_e10_dataset.py` / `run_e10.sh` / `run_e10.py` / `analyze_e10.py`:E10 八类机制消融、冷热缓存矩阵、并发调度对照与客户端合并验证
 - `download_cifar10_parquet.sh`:下载并校验 CIFAR-10 测试集分片
 - `run_experiments.sh` / `run_server_experiments.sh`:主实验驱动
 - `run_server_cpu_quota.sh` / `run_server_table2.sh`:CPU/带宽限定实验
@@ -111,6 +112,7 @@ csd-experiments/
 - [E6 一致性与故障注入](results/e6/README.md):69 条实例、stale/retry、并发覆盖删除、compaction、版本 lease/GC、agent/volume 与混合协议，66 PASS/3 SKIPPED/0 FAIL
 - [E7 自适应缓存策略](results/e7/README.md):4–256 MiB × cold/partial50/hot × buffered/direct/auto，含 Probe 开销与缓存自举，156/156 通过
 - [E9 下沉成本模型验证](results/e9/README.md):4–256 MiB 八规模点、Python/C++ Host、CSD 串行/并发与流水线投影，96/96 通过
+- [E10 机制消融实验](results/e10/README.md):64 MiB/8 chunk 下跨 chunk、CSD、P2P、自适应、调度、版本化与 Top-K 归并消融，180/180 通过
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢

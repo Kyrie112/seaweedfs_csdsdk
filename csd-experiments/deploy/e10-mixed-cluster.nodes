@@ -1,0 +1,6 @@
+# E10 ablation cluster: one storage-only node and two local-NVMe SmartSSD nodes.
+# Replication 002 gives every chunk one replica on each node, with two CSD
+# replicas available for capability/load-aware scheduling.
+tan09         192.168.0.9       false     /home/dess/seaweed-e10/data
+tan10         192.168.0.10      true      /mnt/smartssd/seaweed-e10-data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e10-data

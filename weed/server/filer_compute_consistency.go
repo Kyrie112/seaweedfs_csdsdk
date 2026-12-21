@@ -60,6 +60,10 @@ const (
 	// computeQueryParamOnStale 控制 stale_range 的处理方式:
 	// retry(默认,重新解析清单后重试一次)或 fail(直接失败)。
 	computeQueryParamOnStale = "on_stale"
+	// computeQueryParamVersioning 仅用于消融/运维:显式 off 时跳过版本链接、
+	// 租约、快照令牌与 L2 校验；缺省行为完全保持原实现。
+	computeQueryParamVersioning = "versioning"
+	consistencyHeaderVersioning = "X-Compute-Versioning"
 )
 
 // hostPreference 记录"本次请求已经用过哪些副本主机"。
@@ -231,6 +235,12 @@ func consistencyLevelFromQuery(raw string) string {
 	default:
 		return consistencyReadCommitted
 	}
+}
+
+// computeVersioningEnabledFromQuery preserves production defaults and disables
+// retained data versions/tokens only for an explicit versioning=off request.
+func computeVersioningEnabledFromQuery(raw string) bool {
+	return !strings.EqualFold(strings.TrimSpace(raw), "off")
 }
 
 // verifyChunkTokens 在聚合前校验各块是否来自同一快照且序号齐全。

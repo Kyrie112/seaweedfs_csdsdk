@@ -1,6 +1,7 @@
 package weed_server
 
 import (
+	"encoding/json"
 	"math/big"
 	"strings"
 	"testing"
@@ -110,6 +111,31 @@ func TestMergeTopKResultsPicksGlobalTopK(t *testing.T) {
 func TestMergeTopKResultsRejectsMalformedHits(t *testing.T) {
 	if _, err := mergeTopKResults([][]byte{[]byte("3-10")}, 3); err == nil {
 		t.Fatal("expected an error for a malformed hit")
+	}
+}
+
+func TestEncodeTopKPartialsPreservesEveryChunk(t *testing.T) {
+	bodies := [][]byte{
+		[]byte("3:10,7:40"),
+		[]byte("1:5,4:40"),
+	}
+	raw, err := encodeTopKPartials(bodies, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload computeTopKPartials
+	if err := json.Unmarshal([]byte(raw), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.K != 3 || len(payload.Partials) != 2 {
+		t.Fatalf("unexpected partial payload: %+v", payload)
+	}
+	if payload.Partials[0] != "3:10,7:40" || payload.Partials[1] != "1:5,4:40" {
+		t.Fatalf("partial bodies changed: %+v", payload.Partials)
+	}
+	merged, err := mergeTopKResults(bodies, payload.K)
+	if err != nil || merged != "1:5,3:10,4:40" {
+		t.Fatalf("client merge from partials = %q, err=%v", merged, err)
 	}
 }
 

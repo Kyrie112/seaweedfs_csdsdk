@@ -1,0 +1,94 @@
+{
+  "canonical_path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_64MiB.bin",
+  "canonical_sha256": "9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39",
+  "chunk_size_mib": 8,
+  "dataset": "CIFAR-10 deterministic 64 MiB prefix corpus",
+  "full": {
+    "bytes": 67108864,
+    "chunk_count": 8,
+    "expected_result": "2116:2602,8321:2607,12580:2711,4449:2819,6182:2821",
+    "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_64MiB.bin",
+    "records": 16384,
+    "sha256": "9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39"
+  },
+  "query_base64": "RgAAAE0AAABMAAAAjwAAAJoAAACdAAAAnwAAAKoAAACoAAAAdwAAAH0AAAB3AAAAbwAAAG8AAABYAAAAfwAAAHIAAABaAAAAbgAAAGIAAABQAAAAggAAAIAAAABeAAAAbAAAAG4AAABUAAAAVwAAAFMAAABDAAAAZAAAAGUAAABPAAAAegAAAH8AAABmAAAAcgAAAHQAAABZAAAAbAAAAG8AAABXAAAAYwAAAGQAAABRAAAAXgAAAF0AAABOAAAAEAAAAAsAAAAVAAAAEwAAAAwAAAAYAAAAEwAAABUAAAAQAAAAEwAAAAsAAAARAAAADgAAABMAAAAKAAAACgAAABkAAAAHAAAACwAAAA8AAAARAAAACgAAAAwAAAAHAAAACQAAAAYAAAAIAAAABwAAAAwAAAAIAAAACgAAAAMAAADoAQAAAAAAAAAAAAAAAAAATAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAQBAADwBQAACAAAAAAAAAAAAAAAwAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAFgDAAB0AAAAGAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAQAA",
+  "query_path": "/home/tan/new_workspace/tmpbuild/m1_image_data/query.int32.bin",
+  "query_sha256": "445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b",
+  "record_size": 4096,
+  "slices": [
+    {
+      "bytes": 8388608,
+      "expected_result": "2043:2882,1883:2902,125:3149,425:3171,485:3253",
+      "index": 0,
+      "offset": 0,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_0_8MiB.bin",
+      "records": 2048,
+      "sha256": "36e386c2fab92bf0b2032938b18d77e9d0fd633c9a3a97b522089b473d171ded"
+    },
+    {
+      "bytes": 8388608,
+      "expected_result": "68:2602,105:2851,1627:2906,820:2996,778:3006",
+      "index": 1,
+      "offset": 8388608,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_1_8MiB.bin",
+      "records": 2048,
+      "sha256": "65de7c314f77bc235bc038f5fb1c7d51f0c9ed27012fed1a230dbe63359edf42"
+    },
+    {
+      "bytes": 8388608,
+      "expected_result": "353:2819,673:3102,1231:3294,1978:3333,1123:3362",
+      "index": 2,
+      "offset": 16777216,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_2_8MiB.bin",
+      "records": 2048,
+      "sha256": "85498343c357726fb6f40cd267288bf1e26ca42f862dd5988d880ef6862165d4"
+    },
+    {
+      "bytes": 8388608,
+      "expected_result": "38:2821,224:2822,1821:2833,762:2960,1363:3014",
+      "index": 3,
+      "offset": 25165824,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_3_8MiB.bin",
+      "records": 2048,
+      "sha256": "1fca63b46fd2ea2502a936a3f2bc22e10c1e50a1ba6631e2c5fbda6b505903e7"
+    },
+    {
+      "bytes": 8388608,
+      "expected_result": "129:2607,872:2832,1059:2953,463:3147,1981:3196",
+      "index": 4,
+      "offset": 33554432,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_4_8MiB.bin",
+      "records": 2048,
+      "sha256": "5f1a23914e79c757a7b9106919efde54379a421cde82289b710c0010338c8601"
+    },
+    {
+      "bytes": 8388608,
+      "expected_result": "1071:2986,711:2997,606:3006,2007:3025,1857:3211",
+      "index": 5,
+      "offset": 41943040,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_5_8MiB.bin",
+      "records": 2048,
+      "sha256": "3af1600b73cb23cd574122455c4fa62722a79ce034f8c29f41cda2a51997b1ca"
+    },
+    {
+      "bytes": 8388608,
+      "expected_result": "292:2711,652:2849,1107:2956,2030:2994,498:3150",
+      "index": 6,
+      "offset": 50331648,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_6_8MiB.bin",
+      "records": 2048,
+      "sha256": "8d0aad4913c92c69061e9937a1e2136b660c24de0cbf09da6a3e22dd62185dee"
+    },
+    {
+      "bytes": 8388608,
+      "expected_result": "517:2894,96:2988,1457:3173,1755:3203,589:3205",
+      "index": 7,
+      "offset": 58720256,
+      "path": "/home/tan/new_workspace/tmpbuild/e10_image_data/cifar10_slice_7_8MiB.bin",
+      "records": 2048,
+      "sha256": "68ca0c0eafbd15fc20d26335bbad5c786266499ab4cec022ea00241e9ebf389e"
+    }
+  ],
+  "slices_merged_expected_result": "2116:2602,8321:2607,12580:2711,4449:2819,6182:2821",
+  "topk": 5
+}

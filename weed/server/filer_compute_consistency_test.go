@@ -102,6 +102,20 @@ func TestConsistencyLevelFromQuery(t *testing.T) {
 	}
 }
 
+func TestComputeVersioningEnabledFromQuery(t *testing.T) {
+	cases := map[string]bool{
+		"":      true,
+		"on":    true,
+		"off":   false,
+		" OFF ": false,
+	}
+	for raw, want := range cases {
+		if got := computeVersioningEnabledFromQuery(raw); got != want {
+			t.Fatalf("computeVersioningEnabledFromQuery(%q) = %v, want %v", raw, got, want)
+		}
+	}
+}
+
 // TestSnapshotTokenParamsAreReserved: the keys pushed down to the device are the
 // ones the device parses.
 func TestSnapshotTokenParamsAreReserved(t *testing.T) {

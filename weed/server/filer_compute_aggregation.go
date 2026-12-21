@@ -1,6 +1,7 @@
 package weed_server
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/big"
 	"sort"
@@ -33,6 +34,34 @@ const (
 type searchHit struct {
 	index    int64
 	distance int64
+}
+
+// computeTopKPartials is the E10 topk_merge=off response. It intentionally
+// preserves every per-chunk result and leaves the global selection to the
+// client, allowing the contribution of Filer-side hierarchical merging to be
+// isolated without changing the normal production response.
+type computeTopKPartials struct {
+	K        int      `json:"k"`
+	Partials []string `json:"partials"`
+}
+
+func encodeTopKPartials(bodies [][]byte, k int) (string, error) {
+	if k <= 0 {
+		k = defaultImageTopK
+	}
+	partials := make([]string, len(bodies))
+	for i, body := range bodies {
+		text := strings.TrimSpace(string(body))
+		if _, err := parsePartialTopK(text); err != nil {
+			return "", fmt.Errorf("chunk %d: %w", i, err)
+		}
+		partials[i] = text
+	}
+	raw, err := json.Marshal(computeTopKPartials{K: k, Partials: partials})
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
 }
 
 // aggregateAdditiveResults combines per-chunk results of an additive numeric
