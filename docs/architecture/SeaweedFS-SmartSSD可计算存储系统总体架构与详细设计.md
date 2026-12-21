@@ -456,27 +456,38 @@ TopK(F) = SelectK( TopK(c_1) ∪ ... ∪ TopK(c_m) )
 
 ### 4.9 下沉判决成本模型
 
-设数据规模为 `S`,主机路径与近存路径的端到端时延分别为:
+设数据规模为 `S`（MiB），主机路径与近存路径的端到端时延分别为（ms）:
 
 ```text
-T_{host}(S)=L_{0,h}+S/B_{link}+S/P_{host}
+T_{host}(S)=L_{0,h}+\left(\frac{1000}{B_{link}}+\frac{1000}{P_{host}}\right)S
 ```
 
 ```text
-T_{csd}(S)=L_{0,c}+S/B_{dev}+S/P_{csd}
+T_{csd}(S)=L_{0,c}+a_{csd}S
 ```
 
-当 `T_{csd}(S)<T_{host}(S)` 时,近存路径占优。两种路径的边际成本分别为:
+其中 `B_{link}`、`P_{host}` 与 `B_{dev}` 的单位为 MiB/s；`a_{csd}` 综合设备读取、设备算子以及当前 Filer/Volume/Agent 的分发与控制开销：
 
 ```text
-a_{host}=1/B_{link}+1/P_{host}
+a_{csd}=\frac{1000}{B_{dev}}+\frac{1000}{P_{csd}}+a_{control}
 ```
 
 ```text
-a_{csd}=1/B_{dev}+1/P_{csd}
+a_{host}=\frac{1000}{B_{link}}+\frac{1000}{P_{host}}
 ```
 
-若二者固定开销相近,则交叉点主要由边际成本决定。该模型将“是否应下沉”从经验判断转化为可验证的定量问题。
+当 `T_{csd}(S)<T_{host}(S)` 时近存路径占优。令 `\Delta a=a_{host}-a_{csd}`、`\Delta L=L_{0,c}-L_{0,h}`，则判决条件为 `\Delta a\cdot S>\Delta L`。当 `\Delta a>0` 时，两条成本线的交叉点为 `S^{*}=\Delta L/\Delta a`；若 `\Delta a\le 0`，CSD 无法依靠规模边际成本取得优势，只能在有限的固定开销范围内胜出。该表述避免将任意负载下的下沉视为固定规则。
+
+2026-12-21 完成的 E9 在统一 CIFAR-10 记录语料、固定 8 MiB chunk、单查询和 direct 缓存策略下实测四条路径。训练使用 4–128 MiB，176/256 MiB 作为留出验证：
+
+| 路径 | 线性模型（ms，`S` 为 MiB） | 训练 R² | 留出 MAPE |
+| --- | --- | ---: | ---: |
+| Python Host | `T=231.952S` | 0.99999 | 0.34% |
+| C++ Host | `T=2.50+18.734S` | 0.99961 | 1.33% |
+| CSD serial | `T=33.59+16.656S` | 0.99777 | 0.88% |
+| CSD concurrent（多 chunk） | `T=8.883S` | 0.99950 | 2.88% |
+
+参数分解得到 C++ Host 的 `B_{link}=83.98 MiB/s`、`P_{host}=150.35 MiB/s`，Python Host 的 `P_{host}=4.57 MiB/s`。实测工作点上，C++ Host 边际成本为 `18.56 ms/MiB`，高于 CSD serial 的 `16.66 ms/MiB` 与 CSD concurrent 的 `8.88 ms/MiB`；并发相对串行获得约 `1.88×` 边际收益。由设备 read/kernel 阶段斜率估计的流水线投影为 `8.682 ms/MiB`，但当前实现尚无真实读-算重叠，因此只作为理论边界。由 `\Delta a\cdot S>\Delta L` 生成的二维相图表明：低带宽、低主机算力区由 CSD 占优；提升 `B_{link}` 与 `P_{host}` 后，主机路径会在较大规模上反超。完整参数、交叉点与外部验证见 [E9 正式结果](../../csd-experiments/results/e9/summary.md)。
 
 ## 5. 正确性与性质分析
 
@@ -541,6 +552,7 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 | 副本调度 | `weed/server/filer_csd_scheduler.go` | 已完成单元与集群验证 |
 | 一致性机制 | `weed/server/filer_compute_consistency.go`、`weed/storage/volume_versioning.go` | M1–M4 与 E6 已完成并验证 |
 | 页缓存自适应与探测 | `smartssd/src/csd_agent.cpp` | E7 已完成并验证 |
+| 下沉成本模型与 break-even 判决 | `csd-experiments/scripts/analyze_e9.py`、`csd-experiments/results/e9/` | E9 已完成并验证 |
 
 ## 7. 实验设计与已有证据
 
@@ -631,6 +643,18 @@ E7 在 tan11 本地 agent 边界上完成 4/16/64/256 MiB × cold/partial50/hot 
 - 仅执行 auto compute 时,O_DIRECT 载荷读取不自举页缓存,三次访问后每个规模仍只有 4 个驻留页;普通 buffered read 可把窗口预热至全驻留并触发 cache 路径;
 - 当前 P2P buffered/cache 写入通路比 direct 慢 5.69–25.96×。因此,自适应缓存决策解决了“是否命中页缓存”的选择问题,但端到端最优仍必须同时建模目标内存写入成本。详见 [E7 正式结果](../../csd-experiments/results/e7/summary.md)。
 
+### 7.7 下沉成本模型实验
+
+E9 在四个统一规模训练点与两个留出点上比较 Python Host、C++ Host、CSD serial 和 CSD concurrent，共完成 96/96 条通过测量。该实验验证了什么：
+
+- 在 4–256 MiB、固定 8 MiB chunk 和 direct 缓存条件下，`T(S)=L0+aS` 对主机与 CSD 路径均具有高拟合度，四条实测路径的训练 R² 均高于 0.99；
+- 主机成本可进一步分解为链路传输与主机算子两项：C++ Host 为 `B_{link}=83.98 MiB/s`、`P_{host}=150.35 MiB/s`，而 Python Host 仅 `4.57 MiB/s`，说明主机基线的实现效率会直接改变下沉收益；
+- 两个 CSD 副本并发将多 chunk 边际成本从串行的 `16.656 ms/MiB` 降至 `8.883 ms/MiB`，达到约 `1.88×` 边际收益；但端到端斜率仍显著高于设备 read/kernel 单项估计，表明分发与逐 chunk 控制仍是主要剩余成本；
+- 以 176/256 MiB 留出验证时最大 MAPE 为 2.88%；用 E3 的 20 组 CPU×带宽主机网格外部复核，整体 MAPE 为 0.66%，说明该模型可以跨资源限制条件解释主机成本变化；
+- 相图给出 CSD 与主机各自占优区。在实测工作点上 CSD 并发占优；在 500 MiB/s 链路下，主机算力达到约 `145.3 MiB/s` 后将在大规模区间反超 CSD。
+
+该阶段验证了“是否应下沉”的可量化边界，而非宣称近存计算无条件更快。当前结论仅适用于固定 8 MiB chunk、单查询与 direct 路径；基于 read/kernel 斜率构造的 `8.682 ms/MiB` pipeline 结果是理想投影，必须与实测结果区分。详见 [E9 正式结果](../../csd-experiments/results/e9/summary.md)。
+
 ## 8. 与上游 SeaweedFS 的创新差异
 
 ### 8.1 从单一计算入口到多模态计算抽象
@@ -670,6 +694,7 @@ E7 在 tan11 本地 agent 边界上完成 4/16/64/256 MiB × cold/partial50/hot 
 5. 部分一致性故障场景受实验环境限制;
 6. 求和内核 v2 的最终真机性能和不同冷热条件下的系统性测量仍需固化;
 7. 图片 Top-K 的主实验图库规模仍有限,需补充更大规模与尾延迟实验。
+8. E9 成本模型基于固定 8 MiB chunk、单查询与 direct 缓存策略；在线并发变化、压缩数据和 P2P 映射写入成本尚未纳入统一判决模型。
 
 ## 10. 后续研究计划
 
@@ -679,6 +704,7 @@ E7 在 tan11 本地 agent 边界上完成 4/16/64/256 MiB × cold/partial50/hot 
 - 实现多 Filer 共享的负载视图;
 - 为图片检索增加预计算描述子与 ANN 索引模式;
 - 支持 EC 分片上的局部计算与归并。
+- 将 E9 的在线参数估计与下沉判决模型接入 Filer 调度路径，使分块、带宽和主机负载变化时能够动态选择执行位置。
 
 ### 10.2 实验完善
 
@@ -703,4 +729,5 @@ E7 在 tan11 本地 agent 边界上完成 4/16/64/256 MiB × cold/partial50/hot 
 - FPGA 级 `real_image_topk` 与主机级 `img_topk` 软件原型;
 - 冷数据 direct 优势、页缓存路径选择正确性及其在具体目标内存通路上的成本边界;
 - Python 主机基线、优化 C++ 主机基线与设备近存路径;
+- E9 给出的适用边界与 break-even 判据，避免把实验区间内的性能优势推广为无条件结论;
 - 已完成的实验与仍受环境限制的理论/工程边界。

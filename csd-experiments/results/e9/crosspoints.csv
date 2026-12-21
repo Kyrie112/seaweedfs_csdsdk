@@ -1,0 +1,9 @@
+host_model,csd_mode,link_bandwidth_mibps,host_compute_rate_mibps,crossover_mib,winner_below_crossover,winner_above_crossover
+python_host,csd_serial,50.000,2000.000,4.223,host,offload
+python_host,csd_serial,100.000,100.000,4.855,host,offload
+cpp_host,csd_serial,50.000,500.000,5.123,host,offload
+cpp_host,csd_serial,50.000,1000.000,6.303,host,offload
+cpp_host,csd_serial,50.000,2000.000,7.123,host,offload
+cpp_host,csd_serial,100.000,100.000,8.188,host,offload
+cpp_host,csd_serial,500.000,50.000,5.123,host,offload
+cpp_host,csd_serial,1000.000,50.000,6.303,host,offload

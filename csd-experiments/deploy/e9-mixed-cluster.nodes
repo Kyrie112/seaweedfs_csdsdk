@@ -1,0 +1,4 @@
+# E9 cost-model cluster: two local-NVMe CSD nodes and one storage-only node.
+tan09         192.168.0.9       false     /home/dess/seaweed-e9/data
+tan10         192.168.0.10      true      /mnt/smartssd/seaweed-e9-data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e9-data

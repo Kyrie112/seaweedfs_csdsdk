@@ -1,0 +1,19 @@
+parameter,value,unit,description
+python_host_download_intercept_ms,17.3605,ms,Fitted fixed cost of full-gallery download
+python_host_download_slope_ms_per_mib,11.547676,ms/MiB,Fitted link-transfer marginal cost
+python_host_compute_slope_ms_per_mib,218.966119,ms/MiB,Fitted host compute marginal cost
+python_host_base_link_mibps,86.598,MiB/s,Equivalent link rate at the unlimited baseline
+python_host_compute_rate_mibps,4.567,MiB/s,Effective host operator scan rate
+cpp_host_download_intercept_ms,5.1548,ms,Fitted fixed cost of full-gallery download
+cpp_host_download_slope_ms_per_mib,11.907365,ms/MiB,Fitted link-transfer marginal cost
+cpp_host_compute_slope_ms_per_mib,6.651155,ms/MiB,Fitted host compute marginal cost
+cpp_host_base_link_mibps,83.982,MiB/s,Equivalent link rate at the unlimited baseline
+cpp_host_compute_rate_mibps,150.350,MiB/s,Effective host operator scan rate
+csd_serial_slope_ms_per_mib,16.656127,ms/MiB,Measured serial CSD end-to-end marginal cost
+csd_concurrent_slope_ms_per_mib,8.883154,ms/MiB,Measured two-device concurrent CSD marginal cost (multi-chunk)
+csd_pipeline_projected_slope_ms_per_mib,8.682051,ms/MiB,Projected marginal cost with ideal per-device read/compute overlap
+csd_read_slope_ms_per_mib,0.402206,ms/MiB,Summed device-read marginal cost from response headers
+csd_kernel_slope_ms_per_mib,4.175000,ms/MiB,Summed FPGA kernel marginal cost from response headers
+csd_read_rate_per_device_mibps,2486.289,MiB/s,Stage-derived device read rate per device
+csd_kernel_rate_per_device_mibps,239.521,MiB/s,Stage-derived per-device operator rate
+csd_concurrent_vs_serial_slope_ratio,1.8750,x,Measured reduction in CSD marginal cost from fan-out 1 to 2

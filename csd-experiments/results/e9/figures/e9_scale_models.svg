@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="610" viewBox="0 0 1120 610" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="560.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E9 measured and modeled end-to-end cost scaling</text>
+<text x="560.0" y="53" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Lines are fitted linear models; circles are measured medians; *pipeline is projected</text>
+<line x1="90.0" y1="78.0" x2="110.0" y2="78.0" stroke="#AA3377" stroke-width="2.2"/>
+<circle cx="100.0" cy="78.0" r="3.2" fill="#AA3377" stroke="#FFFFFF" stroke-width="0.8"/>
+<text x="116.0" y="82.0" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Python Host</text>
+<line x1="199.8" y1="78.0" x2="219.8" y2="78.0" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="209.8" cy="78.0" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"/>
+<text x="225.8" y="82.0" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">C++ Host</text>
+<line x1="292.2" y1="78.0" x2="312.2" y2="78.0" stroke="#4477AA" stroke-width="2.2"/>
+<circle cx="302.2" cy="78.0" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"/>
+<text x="318.2" y="82.0" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">CSD serial</text>
+<line x1="396.2" y1="78.0" x2="416.2" y2="78.0" stroke="#228833" stroke-width="2.2"/>
+<circle cx="406.2" cy="78.0" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"/>
+<text x="422.2" y="82.0" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">CSD conc.</text>
+<line x1="494.4" y1="78.0" x2="514.4" y2="78.0" stroke="#888888" stroke-width="2.2"/>
+<text x="520.4" y="82.0" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Pipeline*</text>
+<line x1="90.0" y1="532.0" x2="1082.0" y2="532.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="535.2" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">50ms</text>
+<line x1="90.0" y1="494.2" x2="1082.0" y2="494.2" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="497.4" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">100ms</text>
+<line x1="90.0" y1="456.5" x2="1082.0" y2="456.5" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="459.7" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">200ms</text>
+<line x1="90.0" y1="406.6" x2="1082.0" y2="406.6" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="409.8" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">500ms</text>
+<line x1="90.0" y1="368.8" x2="1082.0" y2="368.8" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="372.0" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">1s</text>
+<line x1="90.0" y1="331.1" x2="1082.0" y2="331.1" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="334.3" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">2s</text>
+<line x1="90.0" y1="281.2" x2="1082.0" y2="281.2" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="284.4" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">5s</text>
+<line x1="90.0" y1="243.4" x2="1082.0" y2="243.4" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="246.6" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">10s</text>
+<line x1="90.0" y1="205.7" x2="1082.0" y2="205.7" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="208.9" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">20s</text>
+<line x1="90.0" y1="155.8" x2="1082.0" y2="155.8" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="159.0" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">50s</text>
+<line x1="90.0" y1="118.0" x2="1082.0" y2="118.0" stroke="#E4E4E4" stroke-width="0.8"/><text x="80.0" y="121.2" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#333333">100s</text>
+<line x1="104.7" y1="118.0" x2="104.7" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="104.7" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">4</text>
+<line x1="119.4" y1="118.0" x2="119.4" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="119.4" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">8</text>
+<line x1="148.8" y1="118.0" x2="148.8" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="148.8" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">16</text>
+<line x1="207.6" y1="118.0" x2="207.6" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="207.6" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">32</text>
+<line x1="325.1" y1="118.0" x2="325.1" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="325.1" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">64</text>
+<line x1="560.3" y1="118.0" x2="560.3" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="560.3" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">128</text>
+<line x1="736.6" y1="118.0" x2="736.6" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="736.6" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">176</text>
+<line x1="1030.6" y1="118.0" x2="1030.6" y2="532.0" stroke="#F0F0F0" stroke-width="0.7"/><text x="1030.6" y="554.0" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">256</text>
+<polyline points="104.7,372.9 119.4,335.2 148.8,297.4 207.6,259.7 325.1,221.9 560.3,184.1 736.6,166.8 1030.6,146.4" fill="none" stroke="#AA3377" stroke-width="2.2"/>
+<circle cx="104.7" cy="373.2" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 4 MiB: 923.5 ms</title></circle>
+<circle cx="119.4" cy="335.6" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 8 MiB: 1841.7 ms</title></circle>
+<circle cx="148.8" cy="297.4" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 16 MiB: 3710.7 ms</title></circle>
+<circle cx="207.6" cy="260.0" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 32 MiB: 7374.2 ms</title></circle>
+<circle cx="325.1" cy="222.1" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 64 MiB: 14791.8 ms</title></circle>
+<circle cx="560.3" cy="184.1" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 128 MiB: 29729.6 ms</title></circle>
+<circle cx="736.6" cy="166.7" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 176 MiB: 40905.8 ms</title></circle>
+<circle cx="1030.6" cy="146.7" r="3.7" fill="#AA3377" stroke="#FFFFFF" stroke-width="1"><title>Python Host, 256 MiB: 59092.0 ms</title></circle>
+<polyline points="104.7,508.2 119.4,471.3 148.8,434.0 207.6,396.5 325.1,358.8 560.3,321.1 736.6,303.8 1030.6,283.4" fill="none" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="104.7" cy="506.1" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 4 MiB: 80.5 ms</title></circle>
+<circle cx="119.4" cy="470.1" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 8 MiB: 155.8 ms</title></circle>
+<circle cx="148.8" cy="435.3" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 16 MiB: 295.2 ms</title></circle>
+<circle cx="207.6" cy="398.4" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 32 MiB: 581.5 ms</title></circle>
+<circle cx="325.1" cy="357.5" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 64 MiB: 1232.2 ms</title></circle>
+<circle cx="560.3" cy="321.4" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 128 MiB: 2390.8 ms</title></circle>
+<circle cx="736.6" cy="303.2" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 176 MiB: 3336.4 ms</title></circle>
+<circle cx="1030.6" cy="284.3" r="3.7" fill="#EE7733" stroke="#FFFFFF" stroke-width="1"><title>C++ Host, 256 MiB: 4724.5 ms</title></circle>
+<polyline points="104.7,494.1 119.4,466.4 148.8,434.4 207.6,399.8 325.1,363.7 560.3,326.7 736.6,309.6 1030.6,289.4" fill="none" stroke="#4477AA" stroke-width="2.2"/>
+<circle cx="104.7" cy="480.1" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 4 MiB: 129.7 ms</title></circle>
+<circle cx="119.4" cy="478.5" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 8 MiB: 133.6 ms</title></circle>
+<circle cx="148.8" cy="425.9" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 16 MiB: 350.8 ms</title></circle>
+<circle cx="207.6" cy="403.6" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 32 MiB: 528.0 ms</title></circle>
+<circle cx="325.1" cy="364.9" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 64 MiB: 1074.0 ms</title></circle>
+<circle cx="560.3" cy="326.3" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 128 MiB: 2182.8 ms</title></circle>
+<circle cx="736.6" cy="310.5" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 176 MiB: 2916.8 ms</title></circle>
+<circle cx="1030.6" cy="289.5" r="3.7" fill="#4477AA" stroke="#FFFFFF" stroke-width="1"><title>CSD serial, 256 MiB: 4293.2 ms</title></circle>
+<polyline points="148.8,475.1 207.6,437.3 325.1,399.6 560.3,361.8 736.6,344.5 1030.6,324.1" fill="none" stroke="#228833" stroke-width="2.2"/>
+<circle cx="104.7" cy="481.6" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 4 MiB: 126.2 ms</title></circle>
+<circle cx="119.4" cy="480.8" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 8 MiB: 128.1 ms</title></circle>
+<circle cx="148.8" cy="474.0" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 16 MiB: 145.0 ms</title></circle>
+<circle cx="207.6" cy="440.6" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 32 MiB: 267.8 ms</title></circle>
+<circle cx="325.1" cy="399.5" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 64 MiB: 568.9 ms</title></circle>
+<circle cx="560.3" cy="361.7" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 128 MiB: 1140.6 ms</title></circle>
+<circle cx="736.6" cy="345.1" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 176 MiB: 1546.4 ms</title></circle>
+<circle cx="1030.6" cy="326.6" r="3.7" fill="#228833" stroke="#FFFFFF" stroke-width="1"><title>CSD concurrent, 256 MiB: 2172.8 ms</title></circle>
+<polyline points="148.8,476.3 207.6,438.6 325.1,400.8 560.3,363.1 736.6,345.7 1030.6,325.3" fill="none" stroke="#888888" stroke-width="2.2"/>
+<line x1="90.0" y1="118.0" x2="90.0" y2="532.0" stroke="#333333" stroke-width="1"/><line x1="90.0" y1="532.0" x2="1082.0" y2="532.0" stroke="#333333" stroke-width="1"/><text x="24" y="325.0" text-anchor="middle" font-size="10.2" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 24 325.0)">End-to-end latency (log scale)</text><text x="586.0" y="577.0" text-anchor="middle" font-size="10.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Gallery size (MiB)</text><text x="1096.0" y="594.0" text-anchor="end" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#555555">Concurrent fan-out only operates above one chunk (S &gt; 8 MiB); pipeline assumes read/compute overlap</text></svg>

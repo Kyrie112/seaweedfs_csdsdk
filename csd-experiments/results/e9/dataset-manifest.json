@@ -1,0 +1,93 @@
+{
+  "canonical_path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_256MiB.bin",
+  "canonical_sha256": "0dd17113846fcef3e42416a835d354c279c6a5c9ca53ca8dcf18e49f3242ea57",
+  "configured_chunk_size_mib": 8,
+  "dataset": "CIFAR-10 deterministic prefix corpus",
+  "datasets": [
+    {
+      "bytes": 4194304,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 1,
+      "expected_result": "125:3149,425:3171,485:3253,285:3263,86:3283",
+      "path": "/home/tan/new_workspace/tmpbuild/e4_image_data/cifar10_4MiB.bin",
+      "records": 1024,
+      "sha256": "f4e5aaeeff383524d0b261690f6b4ca38549a841e5f8b0b4815d2529fad1db07",
+      "size_mib": 4
+    },
+    {
+      "bytes": 8388608,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 1,
+      "expected_result": "2043:2882,1883:2902,125:3149,425:3171,485:3253",
+      "path": "/home/tan/new_workspace/tmpbuild/e9_image_data/cifar10_8MiB.bin",
+      "records": 2048,
+      "sha256": "36e386c2fab92bf0b2032938b18d77e9d0fd633c9a3a97b522089b473d171ded",
+      "size_mib": 8
+    },
+    {
+      "bytes": 16777216,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 2,
+      "expected_result": "2116:2602,2153:2851,2043:2882,1883:2902,3675:2906",
+      "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_16MiB.bin",
+      "records": 4096,
+      "sha256": "da6a28d18fb8f49343578b3a177402955088289911f0bf5faf8e7ecc06470f80",
+      "size_mib": 16
+    },
+    {
+      "bytes": 33554432,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 4,
+      "expected_result": "2116:2602,4449:2819,6182:2821,6368:2822,7965:2833",
+      "path": "/home/tan/new_workspace/tmpbuild/e4_image_data/cifar10_32MiB.bin",
+      "records": 8192,
+      "sha256": "5f3fe2f4934561ad501429d908c6901eb5b209bd55b22a3fb3103501c9564618",
+      "size_mib": 32
+    },
+    {
+      "bytes": 67108864,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 8,
+      "expected_result": "2116:2602,8321:2607,12580:2711,4449:2819,6182:2821",
+      "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_64MiB.bin",
+      "records": 16384,
+      "sha256": "9736f1799080220a6fb9b0d7f0d3c10248f7d5c052837052ced377adf46b1b39",
+      "size_mib": 64
+    },
+    {
+      "bytes": 134217728,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 16,
+      "expected_result": "22812:2305,22364:2411,23376:2450,2116:2602,8321:2607",
+      "path": "/home/tan/new_workspace/tmpbuild/e4_image_data/cifar10_128MiB.bin",
+      "records": 32768,
+      "sha256": "9bfdcd07159cac50e259cd7e422c138a30e7857d05bf19e19ca9cc9b2130679f",
+      "size_mib": 128
+    },
+    {
+      "bytes": 184549376,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 22,
+      "expected_result": "22812:2305,22364:2411,23376:2450,33209:2467,2116:2602",
+      "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_176MiB.bin",
+      "records": 45056,
+      "sha256": "34ddd68fd69a0939914e0a5ecded2a07ba450ee7fe480cac295b4152cc6f2bbe",
+      "size_mib": 176
+    },
+    {
+      "bytes": 268435456,
+      "configured_chunk_size_mib": 8,
+      "expected_chunks": 32,
+      "expected_result": "22812:2305,22364:2411,23376:2450,33209:2467,51267:2510",
+      "path": "/home/tan/new_workspace/tmpbuild/m1_image_data/cifar10_256MiB.bin",
+      "records": 65536,
+      "sha256": "0dd17113846fcef3e42416a835d354c279c6a5c9ca53ca8dcf18e49f3242ea57",
+      "size_mib": 256
+    }
+  ],
+  "query_base64": "RgAAAE0AAABMAAAAjwAAAJoAAACdAAAAnwAAAKoAAACoAAAAdwAAAH0AAAB3AAAAbwAAAG8AAABYAAAAfwAAAHIAAABaAAAAbgAAAGIAAABQAAAAggAAAIAAAABeAAAAbAAAAG4AAABUAAAAVwAAAFMAAABDAAAAZAAAAGUAAABPAAAAegAAAH8AAABmAAAAcgAAAHQAAABZAAAAbAAAAG8AAABXAAAAYwAAAGQAAABRAAAAXgAAAF0AAABOAAAAEAAAAAsAAAAVAAAAEwAAAAwAAAAYAAAAEwAAABUAAAAQAAAAEwAAAAsAAAARAAAADgAAABMAAAAKAAAACgAAABkAAAAHAAAACwAAAA8AAAARAAAACgAAAAwAAAAHAAAACQAAAAYAAAAIAAAABwAAAAwAAAAIAAAACgAAAAMAAADoAQAAAAAAAAAAAAAAAAAATAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAQBAADwBQAACAAAAAAAAAAAAAAAwAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAFgDAAB0AAAAGAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAQAA",
+  "query_path": "/home/tan/new_workspace/tmpbuild/m1_image_data/query.int32.bin",
+  "query_sha256": "445a4da8a463ae239441a9855f72db44906239a5fc61a2a75b0916aa5ba54b8b",
+  "record_size": 4096,
+  "topk": 5
+}

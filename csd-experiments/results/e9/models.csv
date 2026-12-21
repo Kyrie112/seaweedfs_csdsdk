@@ -1,0 +1,6 @@
+path,fit_scope,train_sizes_mib,validation_sizes_mib,intercept_ms,raw_intercept_ms,slope_ms_per_mib,r2_train,train_mae_ms,train_rmse_ms,train_mape_pct,val_mae_ms,val_rmse_ms,val_mape_pct,measured
+python_host,all-sizes,"4,8,16,32,64,128","176,256",0.0000,-26.0101,231.951965,0.999989,26.639,34.019,0.3971,184.978,211.607,0.3440,yes
+cpp_host,all-sizes,"4,8,16,32,64,128","176,256",2.5002,2.5002,18.734229,0.999613,12.400,15.956,2.4650,55.318,58.370,1.3324,yes
+csd_serial,all-sizes,"4,8,16,32,64,128","176,256",33.5948,33.5948,16.656127,0.997766,32.491,34.137,12.0983,26.327,34.256,0.8783,yes
+csd_concurrent,multi-chunk,"16,32,64,128","176,256",0.0000,-7.1341,8.883154,0.999505,5.830,8.556,2.1292,59.171,72.625,2.8823,yes
+csd_pipeline,projected from read/kernel overlap,,,0.0000,0.0000,8.682051,,,,,,,,no_projected

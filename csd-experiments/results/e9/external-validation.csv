@@ -1,0 +1,31 @@
+source,group,path,size_mib,observed_ms,predicted_ms,error_ms,ape_pct,note
+E3,cpu=1core;bandwidth=100Mbps,cpp_host,16,1452.400,1458.731,6.331,0.4359,B_link=11.939 MiB/s; P_host=142.427 MiB/s
+E3,cpu=1core;bandwidth=10Mbps,cpp_host,16,13537.247,13531.145,-6.102,0.0451,B_link=1.193 MiB/s; P_host=142.427 MiB/s
+E3,cpu=1core;bandwidth=20Mbps,cpp_host,16,6828.612,6824.022,-4.590,0.0672,B_link=2.386 MiB/s; P_host=142.427 MiB/s
+E3,cpu=1core;bandwidth=50Mbps,cpp_host,16,2793.925,2793.788,-0.137,0.0049,B_link=5.981 MiB/s; P_host=142.427 MiB/s
+E3,cpu=1core;bandwidth=unlimited,cpp_host,16,265.901,265.835,-0.066,0.0249,B_link=108.637 MiB/s; P_host=142.427 MiB/s
+E3,cpu=1core+burn;bandwidth=100Mbps,cpp_host,16,2359.484,2311.911,-47.573,2.0163,B_link=11.947 MiB/s; P_host=16.555 MiB/s
+E3,cpu=1core+burn;bandwidth=10Mbps,cpp_host,16,14449.861,14385.407,-64.454,0.4461,B_link=1.193 MiB/s; P_host=16.555 MiB/s
+E3,cpu=1core+burn;bandwidth=20Mbps,cpp_host,16,7743.575,7675.699,-67.876,0.8766,B_link=2.387 MiB/s; P_host=16.555 MiB/s
+E3,cpu=1core+burn;bandwidth=50Mbps,cpp_host,16,3705.978,3652.634,-53.344,1.4394,B_link=5.970 MiB/s; P_host=16.555 MiB/s
+E3,cpu=1core+burn;bandwidth=unlimited,cpp_host,16,1636.839,1535.521,-101.318,6.1899,B_link=28.429 MiB/s; P_host=16.555 MiB/s
+E3,cpu=2core;bandwidth=100Mbps,cpp_host,16,1450.316,1451.338,1.022,0.0704,B_link=11.945 MiB/s; P_host=151.464 MiB/s
+E3,cpu=2core;bandwidth=10Mbps,cpp_host,16,13527.129,13523.856,-3.273,0.0242,B_link=1.193 MiB/s; P_host=151.464 MiB/s
+E3,cpu=2core;bandwidth=20Mbps,cpp_host,16,6819.522,6817.137,-2.385,0.0350,B_link=2.386 MiB/s; P_host=151.464 MiB/s
+E3,cpu=2core;bandwidth=50Mbps,cpp_host,16,2792.977,2791.802,-1.175,0.0421,B_link=5.970 MiB/s; P_host=151.464 MiB/s
+E3,cpu=2core;bandwidth=unlimited,cpp_host,16,259.784,258.536,-1.248,0.4805,B_link=109.079 MiB/s; P_host=151.464 MiB/s
+E3,cpu=unlimited;bandwidth=100Mbps,cpp_host,16,1453.952,1452.082,-1.870,0.1286,B_link=11.935 MiB/s; P_host=151.987 MiB/s
+E3,cpu=unlimited;bandwidth=10Mbps,cpp_host,16,13529.889,13522.980,-6.909,0.0511,B_link=1.193 MiB/s; P_host=151.987 MiB/s
+E3,cpu=unlimited;bandwidth=20Mbps,cpp_host,16,6818.417,6815.954,-2.463,0.0361,B_link=2.386 MiB/s; P_host=151.987 MiB/s
+E3,cpu=unlimited;bandwidth=50Mbps,cpp_host,16,2795.516,2791.487,-4.029,0.1441,B_link=5.970 MiB/s; P_host=151.987 MiB/s
+E3,cpu=unlimited;bandwidth=unlimited,cpp_host,16,259.077,257.642,-1.435,0.5540,B_link=109.474 MiB/s; P_host=151.987 MiB/s
+E4,fanout=1,csd_serial,4,114.053,100.219,-13.834,12.1291,applicable multi-chunk regime
+E4,fanout=1,csd_serial,32,503.813,566.591,62.778,12.4606,applicable multi-chunk regime
+E4,fanout=1,csd_serial,64,1034.046,1099.587,65.541,6.3383,applicable multi-chunk regime
+E4,fanout=1,csd_serial,128,2038.595,2165.579,126.984,6.2290,applicable multi-chunk regime
+E4,fanout=1,csd_serial,256,3998.498,4297.563,299.065,7.4794,applicable multi-chunk regime
+E4,fanout=2,csd_concurrent,4,111.475,35.533,-75.942,68.1250,single-chunk boundary excluded from concurrent fit
+E4,fanout=2,csd_concurrent,32,276.899,284.261,7.362,2.6587,applicable multi-chunk regime
+E4,fanout=2,csd_concurrent,64,544.892,568.522,23.630,4.3366,applicable multi-chunk regime
+E4,fanout=2,csd_concurrent,128,1046.369,1137.044,90.675,8.6657,applicable multi-chunk regime
+E4,fanout=2,csd_concurrent,256,2103.016,2274.088,171.072,8.1346,applicable multi-chunk regime
