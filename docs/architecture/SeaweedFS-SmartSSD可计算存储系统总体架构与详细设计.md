@@ -443,7 +443,7 @@ TopK(F) = SelectK( TopK(c_1) ∪ ... ∪ TopK(c_m) )
 
 - 采用精确线性扫描,不是 HNSW、IVF 等 ANN 索引;
 - 记录格式固定为 32×32 RGB CIFAR-10 风格,不支持任意分辨率图像;
-- FPGA 内核当前最多维护 `k=16`,正式实验使用 `k=5`;
+- FPGA 内核自 E8 起支持 `k<=20`；历史 E4/E5/E7/E9/E10/E11 使用 `k=5` 的 k=16 xclbin，E8 的 k=20 结果使用 `MAX_K=20` 新 xclbin，二者 SHA-256 分别记录在各正式结果中；
 - 描述子为轻量整数特征,主要用于系统验证,检索精度不等同于学习型嵌入;
 - 压缩 needle 不能直接进入当前 CSD 算子,需要在 volume 侧解压;
 - P2P 表示数据直接进入 XRT 映射设备缓冲区,仍经过主机 PCIe 路径,不是绕过
@@ -546,7 +546,7 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 | 物理区间定位 | `weed/storage/volume_read.go` | 已完成并验证 |
 | CSD Agent | `smartssd/src/csd_agent.cpp` | 已完成真机验证 |
 | 求和内核 | `smartssd/src/file_sum64_kernel.cpp` | v1/v2 语义已验证 |
-| 图片 Top-K | `smartssd/src/real_image_topk_kernel.cpp` | FPGA 真机验证 |
+| 图片 Top-K | `smartssd/src/real_image_topk_kernel.cpp` | E8 完成 k=1/5/20 真机验证 |
 | 图像检索 CPU 兼容路径 | `csd-experiments/tools/real_image_topk.sh`、`real_image_topk_host_bench.cpp` | 已完成并验证 |
 | 图像检索 Top-K 归并 | `weed/server/filer_compute_aggregation.go` | 多 chunk 精确归并已验证 |
 | 副本调度 | `weed/server/filer_csd_scheduler.go` | 已完成单元与集群验证 |
@@ -623,13 +623,25 @@ E5 进一步在 tan09 storage-only、tan10/tan11 CSD 的三副本混合集群上
 
 ### 7.4 真实应用实验
 
-CIFAR-10 5000 张图片图库实验显示:
+早期 CIFAR-10 5000 张图片实验显示:
 
 - FPGA Top-K 与暴力检索在 8 次请求中逐项一致;
 - FPGA 内核中位耗时约 81 ms;
 - 热请求端到端中位耗时约 176 ms;
 - 优化 C++ 主机路径约 261 ms;
 - Python 下载与检索约 6.84 s。
+
+E8 进一步完成面向论文的正式真实应用矩阵：CIFAR-10 train 1k/5k/10k 图库、20 张 held-out test 查询、k=1/5/20、chunk 1/4/5/8、Python/C++/FPGA 三基线，共 1159/1159 PASS 且 1159 条逐项一致。主要结果：
+
+- 10k 图库、k=5 的 warm P50：Python **8.98 s**、优化 C++ **820.2 ms**、FPGA **662.7 ms**；FPGA 相对二者加速 **13.55× / 1.24×**；
+- 传输裁剪：10k 图库 FPGA 返回中位 **48 B**，相对完整 **39.06 MiB** 图库削减 **99.999882%**；主机路径必须回传完整图库；
+- 阶段边界：10k/5 chunk 的 FPGA dispatch 中位 **656.5 ms**、设备 read **16 ms**、kernel **176 ms**、Filer aggregation **0.022 ms**，表明当前瓶颈主要是分发/映射控制而非 FPGA kernel；
+- chunk 1/4/5/8 的 FPGA warm P50 分别为 **294.8/571.8/662.7/984.9 ms**，全部精确；8 chunk 单 CSD 时略慢于 C++（0.90×），因为正式拓扑已降为单 CSD；
+- k=1/5/20 全部精确；k=20 使用新构建的 `MAX_K=20` xclbin，验证了扩展后真机硬件语义；
+- 1k 图库 FPGA warm P50 为 121.9 ms，慢于 C++ 90.9 ms（0.75×），交叉点位于 1k 与 5k 之间，说明小规模映射固定成本不可忽略；
+- 本次因 tan10 FPGA 被其他用户任务占用，采用 `tan09+tan11`、`replication=001`、单 CSD 的等价拓扑；每 chunk 2 副本/1 CSD，结果不外推到双 CSD 并行容量。
+
+E8 因此提供了真实应用层最直接的论文证据：减少原始图库回传是 FPGA 相对主机路径的根本收益，但小图库、8 chunk 单设备和请求级 P2P 映射仍会形成边界。详见 [E8 正式结果](../../csd-experiments/results/e8/summary.md)。
 
 ### 7.5 一致性实验
 
@@ -719,7 +731,7 @@ E11 因而补充了“可用性与部署可行性”证据：负载感知调度�
 
 1. 压缩 needle 的原地计算尚未实现,当前压缩数据会回退 CPU;
 2. EC 分片上的直接计算尚未覆盖;
-3. 当前图片检索采用固定记录和暴力扫描,尚未构建 ANN 索引;
+3. 当前图片检索采用 CIFAR-10 固定 32×32 记录和精确暴力扫描，尚未构建 ANN 索引；E8 已覆盖 1k/5k/10k 图库和 k<=20，但尚未验证大规模生产图库与深度视觉描述子；
 4. 调度负载视图目前主要来自单 Filer 实例,多 Filer 全局负载尚未解决;
 5. 部分一致性故障场景受实验环境限制;
 6. 求和内核 v2 的最终真机性能和不同冷热条件下的系统性测量仍需固化;

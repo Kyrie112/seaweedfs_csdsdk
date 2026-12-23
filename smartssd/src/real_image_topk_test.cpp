@@ -106,6 +106,26 @@ int main() {
   check(merge_partials(partials, 5) == full,
         "per-chunk real-image top-k merge must equal whole-gallery scan");
 
+  const int expanded_k = csd::kRealImageTopKMax;
+  check(expanded_k >= 20, "real-image Top-K must support k=20");
+  const std::string expanded = csd::real_image_topk(
+      gallery.data(), 0, static_cast<int64_t>(gallery.size()),
+      csd::kRealImageRecordSize, query, expanded_k);
+  check(std::count(expanded.begin(), expanded.end(), ',') + 1 == expanded_k,
+        "k=20 result must contain 20 hits");
+  std::vector<std::string> expanded_partials;
+  for (int c = 0; c < chunks; ++c) {
+    const int64_t first = static_cast<int64_t>(records) * c / chunks;
+    const int64_t last = static_cast<int64_t>(records) * (c + 1) / chunks;
+    const int64_t base = first * csd::kRealImageRecordSize;
+    const int64_t size = (last - first) * csd::kRealImageRecordSize;
+    expanded_partials.push_back(csd::real_image_topk(
+        gallery.data() + base, base, size, csd::kRealImageRecordSize,
+        query, expanded_k));
+  }
+  check(merge_partials(expanded_partials, expanded_k) == expanded,
+        "per-chunk k=20 merge must equal whole-gallery scan");
+
   const std::string zero_query(
       ((csd::kRealImageDescriptorDims * 4 + 2) / 3) * 4, 'A');
   int32_t decoded[csd::kRealImageDescriptorDims];

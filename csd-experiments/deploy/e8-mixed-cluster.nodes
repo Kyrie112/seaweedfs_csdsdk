@@ -1,0 +1,5 @@
+# E8 real-image Top-K cluster: two local-NVMe CSD nodes and one storage-only
+# node. replication=002 gives every chunk three replicas with two CSD replicas.
+tan09         192.168.0.9       false     /home/dess/seaweed-e8/data
+tan10         192.168.0.10      true      /mnt/smartssd/seaweed-e8-data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e8-data

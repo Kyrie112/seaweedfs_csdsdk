@@ -69,6 +69,9 @@ SeaweedFS volume 侧:
 ## 真实自然图片算子(real_image_topk)
 
 当前版本已将描述子、L1 距离和 top-k 下沉到综合后的 FPGA kernel。
+当前 `real_image_topk_kernel.cpp` 的 `MAX_K` 为 20（E8 k=20 真机验证），
+Agent 对更大的 k 返回显式错误；历史 k=16 xclbin 与 k=20 xclbin 通过 SHA-256
+在各自实验参数中区分。
 
 FPGA 构建入口:`make -C smartssd hw-real-image-topk`。当前 U.2 shell 只有一个
 可重配置分区,`file_sum64` 与 `real_image_topk` 需按实验切换加载,不能同时以两个

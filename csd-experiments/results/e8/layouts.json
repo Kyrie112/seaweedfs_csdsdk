@@ -1,0 +1,671 @@
+{
+  "configs": [
+    {
+      "remote_path": "/e8/scale_1k_k5.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 4096000,
+          "file_id": "2,013bc47c65",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "scale_1k_k5",
+      "factor_axes": "gallery",
+      "gallery_images": 1000,
+      "max_mb": 8,
+      "top_k": 5,
+      "paths": [
+        "python_host",
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "5b6b354ec8f216aa3d09e866b032f1060128326f35e7cd1df2b3c899cc5cd09e"
+    },
+    {
+      "remote_path": "/e8/scale_5k_k5.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 8388608,
+          "file_id": "2,03aacf264d",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 8388608,
+          "size": 8388608,
+          "file_id": "6,04804f9d21",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 16777216,
+          "size": 3702784,
+          "file_id": "6,056fff295e",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "scale_5k_k5",
+      "factor_axes": "gallery",
+      "gallery_images": 5000,
+      "max_mb": 8,
+      "top_k": 5,
+      "paths": [
+        "python_host",
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "0b3424d2fbcf2c14dbbce380c8cec741491100d4c746a649b6da2ea82b618842"
+    },
+    {
+      "remote_path": "/e8/scale_10k_k5.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 8388608,
+          "file_id": "5,07ed42c2bd",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 8388608,
+          "size": 8388608,
+          "file_id": "3,080bcb62c5",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 16777216,
+          "size": 8388608,
+          "file_id": "4,09263a3bf8",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 25165824,
+          "size": 8388608,
+          "file_id": "3,0a764df0c0",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 33554432,
+          "size": 7405568,
+          "file_id": "3,0b6b7c4401",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "scale_10k_k5",
+      "factor_axes": "gallery,chunk,topk",
+      "gallery_images": 10000,
+      "max_mb": 8,
+      "top_k": 5,
+      "paths": [
+        "python_host",
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "7f86f2fdcf89472dcd5865690ba1c1a627e0c08af050042295a6d09b420c2f88"
+    },
+    {
+      "remote_path": "/e8/chunk_1_k5.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 40960000,
+          "file_id": "1,0d74e1adc5",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "chunk_1_k5",
+      "factor_axes": "chunk",
+      "gallery_images": 10000,
+      "max_mb": 40,
+      "top_k": 5,
+      "paths": [
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "7f86f2fdcf89472dcd5865690ba1c1a627e0c08af050042295a6d09b420c2f88"
+    },
+    {
+      "remote_path": "/e8/chunk_4_k5.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 11534336,
+          "file_id": "4,0f7324cd5d",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 11534336,
+          "size": 11534336,
+          "file_id": "1,10ed251068",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 23068672,
+          "size": 11534336,
+          "file_id": "6,110737396c",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 34603008,
+          "size": 6356992,
+          "file_id": "4,12016dc26e",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "chunk_4_k5",
+      "factor_axes": "chunk",
+      "gallery_images": 10000,
+      "max_mb": 11,
+      "top_k": 5,
+      "paths": [
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "7f86f2fdcf89472dcd5865690ba1c1a627e0c08af050042295a6d09b420c2f88"
+    },
+    {
+      "remote_path": "/e8/chunk_8_k5.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 5242880,
+          "file_id": "3,14dfb5f2c1",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 5242880,
+          "size": 5242880,
+          "file_id": "2,15fb46ad7d",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 10485760,
+          "size": 5242880,
+          "file_id": "3,16b6c092cc",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 15728640,
+          "size": 5242880,
+          "file_id": "1,172fe8db2c",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 20971520,
+          "size": 5242880,
+          "file_id": "2,189bb2e78e",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 26214400,
+          "size": 5242880,
+          "file_id": "4,1950549430",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 31457280,
+          "size": 5242880,
+          "file_id": "5,1a51a942e1",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 36700160,
+          "size": 4259840,
+          "file_id": "6,1ba5e57b5f",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "chunk_8_k5",
+      "factor_axes": "chunk",
+      "gallery_images": 10000,
+      "max_mb": 5,
+      "top_k": 5,
+      "paths": [
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "7f86f2fdcf89472dcd5865690ba1c1a627e0c08af050042295a6d09b420c2f88"
+    },
+    {
+      "remote_path": "/e8/topk_1.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 8388608,
+          "file_id": "5,1d3741e118",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 8388608,
+          "size": 8388608,
+          "file_id": "3,1efe475bd1",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 16777216,
+          "size": 8388608,
+          "file_id": "2,1f9fb36fed",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 25165824,
+          "size": 8388608,
+          "file_id": "1,20b2d0cb5d",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 33554432,
+          "size": 7405568,
+          "file_id": "2,2171ae5696",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "topk_1",
+      "factor_axes": "topk",
+      "gallery_images": 10000,
+      "max_mb": 8,
+      "top_k": 1,
+      "paths": [
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "7f86f2fdcf89472dcd5865690ba1c1a627e0c08af050042295a6d09b420c2f88"
+    },
+    {
+      "remote_path": "/e8/topk_20.bin",
+      "chunks": [
+        {
+          "offset": 0,
+          "size": 8388608,
+          "file_id": "2,23b63f519c",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 8388608,
+          "size": 8388608,
+          "file_id": "1,2439176354",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 16777216,
+          "size": 8388608,
+          "file_id": "1,259bc213a5",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 25165824,
+          "size": 8388608,
+          "file_id": "2,261a170f5b",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        },
+        {
+          "offset": 33554432,
+          "size": 7405568,
+          "file_id": "4,275e980434",
+          "hosts": [
+            "192.168.0.11:8080",
+            "192.168.0.9:8080"
+          ],
+          "csd_hosts": [
+            "192.168.0.11:8080"
+          ],
+          "host_ips": [
+            "192.168.0.11",
+            "192.168.0.9"
+          ]
+        }
+      ],
+      "replica_count_min": 2,
+      "replica_count_max": 2,
+      "csd_replica_count_min": 1,
+      "csd_replica_count_max": 1,
+      "config_id": "topk_20",
+      "factor_axes": "topk",
+      "gallery_images": 10000,
+      "max_mb": 8,
+      "top_k": 20,
+      "paths": [
+        "cpp_host",
+        "fpga_near_storage"
+      ],
+      "gallery_sha256": "7f86f2fdcf89472dcd5865690ba1c1a627e0c08af050042295a6d09b420c2f88"
+    }
+  ]
+}

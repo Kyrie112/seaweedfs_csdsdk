@@ -962,6 +962,11 @@ class OpenClRuntime {
       }
       const uint32_t record_count =
           static_cast<uint32_t>(req.size / record_size);
+      if (requested_k > csd::kRealImageTopKMax) {
+        throw std::runtime_error(
+            "real_image_topk FPGA supports k up to " +
+            std::to_string(csd::kRealImageTopKMax));
+      }
       const uint32_t limit = std::min<uint32_t>(
           record_count, static_cast<uint32_t>(requested_k > 0 ? requested_k : 5));
       if (limit == 0) {
@@ -973,9 +978,10 @@ class OpenClRuntime {
 
       std::vector<int32_t, aligned_allocator<int32_t>> query_host(
           query, query + csd::kRealImageDescriptorDims);
-      std::vector<uint64_t, aligned_allocator<uint64_t>> out_index(16, 0);
+      std::vector<uint64_t, aligned_allocator<uint64_t>> out_index(
+          csd::kRealImageTopKMax, 0);
       std::vector<uint64_t, aligned_allocator<uint64_t>> out_distance(
-          16, UINT64_MAX);
+          csd::kRealImageTopKMax, UINT64_MAX);
       cl::Buffer query_buffer(
           *context_, CL_MEM_READ_ONLY | CL_MEM_USE_HOST_PTR,
           query_host.size() * sizeof(int32_t), query_host.data(), &err);

@@ -87,6 +87,7 @@ csd-experiments/
 - `run_e5.sh` / `run_e5.py` / `analyze_e5.py`:E5 异构副本调度、四策略对比、strict 故障注入与故障切换报告
 - `prepare_e6_dataset.py` / `run_e6.sh` / `run_e6.py` / `analyze_e6.py`:E6 一致性快照、stale 重试、compaction、lease/GC 与故障注入报告
 - `prepare_e7_dataset.py` / `run_e7.sh` / `run_e7.py` / `analyze_e7.py`:E7 自适应缓存策略、partial50 状态、探测开销与缓存自举实验报告
+- `prepare_e8_dataset.py` / `run_e8.sh` / `run_e8.py` / `analyze_e8.py`:E8 真实 CIFAR-10 1k/5k/10k Top-K、三基线、chunk/top-k 因素与冷启动实验
 - `prepare_e9_dataset.py` / `run_e9.sh` / `run_e9.py` / `analyze_e9.py`:E9 八规模点主机/CSD 成本模型、留出验证与 break-even 相图
 - `prepare_e10_dataset.py` / `run_e10.sh` / `run_e10.py` / `analyze_e10.py`:E10 八类机制消融、冷热缓存矩阵、并发调度对照与客户端合并验证
 - `prepare_e11_dataset.py` / `sample_e11_resources.py` / `run_e11.sh` / `run_e11.py` / `analyze_e11.py`:E11 64/256 MiB 并发尾延迟、节点公平性与 CPU/内存/NVMe 资源测量
@@ -112,6 +113,7 @@ csd-experiments/
 - [E5 异构副本调度对比](results/e5/README.md):四策略、1/4/8/16 并发、停止 CSD agent 故障注入，共 2400/2400 有效请求
 - [E6 一致性与故障注入](results/e6/README.md):69 条实例、stale/retry、并发覆盖删除、compaction、版本 lease/GC、agent/volume 与混合协议，66 PASS/3 SKIPPED/0 FAIL
 - [E7 自适应缓存策略](results/e7/README.md):4–256 MiB × cold/partial50/hot × buffered/direct/auto，含 Probe 开销与缓存自举，156/156 通过
+- [E8 真实图片 Top-K](results/e8/README.md):1k/5k/10k 图库、1/4/5/8 chunk、k=1/5/20、20 查询×3 重复、三基线与冷启动，1159/1159 通过
 - [E9 下沉成本模型验证](results/e9/README.md):4–256 MiB 八规模点、Python/C++ Host、CSD 串行/并发与流水线投影，96/96 通过
 - [E10 机制消融实验](results/e10/README.md):64 MiB/8 chunk 下跨 chunk、CSD、P2P、自适应、调度、版本化与 Top-K 归并消融，180/180 通过
 - [E11 尾延迟与资源开销](results/e11/README.md):64/256 MiB × 1/4/8/16 并发 × P2P/xrt-host，每单元 100 请求，1600/1600 通过

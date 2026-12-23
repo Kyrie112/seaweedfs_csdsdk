@@ -1,0 +1,5 @@
+# E8 fallback topology when tan10 FPGA is occupied by an unrelated experiment.
+# With only two volume nodes, replication=001 guarantees one storage-only and
+# one SmartSSD replica per chunk while preserving the real-image FPGA path.
+tan09         192.168.0.9       false     /home/dess/seaweed-e8/data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e8-data

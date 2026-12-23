@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="570" viewBox="0 0 1120 570" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="560.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E8 real-image Top-K application latency</text>
+<text x="560.0" y="53" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">CIFAR-10 train galleries; 20 held-out queries; k=5; 3 repetitions; all paths exact</text>
+<line x1="300.0" y1="84" x2="318.0" y2="84" stroke="#AA3377" stroke-width="2.2"/>
+<circle cx="309.0" cy="84" r="3.2" fill="#AA3377"/>
+<text x="324.0" y="87.5" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">Python Host</text>
+<line x1="445.0" y1="84" x2="463.0" y2="84" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="454.0" cy="84" r="3.2" fill="#EE7733"/>
+<text x="469.0" y="87.5" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">C++ Host</text>
+<line x1="590.0" y1="84" x2="608.0" y2="84" stroke="#228833" stroke-width="2.2"/>
+<circle cx="599.0" cy="84" r="3.2" fill="#228833"/>
+<text x="614.0" y="87.5" font-size="9.6" font-family="DejaVu Sans, sans-serif" fill="#222222">FPGA Near-Storage</text>
+<text x="316.0" y="114" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#222222">Warm median latency</text>
+<line x1="132.0" y1="468.0" x2="554.0" y2="468.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="471.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">10 ms</text>
+<line x1="132.0" y1="442.4" x2="554.0" y2="442.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="445.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">20 ms</text>
+<line x1="132.0" y1="408.6" x2="554.0" y2="408.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="411.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">50 ms</text>
+<line x1="132.0" y1="383.0" x2="554.0" y2="383.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="386.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">100 ms</text>
+<line x1="132.0" y1="357.4" x2="554.0" y2="357.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="360.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">200 ms</text>
+<line x1="132.0" y1="323.6" x2="554.0" y2="323.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="326.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">500 ms</text>
+<line x1="132.0" y1="298.0" x2="554.0" y2="298.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="301.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">1 s</text>
+<line x1="132.0" y1="272.4" x2="554.0" y2="272.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="275.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">2 s</text>
+<line x1="132.0" y1="238.6" x2="554.0" y2="238.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="241.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">5 s</text>
+<line x1="132.0" y1="213.0" x2="554.0" y2="213.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="216.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">10 s</text>
+<line x1="132.0" y1="187.4" x2="554.0" y2="187.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="190.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">20 s</text>
+<line x1="132.0" y1="153.6" x2="554.0" y2="153.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="156.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">50 s</text>
+<line x1="132.0" y1="128.0" x2="554.0" y2="128.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="124.0" y="131.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">100 s</text>
+<line x1="202.3" y1="128" x2="202.3" y2="468" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="202.3" y="488" text-anchor="middle" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">1k</text>
+<line x1="343.0" y1="128" x2="343.0" y2="468" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="343.0" y="488" text-anchor="middle" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">5k</text>
+<line x1="483.7" y1="128" x2="483.7" y2="468" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="483.7" y="488" text-anchor="middle" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">10k</text>
+<polyline points="202.3,301.9 343.0,242.8 483.7,217.0" fill="none" stroke="#AA3377" stroke-width="2.2"/>
+<circle cx="202.3" cy="301.9" r="3.6" fill="#AA3377" stroke="#FFFFFF" stroke-width="0.9"><title>Python Host: 899.1 ms</title></circle>
+<circle cx="343.0" cy="242.8" r="3.6" fill="#AA3377" stroke="#FFFFFF" stroke-width="0.9"><title>Python Host: 4.46 s</title></circle>
+<circle cx="483.7" cy="217.0" r="3.6" fill="#AA3377" stroke="#FFFFFF" stroke-width="0.9"><title>Python Host: 8.98 s</title></circle>
+<polyline points="202.3,386.5 343.0,329.7 483.7,305.3" fill="none" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="202.3" cy="386.5" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"><title>C++ Host: 90.9 ms</title></circle>
+<circle cx="343.0" cy="329.7" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"><title>C++ Host: 423.6 ms</title></circle>
+<circle cx="483.7" cy="305.3" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"><title>C++ Host: 820.2 ms</title></circle>
+<polyline points="202.3,375.7 343.0,333.3 483.7,313.2" fill="none" stroke="#228833" stroke-width="2.2"/>
+<circle cx="202.3" cy="375.7" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"><title>FPGA Near-Storage: 121.9 ms</title></circle>
+<circle cx="343.0" cy="333.3" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"><title>FPGA Near-Storage: 383.9 ms</title></circle>
+<circle cx="483.7" cy="313.2" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"><title>FPGA Near-Storage: 662.7 ms</title></circle>
+<line x1="132.0" y1="128" x2="132.0" y2="468" stroke="#222222" stroke-width="1"/>
+<line x1="132.0" y1="468" x2="554.0" y2="468" stroke="#222222" stroke-width="1"/>
+<text x="343.0" y="510" text-anchor="middle" font-size="9.8" font-family="DejaVu Sans, sans-serif" fill="#222222">Gallery size</text>
+<text x="852.0" y="114" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#222222">Cold-start latency</text>
+<line x1="668.0" y1="468.0" x2="1090.0" y2="468.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="471.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">10 ms</text>
+<line x1="668.0" y1="442.4" x2="1090.0" y2="442.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="445.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">20 ms</text>
+<line x1="668.0" y1="408.6" x2="1090.0" y2="408.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="411.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">50 ms</text>
+<line x1="668.0" y1="383.0" x2="1090.0" y2="383.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="386.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">100 ms</text>
+<line x1="668.0" y1="357.4" x2="1090.0" y2="357.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="360.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">200 ms</text>
+<line x1="668.0" y1="323.6" x2="1090.0" y2="323.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="326.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">500 ms</text>
+<line x1="668.0" y1="298.0" x2="1090.0" y2="298.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="301.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">1 s</text>
+<line x1="668.0" y1="272.4" x2="1090.0" y2="272.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="275.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">2 s</text>
+<line x1="668.0" y1="238.6" x2="1090.0" y2="238.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="241.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">5 s</text>
+<line x1="668.0" y1="213.0" x2="1090.0" y2="213.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="216.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">10 s</text>
+<line x1="668.0" y1="187.4" x2="1090.0" y2="187.4" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="190.4" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">20 s</text>
+<line x1="668.0" y1="153.6" x2="1090.0" y2="153.6" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="156.6" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">50 s</text>
+<line x1="668.0" y1="128.0" x2="1090.0" y2="128.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="660.0" y="131.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">100 s</text>
+<line x1="738.3" y1="128" x2="738.3" y2="468" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="738.3" y="488" text-anchor="middle" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">1k</text>
+<line x1="879.0" y1="128" x2="879.0" y2="468" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="879.0" y="488" text-anchor="middle" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">5k</text>
+<line x1="1019.7" y1="128" x2="1019.7" y2="468" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="1019.7" y="488" text-anchor="middle" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">10k</text>
+<polyline points="738.3,301.2 879.0,242.3 1019.7,217.0" fill="none" stroke="#AA3377" stroke-width="2.2"/>
+<circle cx="738.3" cy="301.2" r="3.6" fill="#AA3377" stroke="#FFFFFF" stroke-width="0.9"><title>Python Host: 916.1 ms</title></circle>
+<circle cx="879.0" cy="242.3" r="3.6" fill="#AA3377" stroke="#FFFFFF" stroke-width="0.9"><title>Python Host: 4.52 s</title></circle>
+<circle cx="1019.7" cy="217.0" r="3.6" fill="#AA3377" stroke="#FFFFFF" stroke-width="0.9"><title>Python Host: 8.98 s</title></circle>
+<polyline points="738.3,386.0 879.0,338.9 1019.7,310.0" fill="none" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="738.3" cy="386.0" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"><title>C++ Host: 92.1 ms</title></circle>
+<circle cx="879.0" cy="338.9" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"><title>C++ Host: 330.6 ms</title></circle>
+<circle cx="1019.7" cy="310.0" r="3.6" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.9"><title>C++ Host: 722.9 ms</title></circle>
+<polyline points="738.3,353.2 879.0,334.1 1019.7,311.7" fill="none" stroke="#228833" stroke-width="2.2"/>
+<circle cx="738.3" cy="353.2" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"><title>FPGA Near-Storage: 224.1 ms</title></circle>
+<circle cx="879.0" cy="334.1" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"><title>FPGA Near-Storage: 376.3 ms</title></circle>
+<circle cx="1019.7" cy="311.7" r="3.6" fill="#228833" stroke="#FFFFFF" stroke-width="0.9"><title>FPGA Near-Storage: 689.6 ms</title></circle>
+<line x1="668.0" y1="128" x2="668.0" y2="468" stroke="#222222" stroke-width="1"/>
+<line x1="668.0" y1="468" x2="1090.0" y2="468" stroke="#222222" stroke-width="1"/>
+<text x="879.0" y="510" text-anchor="middle" font-size="9.8" font-family="DejaVu Sans, sans-serif" fill="#222222">Gallery size</text>
+<text x="22" y="298.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222" transform="rotate(-90 22 298.0)">Latency (log scale)</text>
+</svg>

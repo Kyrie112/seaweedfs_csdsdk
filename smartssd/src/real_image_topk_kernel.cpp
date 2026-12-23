@@ -22,7 +22,7 @@
 #define HIST_DIMS (HIST_SIDE * HIST_SIDE * HIST_SIDE)
 #define DESCRIPTOR_DIMS (COLOR_DIMS + EDGE_DIMS + HIST_DIMS)
 #define RECORD_BYTES 4096
-#define MAX_K 16
+#define MAX_K 20
 
 extern "C" {
 void real_image_topk(const unsigned char* records, uint32_t payload_shift,

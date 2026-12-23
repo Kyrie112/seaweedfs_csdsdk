@@ -39,6 +39,7 @@ constexpr int kRealImageHistDims =
 constexpr int kRealImageDescriptorDims =
     kRealImageColorDims + kRealImageEdgeDims + kRealImageHistDims;
 constexpr int kRealImageRecordSize = 4096;
+constexpr int kRealImageTopKMax = 20;
 
 inline void real_image_descriptor(const uint8_t* record, int32_t* out) {
   int32_t color[kRealImageColorDims] = {};
