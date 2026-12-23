@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="590" viewBox="0 0 1540 590" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="770.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E11 resource usage versus concurrency</text>
+<text x="770.0" y="53" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Process CPU/RSS and NVMe reads are attributable to the E11 service and isolated filesystems</text>
+<line x1="430" y1="78" x2="448" y2="78" stroke="#4477AA" stroke-width="2.2"/>
+<circle cx="439" cy="78" r="3.2" fill="#4477AA"/>
+<text x="454" y="81.5" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">P2P 64 MiB</text>
+<line x1="605" y1="78" x2="623" y2="78" stroke="#228833" stroke-width="2.2"/>
+<circle cx="614" cy="78" r="3.2" fill="#228833"/>
+<text x="629" y="81.5" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">P2P 256 MiB</text>
+<line x1="780" y1="78" x2="798" y2="78" stroke="#EE7733" stroke-width="2.2"/>
+<circle cx="789" cy="78" r="3.2" fill="#EE7733"/>
+<text x="804" y="81.5" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">xrt-host 64 MiB</text>
+<line x1="955" y1="78" x2="973" y2="78" stroke="#CC6677" stroke-width="2.2"/>
+<circle cx="964" cy="78" r="3.2" fill="#CC6677"/>
+<text x="979" y="81.5" font-size="9.4" font-family="DejaVu Sans, sans-serif" fill="#222222">xrt-host 256 MiB</text>
+<text x="287.7" y="116" text-anchor="middle" font-size="11.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Service CPU (cores across 3 nodes)</text>
+<line x1="110.0" y1="493.0" x2="517.3333333333333" y2="493.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="102.0" y="496.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">0.0</text>
+<line x1="110.0" y1="404.2" x2="517.3333333333333" y2="404.2" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="102.0" y="407.2" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">0.1</text>
+<line x1="110.0" y1="315.5" x2="517.3333333333333" y2="315.5" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="102.0" y="318.5" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">0.2</text>
+<line x1="110.0" y1="226.8" x2="517.3333333333333" y2="226.8" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="102.0" y="229.8" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">0.3</text>
+<line x1="110.0" y1="138.0" x2="517.3333333333333" y2="138.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="102.0" y="141.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">0.4</text>
+<line x1="160.9" y1="138" x2="160.9" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="160.9" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">1</text>
+<line x1="262.8" y1="138" x2="262.8" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="262.8" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">4</text>
+<line x1="364.6" y1="138" x2="364.6" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="364.6" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">8</text>
+<line x1="466.4" y1="138" x2="466.4" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="466.4" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">16</text>
+<polyline points="160.9,398.5 262.8,394.9 364.6,396.1 466.4,395.7" fill="none" stroke="#4477AA" stroke-width="2"/>
+<circle cx="160.9" cy="398.5" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>0.11</title></circle>
+<circle cx="262.8" cy="394.9" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>0.12</title></circle>
+<circle cx="364.6" cy="396.1" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>0.11</title></circle>
+<circle cx="466.4" cy="395.7" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>0.11</title></circle>
+<polyline points="160.9,394.9 262.8,394.3 364.6,393.8 466.4,394.1" fill="none" stroke="#228833" stroke-width="2"/>
+<circle cx="160.9" cy="394.9" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>0.12</title></circle>
+<circle cx="262.8" cy="394.3" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>0.12</title></circle>
+<circle cx="364.6" cy="393.8" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>0.12</title></circle>
+<circle cx="466.4" cy="394.1" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>0.12</title></circle>
+<polyline points="160.9,190.1 262.8,187.9 364.6,186.4 466.4,184.3" fill="none" stroke="#EE7733" stroke-width="2"/>
+<circle cx="160.9" cy="190.1" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>0.36</title></circle>
+<circle cx="262.8" cy="187.9" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>0.36</title></circle>
+<circle cx="364.6" cy="186.4" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>0.36</title></circle>
+<circle cx="466.4" cy="184.3" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>0.36</title></circle>
+<polyline points="160.9,192.2 262.8,187.5 364.6,192.3 466.4,188.8" fill="none" stroke="#CC6677" stroke-width="2"/>
+<circle cx="160.9" cy="192.2" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>0.35</title></circle>
+<circle cx="262.8" cy="187.5" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>0.36</title></circle>
+<circle cx="364.6" cy="192.3" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>0.35</title></circle>
+<circle cx="466.4" cy="188.8" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>0.36</title></circle>
+<line x1="110.0" y1="138" x2="110.0" y2="493" stroke="#222222" stroke-width="1"/>
+<line x1="110.0" y1="493" x2="517.3333333333333" y2="493" stroke="#222222" stroke-width="1"/>
+<text x="313.7" y="535" text-anchor="middle" font-size="9.8" font-family="DejaVu Sans, sans-serif" fill="#222222">Client concurrency</text>
+<text x="785.0" y="116" text-anchor="middle" font-size="11.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Peak service RSS (MiB across 3 nodes)</text>
+<line x1="607.3333333333333" y1="493.0" x2="1014.6666666666665" y2="493.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="599.3333333333333" y="496.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">0</text>
+<line x1="607.3333333333333" y1="404.2" x2="1014.6666666666665" y2="404.2" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="599.3333333333333" y="407.2" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">330</text>
+<line x1="607.3333333333333" y1="315.5" x2="1014.6666666666665" y2="315.5" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="599.3333333333333" y="318.5" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">660</text>
+<line x1="607.3333333333333" y1="226.8" x2="1014.6666666666665" y2="226.8" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="599.3333333333333" y="229.8" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">990</text>
+<line x1="607.3333333333333" y1="138.0" x2="1014.6666666666665" y2="138.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="599.3333333333333" y="141.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">1319</text>
+<line x1="658.2" y1="138" x2="658.2" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="658.2" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">1</text>
+<line x1="760.1" y1="138" x2="760.1" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="760.1" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">4</text>
+<line x1="861.9" y1="138" x2="861.9" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="861.9" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">8</text>
+<line x1="963.7" y1="138" x2="963.7" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="963.7" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">16</text>
+<polyline points="658.2,294.9 760.1,295.5 861.9,295.1 963.7,295.7" fill="none" stroke="#4477AA" stroke-width="2"/>
+<circle cx="658.2" cy="294.9" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>736.27</title></circle>
+<circle cx="760.1" cy="295.5" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>734.14</title></circle>
+<circle cx="861.9" cy="295.1" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>735.47</title></circle>
+<circle cx="963.7" cy="295.7" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>733.18</title></circle>
+<polyline points="658.2,295.0 760.1,184.3 861.9,236.2 963.7,294.9" fill="none" stroke="#228833" stroke-width="2"/>
+<circle cx="658.2" cy="295.0" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>735.81</title></circle>
+<circle cx="760.1" cy="184.3" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>1147.37</title></circle>
+<circle cx="861.9" cy="236.2" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>954.59</title></circle>
+<circle cx="963.7" cy="294.9" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>736.43</title></circle>
+<polyline points="658.2,302.1 760.1,273.3 861.9,273.6 963.7,269.3" fill="none" stroke="#EE7733" stroke-width="2"/>
+<circle cx="658.2" cy="302.1" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>709.55</title></circle>
+<circle cx="760.1" cy="273.3" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>816.55</title></circle>
+<circle cx="861.9" cy="273.6" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>815.33</title></circle>
+<circle cx="963.7" cy="269.3" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>831.55</title></circle>
+<polyline points="658.2,273.5 760.1,291.4 861.9,269.1 963.7,269.4" fill="none" stroke="#CC6677" stroke-width="2"/>
+<circle cx="658.2" cy="273.5" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>815.98</title></circle>
+<circle cx="760.1" cy="291.4" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>749.21</title></circle>
+<circle cx="861.9" cy="269.1" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>832.24</title></circle>
+<circle cx="963.7" cy="269.4" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>831.08</title></circle>
+<line x1="607.3333333333333" y1="138" x2="607.3333333333333" y2="493" stroke="#222222" stroke-width="1"/>
+<line x1="607.3333333333333" y1="493" x2="1014.6666666666665" y2="493" stroke="#222222" stroke-width="1"/>
+<text x="811.0" y="535" text-anchor="middle" font-size="9.8" font-family="DejaVu Sans, sans-serif" fill="#222222">Client concurrency</text>
+<text x="1282.3" y="116" text-anchor="middle" font-size="11.2" font-family="DejaVu Sans, sans-serif" fill="#222222">SmartSSD NVMe read (MiB/s across nodes)</text>
+<line x1="1104.6666666666665" y1="493.0" x2="1511.9999999999998" y2="493.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="1096.6666666666665" y="496.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">0</text>
+<line x1="1104.6666666666665" y1="404.2" x2="1511.9999999999998" y2="404.2" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="1096.6666666666665" y="407.2" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">102</text>
+<line x1="1104.6666666666665" y1="315.5" x2="1511.9999999999998" y2="315.5" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="1096.6666666666665" y="318.5" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">203</text>
+<line x1="1104.6666666666665" y1="226.8" x2="1511.9999999999998" y2="226.8" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="1096.6666666666665" y="229.8" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">305</text>
+<line x1="1104.6666666666665" y1="138.0" x2="1511.9999999999998" y2="138.0" stroke="#D8D8D8" stroke-width="0.7"/>
+<text x="1096.6666666666665" y="141.0" text-anchor="end" font-size="8.8" font-family="DejaVu Sans, sans-serif" fill="#222222">406</text>
+<line x1="1155.6" y1="138" x2="1155.6" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="1155.6" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">1</text>
+<line x1="1257.4" y1="138" x2="1257.4" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="1257.4" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">4</text>
+<line x1="1359.2" y1="138" x2="1359.2" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="1359.2" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">8</text>
+<line x1="1461.1" y1="138" x2="1461.1" y2="493" stroke="#F0F0F0" stroke-width="0.6"/>
+<text x="1461.1" y="513" text-anchor="middle" font-size="9.0" font-family="DejaVu Sans, sans-serif" fill="#222222">16</text>
+<polyline points="1155.6,396.0 1257.4,390.6 1359.2,394.4 1461.1,394.7" fill="none" stroke="#4477AA" stroke-width="2"/>
+<circle cx="1155.6" cy="396.0" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>111.04</title></circle>
+<circle cx="1257.4" cy="390.6" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>117.21</title></circle>
+<circle cx="1359.2" cy="394.4" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>112.92</title></circle>
+<circle cx="1461.1" cy="394.7" r="3.2" fill="#4477AA" stroke="#FFFFFF" stroke-width="0.8"><title>112.59</title></circle>
+<polyline points="1155.6,394.7 1257.4,391.2 1359.2,389.5 1461.1,389.8" fill="none" stroke="#228833" stroke-width="2"/>
+<circle cx="1155.6" cy="394.7" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>112.55</title></circle>
+<circle cx="1257.4" cy="391.2" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>116.59</title></circle>
+<circle cx="1359.2" cy="389.5" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>118.51</title></circle>
+<circle cx="1461.1" cy="389.8" r="3.2" fill="#228833" stroke="#FFFFFF" stroke-width="0.8"><title>118.21</title></circle>
+<polyline points="1155.6,201.0 1257.4,184.3 1359.2,185.1 1461.1,185.2" fill="none" stroke="#EE7733" stroke-width="2"/>
+<circle cx="1155.6" cy="201.0" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>334.35</title></circle>
+<circle cx="1257.4" cy="184.3" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>353.46</title></circle>
+<circle cx="1359.2" cy="185.1" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>352.53</title></circle>
+<circle cx="1461.1" cy="185.2" r="3.2" fill="#EE7733" stroke="#FFFFFF" stroke-width="0.8"><title>352.46</title></circle>
+<polyline points="1155.6,196.3 1257.4,186.0 1359.2,185.0 1461.1,185.2" fill="none" stroke="#CC6677" stroke-width="2"/>
+<circle cx="1155.6" cy="196.3" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>339.69</title></circle>
+<circle cx="1257.4" cy="186.0" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>351.51</title></circle>
+<circle cx="1359.2" cy="185.0" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>352.63</title></circle>
+<circle cx="1461.1" cy="185.2" r="3.2" fill="#CC6677" stroke="#FFFFFF" stroke-width="0.8"><title>352.41</title></circle>
+<line x1="1104.6666666666665" y1="138" x2="1104.6666666666665" y2="493" stroke="#222222" stroke-width="1"/>
+<line x1="1104.6666666666665" y1="493" x2="1511.9999999999998" y2="493" stroke="#222222" stroke-width="1"/>
+<text x="1308.3" y="535" text-anchor="middle" font-size="9.8" font-family="DejaVu Sans, sans-serif" fill="#222222">Client concurrency</text>
+</svg>

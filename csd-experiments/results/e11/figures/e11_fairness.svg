@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="500" viewBox="0 0 1080 500" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="540.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">E11 CSD node distribution at concurrency 16</text>
+<text x="540.0" y="53" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Bars show chunk execution share across the two CSD replicas; Jain index is computed over chunk counts</text>
+<rect x="255" y="82" width="14" height="10" fill="#4477AA"/>
+<text x="275" y="91" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">tan10 CSD</text>
+<rect x="380" y="82" width="14" height="10" fill="#228833"/>
+<text x="400" y="91" font-size="10" font-family="DejaVu Sans, sans-serif" fill="#222222">tan11 CSD</text>
+<line x1="255.0" y1="105" x2="255.0" y2="388" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="255.0" y="411" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">0%</text>
+<line x1="550.0" y1="105" x2="550.0" y2="388" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="550.0" y="411" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">50%</text>
+<line x1="845.0" y1="105" x2="845.0" y2="388" stroke="#D8D8D8" stroke-width="0.8"/>
+<text x="845.0" y="411" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">100%</text>
+<text x="243" y="138" text-anchor="end" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">P2P 64 MiB</text>
+<rect x="255.0" y="120" width="321.6" height="28" fill="#4477AA"/>
+<rect x="576.5" y="120" width="268.4" height="28" fill="#228833"/>
+<text x="415.8" y="138" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">54.5%</text>
+<text x="710.8" y="138" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">45.5%</text>
+<text x="1056" y="138" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Jain 0.9920 · max imbalance 9.0%</text>
+<text x="243" y="210" text-anchor="end" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">P2P 256 MiB</text>
+<rect x="255.0" y="192" width="300.7" height="28" fill="#4477AA"/>
+<rect x="555.7" y="192" width="289.3" height="28" fill="#228833"/>
+<text x="405.4" y="210" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">51.0%</text>
+<text x="700.4" y="210" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">49.0%</text>
+<text x="1056" y="210" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Jain 0.9996 · max imbalance 1.9%</text>
+<text x="243" y="282" text-anchor="end" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">xrt-host 64 MiB</text>
+<rect x="255.0" y="264" width="294.3" height="28" fill="#4477AA"/>
+<rect x="549.3" y="264" width="295.7" height="28" fill="#228833"/>
+<text x="402.1" y="282" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">49.9%</text>
+<text x="697.1" y="282" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">50.1%</text>
+<text x="1056" y="282" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Jain 1.0000 · max imbalance 0.2%</text>
+<text x="243" y="354" text-anchor="end" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#222222">xrt-host 256 MiB</text>
+<rect x="255.0" y="336" width="293.2" height="28" fill="#4477AA"/>
+<rect x="548.2" y="336" width="296.8" height="28" fill="#228833"/>
+<text x="401.6" y="354" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">49.7%</text>
+<text x="696.6" y="354" text-anchor="middle" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">50.3%</text>
+<text x="1056" y="354" text-anchor="end" font-size="9.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Jain 1.0000 · max imbalance 0.6%</text>
+<line x1="255" y1="388" x2="845" y2="388" stroke="#222222" stroke-width="1"/>
+<text x="550.0" y="480" text-anchor="middle" font-size="10.2" font-family="DejaVu Sans, sans-serif" fill="#222222">Chunk execution share</text>
+</svg>

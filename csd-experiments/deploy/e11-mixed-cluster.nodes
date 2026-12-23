@@ -1,0 +1,5 @@
+# E11 tail-latency cluster: master/filer on tan09 and local-NVMe CSD on tan10/tan11.
+# Every chunk has three replicas, including two CSD replicas for load balancing.
+tan09         192.168.0.9       false     /home/dess/seaweed-e11/data
+tan10         192.168.0.10      true      /mnt/smartssd/seaweed-e11-data
+tan11         192.168.0.11      true      /mnt/smartssd/seaweed-m1-p2p-data/e11-data

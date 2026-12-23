@@ -276,10 +276,14 @@ start_agent() {
     local ip=$1
     ssh_run "$ip" bash -s -- \
         "$REMOTE_DIR" "$ip" "$AGENT_PORT" "$AGENT_KIND" \
-        "$AGENT_CACHE_POLICY" "$AGENT_MEMORY_PATH" <<'REMOTE'
+        "$AGENT_CACHE_POLICY" "$AGENT_MEMORY_PATH" "$CPU_AFFINITY" <<'REMOTE'
 set -euo pipefail
-root=$1 ip=$2 port=$3 kind=$4 cache_policy=$5 memory_path=$6
+root=$1 ip=$2 port=$3 kind=$4 cache_policy=$5 memory_path=$6 affinity=${7:-}
 cd "$root"
+launch=()
+if [ -n "$affinity" ]; then
+    launch=(taskset -c "$affinity")
+fi
 if [ "$kind" = hardware ]; then
     source /opt/xilinx/xrt/setup.sh >/dev/null 2>&1
     args=(./bin/csd_agent "--xclbin=$root/bin/file_sum64.xclbin")
@@ -291,9 +295,9 @@ if [ "$kind" = hardware ]; then
         "--cache-policy=$cache_policy"
         "--memory-path=$memory_path"
     )
-    nohup setsid "${args[@]}" > logs/agent.log 2>&1 < /dev/null &
+    nohup setsid "${launch[@]}" "${args[@]}" > logs/agent.log 2>&1 < /dev/null &
 else
-    nohup setsid ./bin/csd_agent \
+    nohup setsid "${launch[@]}" ./bin/csd_agent \
         -listen="0.0.0.0:$port" -mode=direct \
         > logs/agent.log 2>&1 < /dev/null &
 fi
