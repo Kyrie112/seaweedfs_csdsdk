@@ -1,0 +1,5 @@
+# name   ip             csd_mode  volume_data_dir
+# E12 uses one storage-only replica on tan09 and one CSD replica on tan11.
+# tan10 is deliberately omitted because another user's SmartSSD/FPGA job is active.
+tan09    192.168.0.9    false     /home/dess/seaweed-e12/data
+tan11    192.168.0.11   true      /mnt/smartssd/seaweed-m1-p2p-data/e12-data

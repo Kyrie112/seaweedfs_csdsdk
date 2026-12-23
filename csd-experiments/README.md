@@ -91,6 +91,9 @@ csd-experiments/
 - `prepare_e9_dataset.py` / `run_e9.sh` / `run_e9.py` / `analyze_e9.py`:E9 八规模点主机/CSD 成本模型、留出验证与 break-even 相图
 - `prepare_e10_dataset.py` / `run_e10.sh` / `run_e10.py` / `analyze_e10.py`:E10 八类机制消融、冷热缓存矩阵、并发调度对照与客户端合并验证
 - `prepare_e11_dataset.py` / `sample_e11_resources.py` / `run_e11.sh` / `run_e11.py` / `analyze_e11.py`:E11 64/256 MiB 并发尾延迟、节点公平性与 CPU/内存/NVMe 资源测量
+- `run_e12.sh` / `run_e12.py` / `analyze_e12.py` / `tools/tcp_relay.py`:E12 组件重启、CSD 端点中断、强制超时与恢复时间实验
+- `analyze_m5_server_resources.py`:M5 Server CPU/上传带宽既有原始数据的正式归档、统计与绘图
+- `audit_experiment_statistics.py`:M1–M5、E1–E12 的 bootstrap 95% 置信区间、关键对比与版本矩阵审计
 - `download_cifar10_parquet.sh`:下载并校验 CIFAR-10 测试集分片
 - `run_experiments.sh` / `run_server_experiments.sh`:主实验驱动
 - `run_server_cpu_quota.sh` / `run_server_table2.sh`:CPU/带宽限定实验
@@ -106,6 +109,7 @@ csd-experiments/
 - [M2 网络带宽敏感性正式实验](results/m2/README.md):176 MiB 图库、6 档客户端下行带宽、3 路径各 5 次，共 90/90 通过
 - [M3 存储节点 CPU 竞争敏感性正式实验](results/m3/README.md):176 MiB 图库、4 档 CPU 配置、3 路径各 5 次，共 60/60 通过
 - [M4 真实图片应用动机](results/m4/README.md):5,000 张图库、20 个查询、3 条路径各 3 次，共 183/183 通过
+- [M5 Server CPU 与上传带宽补充实验](results/m5-server-resources/README.md):176 MiB 求和负载、Host/Offload 带宽网格、CPUQuota 并发矩阵与校正表正式归档
 - [E1 功能正确性与语义等价性](results/e1/README.md):4 类接口、2 类算子、1/4/16/22 chunk、压缩/对齐与异常路径，共 203/203 通过
 - [E2 数据通路微基准](results/e2/README.md):真实图像 Top-K、P2P/XRT、cold/warm、4–256 MiB、aligned/needle，共 576/576 通过
 - [E3 主机计算与近存计算对比](results/e3/README.md):Host/CPU/P2P/auto、4 CPU×5 带宽、16–256 MiB 规模与最坏组合，共 500/500 通过
@@ -117,6 +121,8 @@ csd-experiments/
 - [E9 下沉成本模型验证](results/e9/README.md):4–256 MiB 八规模点、Python/C++ Host、CSD 串行/并发与流水线投影，96/96 通过
 - [E10 机制消融实验](results/e10/README.md):64 MiB/8 chunk 下跨 chunk、CSD、P2P、自适应、调度、版本化与 Top-K 归并消融，180/180 通过
 - [E11 尾延迟与资源开销](results/e11/README.md):64/256 MiB × 1/4/8/16 并发 × P2P/xrt-host，每单元 100 请求，1600/1600 通过
+- [E12 稳定性与恢复](results/e12/README.md):Agent、端点、Volume、Filer 与 CSD 超时共 15 个恢复循环，160/160 PASS、0 静默错误
+- [实验统计与版本矩阵](results/statistics/README.md):全部正式实验的分层 bootstrap 95% CI、关键对比与版本一致性审计
 - `results.csv`:主机 vs 下沉全网格
 - `results_server*.csv`:Server 端实验
 - `results_csd_contention.csv`:CSD 争抢

@@ -1,0 +1,10 @@
+comparison_id,description,numerator,denominator,n_numerator,n_denominator,median_ratio,ci_low,ci_high,ci_separates_one,interpretation
+M2_host_vs_cpu_10Mbps,M2 10 Mbps 下 Host / CPU Script 中位时延比,Host@10Mbps,CPU@10Mbps,5,5,284.370,259.656,285.512,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap
+M2_host_vs_p2p_10Mbps,M2 10 Mbps 下 Host / P2P 中位时延比,Host@10Mbps,P2P@10Mbps,5,5,55.688,51.420,59.122,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap
+M3_cpu_script_vs_p2p_1core_burn,M3 1 Core+Burn 下 CPU Script / P2P 中位时延比,CPU Script@1core+burn,P2P@1core+burn,5,5,1.903,1.642,1.950,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap
+E3_host_vs_p2p_worst_case,E3 16 MiB、1 Core+Burn、10 Mbps 下 Host / P2P 中位时延比,Host worst-case,P2P worst-case,5,5,39.090,36.873,42.098,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap
+E8_10k_cpp_vs_fpga,E8 10k 图库 C++ Host / FPGA 中位时延比,C++ Host,FPGA,60,60,1.238,1.203,1.259,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap
+E8_10k_python_vs_fpga,E8 10k 图库 Python Host / FPGA 中位时延比,Python Host,FPGA,60,60,13.548,13.260,13.686,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap
+E10_full_vs_no_csd,E10 CSD 开启 / 关闭的中位时延比,Full CSD,No CSD,5,5,0.952,0.911,1.066,no,95% CI includes 1.0: do not claim a small difference as statistically certain
+E10_full_scheduler_vs_no_load,E10 完整调度 / 忽略负载调度的中位时延比,Full scheduling,No load scheduling,40,40,0.515,0.479,0.543,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap
+E11_p2p_vs_xrt_64MiB_c16,E11 64 MiB、并发 16 下 P2P / xrt-host 中位时延比,P2P,xrt-host,100,100,3.075,3.037,3.110,yes,95% CI excludes 1.0: direction is statistically separated under bootstrap

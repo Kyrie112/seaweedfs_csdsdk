@@ -1,0 +1,17 @@
+cpu_tier,cpu_label,bandwidth,attempts,successes,failures,median_success_s
+unlim,32 cores,unlim,3,3,0,17.7174
+unlim,32 cores,50M,3,3,0,17.7482
+unlim,32 cores,20M,3,3,0,17.8663
+unlim,32 cores,10M,3,3,0,17.7685
+2c,2 cores,unlim,3,3,0,17.5994
+2c,2 cores,50M,3,3,0,17.5441
+2c,2 cores,20M,3,3,0,17.6793
+2c,2 cores,10M,3,3,0,17.5606
+1c,1 core,unlim,3,3,0,18.1932
+1c,1 core,50M,3,3,0,17.8488
+1c,1 core,20M,3,3,0,17.9737
+1c,1 core,10M,3,3,0,17.8233
+1c_burn,1 core + 32 burners,unlim,2,0,2,
+1c_burn,1 core + 32 burners,50M,2,0,2,
+1c_burn,1 core + 32 burners,20M,2,0,2,
+1c_burn,1 core + 32 burners,10M,2,0,2,

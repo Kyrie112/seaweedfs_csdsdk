@@ -1,0 +1,16 @@
+phase,cycle,process_ready_ms,service_recovery_ms,outage_duration_ms,recovery_attempts,first_recovery_latency_ms,outcome,status
+agent_restart,1,757.000,2340.000,6784.000,1,1525.662,success_csd,PASS
+agent_restart,2,499.000,1640.000,5572.000,1,1080.991,success_csd,PASS
+agent_restart,3,748.000,1831.000,5762.000,1,1017.944,success_csd,PASS
+endpoint_interrupt,1,407.000,1475.000,5595.000,1,1007.855,success_csd,PASS
+endpoint_interrupt,2,420.000,1616.000,5453.000,1,1136.557,success_csd,PASS
+endpoint_interrupt,3,415.000,1950.000,5836.000,1,1474.960,success_csd,PASS
+volume_restart,1,477.000,1635.000,14795.000,1,1100.966,success_csd,PASS
+volume_restart,2,474.000,1620.000,14769.000,1,1085.464,success_csd,PASS
+volume_restart,3,474.000,1732.000,14885.000,1,1197.420,success_csd,PASS
+filer_restart,1,2020.000,3175.000,13504.000,1,1098.170,success_csd,PASS
+filer_restart,2,1246.000,2414.000,12741.000,1,1110.183,success_csd,PASS
+filer_restart,3,1243.000,2354.000,12684.000,1,1051.028,success_csd,PASS
+csd_timeout,1,471.000,1659.000,25867.000,1,1129.690,success_csd,PASS
+csd_timeout,2,471.000,1662.000,25895.000,1,1132.379,success_csd,PASS
+csd_timeout,3,471.000,1585.000,25804.000,1,1057.176,success_csd,PASS

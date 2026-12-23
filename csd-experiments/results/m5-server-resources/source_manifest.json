@@ -1,0 +1,32 @@
+[
+  {
+    "source": "results_server.csv",
+    "archived_copy": "raw-server-grid.csv",
+    "rows": 72,
+    "sha256": "eb1525f523f0d03a037477ff50ed16a22e3fe566889911569fd7bc7a0f0e7698"
+  },
+  {
+    "source": "confirm_server_host_2c_1M.csv",
+    "archived_copy": "raw-confirm-host-2c-1M.csv",
+    "rows": 5,
+    "sha256": "189e0fcebdcd2a260486d0655bef2db5adf26e7ac28a6a2dd3495f0b6747ac84"
+  },
+  {
+    "source": "confirm_server_offload_2c_1M.csv",
+    "archived_copy": "raw-confirm-offload-2c-1M.csv",
+    "rows": 5,
+    "sha256": "f3bdf52c39d67aca7d5cd92a4e7ed189d2f9d4266c7fbaa00a13c99c3547a9c8"
+  },
+  {
+    "source": "results_server_cpu_quota.csv",
+    "archived_copy": "raw-cpu-quota-concurrency.csv",
+    "rows": 27,
+    "sha256": "3c19402df38eaf7e8ba6c50d9ce401c1005cdf21f99527dd07cf6223712902ad"
+  },
+  {
+    "source": "results_server_table.csv",
+    "archived_copy": "raw-cpu-bandwidth-table.csv",
+    "rows": 44,
+    "sha256": "1ea7537684fb49b037daa381eb2b7136289cda242c4f1a253e00597727bcb81c"
+  }
+]

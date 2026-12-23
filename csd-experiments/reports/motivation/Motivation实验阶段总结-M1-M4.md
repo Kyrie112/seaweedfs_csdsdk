@@ -426,6 +426,7 @@ Motivation 章节可按以下逻辑组织：
 - [M3 存储节点 CPU 竞争敏感性](../../results/m3/summary.md)
 - [M4 真实图片应用动机](../../results/m4/README.md)
 - [M4 正式结果](../../results/m4/summary.md)
+- [M5 Server CPU 与上传带宽补充实验](../../results/m5-server-resources/summary.md)
 
 ### 原始数据与参数
 

@@ -9,6 +9,7 @@
 3. [M2 正式结果](../../results/m2/README.md)：客户端网络带宽敏感性。
 4. [M3 正式结果](../../results/m3/README.md)：Server CPU 竞争敏感性。
 5. [M4 正式结果](../../results/m4/README.md)：多查询真实图片应用正确性、时延和传输量。
+6. [M5 Server 资源补充实验](../../results/m5-server-resources/README.md)：Server 上传带宽、CPUQuota 并发与校正矩阵的正式归档。
 
 ## 支撑报告
 

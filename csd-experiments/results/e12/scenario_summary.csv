@@ -1,0 +1,6 @@
+phase,cycles,requests,passes,silent_errors,native_csd_success,cpu_fallback_success,explicit_failure,recovery_p50_ms,recovery_min_ms,recovery_max_ms,process_ready_p50_ms,outage_p50_ms,first_recovery_latency_p50_ms,post_latency_p50_ms
+agent_restart,3,30,30,0,21,9,0,1831.000,1640.000,2340.000,748.000,5762.000,1080.991,1102.844
+endpoint_interrupt,3,30,30,0,21,9,0,1616.000,1475.000,1950.000,415.000,5595.000,1136.557,1107.982
+volume_restart,3,30,30,0,21,9,0,1635.000,1620.000,1732.000,474.000,14795.000,1100.966,1047.679
+filer_restart,3,30,30,0,21,0,9,2414.000,2354.000,3175.000,1246.000,12741.000,1098.170,1097.635
+csd_timeout,3,30,30,0,21,9,0,1659.000,1585.000,1662.000,471.000,25867.000,1129.690,1058.785

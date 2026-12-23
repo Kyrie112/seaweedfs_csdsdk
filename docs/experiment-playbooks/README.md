@@ -24,6 +24,8 @@
 | 15 | [E11 尾延迟与资源开销](15-E11-尾延迟与资源开销.md) | 资源 | 07、09 |
 | 16 | [E12 稳定性与恢复](16-E12-稳定性与恢复.md) | 稳定性 | 06、10 |
 
+M5 不是新的部署手册，而是对既有 Server 上传带宽、CPUQuota 与并发 offload 原始数据的正式归档；复算入口为 `csd-experiments/scripts/analyze_m5_server_resources.py`，结果见 [M5 正式补充报告](../../csd-experiments/results/m5-server-resources/summary.md)。
+
 ## 执行协议
 
 1. 每次实验先执行 `00-实验前环境检查与版本冻结.md`；

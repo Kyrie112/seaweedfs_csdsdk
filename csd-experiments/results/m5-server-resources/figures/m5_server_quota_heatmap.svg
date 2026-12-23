@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="510" viewBox="0 0 920 510" role="img">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="460.0" y="30" text-anchor="middle" font-size="18" font-family="DejaVu Sans, sans-serif" fill="#111111">Server CPU quota and concurrent offload availability</text>
+<text x="460.0" y="53" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Each cell reports successful requests / total requests and median wall time</text>
+<text x="282.5" y="90" text-anchor="middle" font-size="11.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Concurrency 1</text>
+<text x="487.5" y="90" text-anchor="middle" font-size="11.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Concurrency 2</text>
+<text x="692.5" y="90" text-anchor="middle" font-size="11.5" font-family="DejaVu Sans, sans-serif" fill="#222222">Concurrency 4</text>
+<text x="162" y="163.0" text-anchor="end" font-size="11.5" font-family="DejaVu Sans, sans-serif" fill="#222222">32 cores</text>
+<rect x="184" y="114" width="197" height="90" fill="#228833"/>
+<text x="282.5" y="155.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">3/3 requests</text>
+<text x="282.5" y="176.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">P50 17.6 s</text>
+<rect x="389" y="114" width="197" height="90" fill="#228833"/>
+<text x="487.5" y="155.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">6/6 requests</text>
+<text x="487.5" y="176.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">P50 17.7 s</text>
+<rect x="594" y="114" width="197" height="90" fill="#228833"/>
+<text x="692.5" y="155.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">12/12 requests</text>
+<text x="692.5" y="176.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">P50 17.9 s</text>
+<text x="162" y="261.0" text-anchor="end" font-size="11.5" font-family="DejaVu Sans, sans-serif" fill="#222222">2 cores</text>
+<rect x="184" y="212" width="197" height="90" fill="#228833"/>
+<text x="282.5" y="253.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">3/3 requests</text>
+<text x="282.5" y="274.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">P50 17.5 s</text>
+<rect x="389" y="212" width="197" height="90" fill="#228833"/>
+<text x="487.5" y="253.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">6/6 requests</text>
+<text x="487.5" y="274.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">P50 17.6 s</text>
+<rect x="594" y="212" width="197" height="90" fill="#CC6677"/>
+<text x="692.5" y="253.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">0/12 requests</text>
+<text x="692.5" y="274.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">failure P50 7.4 s</text>
+<text x="162" y="359.0" text-anchor="end" font-size="11.5" font-family="DejaVu Sans, sans-serif" fill="#222222">1 core</text>
+<rect x="184" y="310" width="197" height="90" fill="#228833"/>
+<text x="282.5" y="351.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">3/3 requests</text>
+<text x="282.5" y="372.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">P50 18.1 s</text>
+<rect x="389" y="310" width="197" height="90" fill="#CC6677"/>
+<text x="487.5" y="351.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">0/6 requests</text>
+<text x="487.5" y="372.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">failure P50 7.2 s</text>
+<rect x="594" y="310" width="197" height="90" fill="#CC6677"/>
+<text x="692.5" y="351.0" text-anchor="middle" font-size="12" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">0/12 requests</text>
+<text x="692.5" y="372.0" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#FFFFFF">failure P50 14.4 s</text>
+<text x="487.5" y="472" text-anchor="middle" font-size="10.5" font-family="DejaVu Sans, sans-serif" fill="#555555">Green: 100% success; red: failed concurrent offload</text>
+</svg>

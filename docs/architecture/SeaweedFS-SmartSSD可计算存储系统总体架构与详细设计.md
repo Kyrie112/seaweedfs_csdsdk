@@ -555,6 +555,9 @@ TopK(F) ⊆ ⋃_i TopK(c_i)
 | 下沉成本模型与 break-even 判决 | `csd-experiments/scripts/analyze_e9.py`、`csd-experiments/results/e9/` | E9 已完成并验证 |
 | 机制消融与条件性贡献评估 | `weed/server/filer_csd_scheduler_rank.go`、`filer_compute_consistency.go`、`filer_compute_aggregation.go` | E10 已完成并验证 |
 | 尾延迟、公平性与资源评估 | `csd-experiments/scripts/run_e11.py`、`sample_e11_resources.py`、`analyze_e11.py` | E11 已完成并验证 |
+| 稳定性与恢复评估 | `csd-experiments/scripts/run_e12.py`、`run_e12.sh`、`analyze_e12.py`、`tools/tcp_relay.py` | E12 已完成：160/160 PASS，15/15 恢复原生 CSD |
+| Server 资源补充归档 | `csd-experiments/scripts/analyze_m5_server_resources.py` | M5 已完成：上传带宽、CPUQuota 并发与校正表 |
+| 统计置信区间与版本审计 | `csd-experiments/scripts/audit_experiment_statistics.py` | 16 个正式实验的 bootstrap 95% CI 与版本矩阵 |
 
 ## 7. 实验设计与已有证据
 
@@ -593,6 +596,8 @@ E3 进一步在客户端主机侧联合施加 CPU 与下行带宽压力，比较
 - 无网络压力的 256 MiB 规模确认中，CPU Script 为 554 ms，Host 为 3953 ms，P2P direct 为 4460 ms；auto 因页面缓存触发 P2P 映射写入，达到 52.97 s，复现了 E2 的执行路径边界。
 
 E3 因此把近存收益拆成两个独立来源：**减少完整图库下行**与**减少主机侧计算/资源占用**。它与 M3 的存储节点 CPU 争抢实验共同构成双向证据链：既需要把计算从客户端主机移走，也需要在 Server CPU 不足时进一步把计算移入 CSD 设备。
+
+M5 对早期 Server 端补充数据进行了正式归档。在 176 MiB 求和负载、2 Core 与 1 MiB/s Filer 上传限速下，Host 中位时延为 **178.328 s**，Server CPU offload 为 **17.559 s**，中位加速比 **10.16×**。CPUQuota 并发实验进一步表明：32 Core 下并发 1/2/4 全部成功，2 Core 并发 4 失败，1 Core 并发 2 即失败；1 Core 叠加 32 个 Burner 时，50/20/10 Mbps 与无限制带宽档均无法返回正确结果。因此，只把计算放到 Server CPU 解决的是完整输入回传，并没有消除 Server CPU 成为新中心瓶颈的可能。该实验使用 `sum.sh`，只作为 Motivation 补充证据，不替代 M1–M4/E8 的真实图片 Top-K 主实验。详见 [M5 正式补充报告](../../csd-experiments/results/m5-server-resources/summary.md)。
 
 E4 进一步验证跨 chunk 编排与 Filer 内部 fan-out 的扩展边界。实验在 tan09 storage-only、tan10/tan11 两个本地 NVMe CSD 节点的三副本布局上，以 8 MiB chunk 构造 1/4/8/16/32 个 chunk，并设置 fan-out 为 1/2/4/8：
 
@@ -697,6 +702,18 @@ E11 在 64/256 MiB、并发 1/4/8/16、P2P/xrt-host 两通路上完成 16 个单
 
 E11 因而补充了“可用性与部署可行性”证据：负载感知调度保持节点公平，服务吞吐在并发增加时不退化，但闭式排队会线性推高请求尾延迟；请求级 P2P 的低容量是当前部署的主要瓶颈。详见 [E11 正式结果](../../csd-experiments/results/e11/summary.md)。
 
+### 7.10 稳定性与恢复实验
+
+E12 在 64 MiB/8 chunk 真实图片 Top-5 任务上执行 3 轮 Agent restart、Endpoint interrupt、Volume restart、Filer restart 和 CSD timeout 故障，共完成 **160/160 PASS**。主要结果：
+
+- 故障阶段 45 条请求中，36 条进入精确 CPU fallback，9 条 Filer 停机请求返回显式传输失败，**静默错误为 0**；
+- 15/15 次恢复事件重新进入原生 CSD direct 路径，要求 `direct_hits=8`、`cache_hits=0` 且与独立参考精确一致；
+- 修复动作到首个 CSD 结果的 P50 恢复时间：Agent **1.83 s**、端点中断 **1.62 s**、Volume **1.64 s**、Filer **2.41 s**、CSD timeout **1.66 s**，全范围 **1.475–3.175 s**；
+- 强制 `csd.timeout=10ms` 时，响应记录失败主机 `192.168.0.11:8080=8`，Filer 切换 tan09 CPU Script 并返回精确 Top-K；恢复 `60s` 超时后重新使用 CSD；
+- E12 将恢复语义分为安全降级、显式失败和原生 CSD 恢复，与 E6 的“不发生静默错误”共同构成可靠性证据链。
+
+E12 使用单 CSD 拓扑和本机 TCP 中继模拟端点不可达，不等价于物理网络分区或 Filer 高可用；这些仍属于后续工作。详见 [E12 正式结果](../../csd-experiments/results/e12/summary.md)。
+
 ## 8. 与上游 SeaweedFS 的创新差异
 
 ### 8.1 从单一计算入口到多模态计算抽象
@@ -739,6 +756,8 @@ E11 因而补充了“可用性与部署可行性”证据：负载感知调度�
 8. E9 成本模型基于固定 8 MiB chunk、单查询与 direct 缓存策略；在线并发变化、压缩数据和 P2P 映射写入成本尚未纳入统一判决模型。
 9. E10 消融固定在 64 MiB/8 chunk、L1 一致性与两个串行 CSD agent 上；它揭示了当前实现的 P2P 固定成本与调度容量边界，但不等价于持久映射、设备侧 DMA 或多 agent 并发优化后的系统上限。
 10. E11 使用 CPU 亲和性隔离已有背景任务，但节点级网络与页缓存计数器仍受其他用户活动影响；论文只应将服务进程 CPU/RSS/NVMe 和请求级时延作为服务归因证据。
+11. E12 采用单 CSD 拓扑、单 Filer 和本机 TCP 中继模拟端点中断；尚未验证双 CSD 恢复、主备 Filer、真实跨机网络分区与数小时级 soak 故障率。
+12. 全部正式实验跨多个代码提交、5 个 Agent SHA 和 3 个 xclbin SHA；E8 使用 `MAX_K=20` xclbin，E4/E5/E7/E9/E10/E11 使用历史 k16 xclbin。论文应引用版本矩阵并把本轮结果表述为“逐实验冻结”，而不是一次完全相同的全局构建。
 
 ## 10. 后续研究计划
 
@@ -757,7 +776,8 @@ E11 因而补充了“可用性与部署可行性”证据：负载感知调度�
 - 对冷/热、1–64 MB 以上规模进行分阶段测量;
 - 完成随机、能力感知、负载感知三种副本策略对比;
 - 将 E11 扩展到开放式/突发负载，并补充硬件功率计能耗与更长时间稳定性指标;
-- 对网络分区、磁盘故障、多节点同时故障以及精确单副本滞后等 E6 未覆盖边界进行补充验证。
+- 在 tan10 FPGA 释放后完成双 CSD E8 确认，并扩展 E12 到主备 Filer、真实跨机网络分区、磁盘故障与多节点同时故障；
+- 对 E6 未覆盖的精确单副本滞后边界继续保留独立验证说明。
 
 ### 10.3 论文写作建议
 
@@ -777,4 +797,5 @@ E11 因而补充了“可用性与部署可行性”证据：负载感知调度�
 - E9 给出的适用边界与 break-even 判据，避免把实验区间内的性能优势推广为无条件结论;
 - E10 揭示的条件性贡献：区分跨 chunk/负载调度的正收益、当前 P2P 与 auto-hot 的负收益，以及能力调度在吞吐与一致性之间的权衡;
 - E11 给出的闭式并发边界：区分吞吐饱和、排队尾延迟增长与节点公平性，并说明节点网络/页缓存背景污染；
+- M5 与 E12 分别补足 Server 资源瓶颈和故障恢复证据；所有主结论同时引用统计审计中的 bootstrap 95% CI 与版本矩阵，对小差异不做强显著性声称；
 - 已完成的实验与仍受环境限制的理论/工程边界。

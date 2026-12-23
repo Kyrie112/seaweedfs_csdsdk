@@ -65,6 +65,12 @@ smartssd/                         SmartSSD agent、FPGA kernel 与构建说明
   - 按 Motivation、图像检索、系统验证、研究设计与论文材料分类
 - [Motivation 实验阶段总结（M1–M4）](../csd-experiments/reports/motivation/Motivation实验阶段总结-M1-M4.md)
   - 数据搬运、网络带宽、Server CPU 与真实应用四类实验的综合结论与论文写作建议
+- [M5 Server 资源补充实验](../csd-experiments/results/m5-server-resources/summary.md)
+  - Server 上传带宽、CPUQuota 并发与 CPU×带宽校正矩阵的正式归档
+- [E12 稳定性与恢复](../csd-experiments/results/e12/summary.md)
+  - Agent/端点/Volume/Filer 重启与 CSD 超时后的恢复时间、安全降级和静默错误验证
+- [实验统计与版本矩阵](../csd-experiments/results/statistics/summary.md)
+  - 全部正式实验的 bootstrap 95% 置信区间与跨实验版本审计
 - [版本迭代索引](../csd-experiments/iterations/README.md)
   - V0 脚本基线到当前 CSD 原生路径、P2P、调度演进
 - [相对上游创新点](../csd-experiments/相对上游的创新点说明.md)
